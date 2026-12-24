@@ -152,4 +152,5 @@ function wire(s) {
   on("#all", () => { const d = dialog(`<div class="stack"><h2>ผลทุกคน</h2>${ranks(S.players, 200)}<h2>รายข้อ</h2>${S.report.map((q) => { const played = S.players.some((p) => q.n in p.log), r = S.players.filter((p) => p.log[q.n] === 1).length; return `<p><b>ข้อ ${q.n + 1}</b> ${esc(q.text)}<br>${played ? `ตอบถูก ${r} จาก ${S.players.filter((p) => q.n in p.log).length} คน${S.mode === "roam" ? " (นับครั้งแรก)" : ""}` : "ไม่ได้เล่นข้อนี้"}</p>`; }).join("")}<button class="btn" data-x>ปิด</button></div>`); d.scrollTop = 0; });
 }
 document.addEventListener("keydown", (e) => { if (S && live && !$("dialog") && (e.code === "ArrowRight" || (e.code === "Space" && e.target === document.body)) && !["final", "roam"].includes(S.phase)) { e.preventDefault(); next(); } });
+document.addEventListener("pointerdown", () => sound.unlock());
 const room = new URLSearchParams(location.search).get("room"); !token ? gate() : room ? host(null, null, room) : library();
