@@ -34,6 +34,10 @@ t("cast mirror", (x) => { x.p.gold = 100; x.v.gold = 300; x.v.mirror = true; go(
 t("cast heal", (x) => { x.eb.ice = Date.now() + 5e3; go(x, "healer"); assert(!(x.r.flags(x.eb) & 2)); });
 t("mana", (x) => { x.p.mana = 0; x.r.msg(x.a, { t: "cast" }); assert(!x.r.casts.size && x.A.last("say").text.includes("3")); x.r.quest([x.a], "mon", 1); x.r.answer(x.a, x.r.s.qs[x.r.quests.get(x.a).qi].correct[0]); assert(x.p.mana === 1 && x.A.last("me").mana === 1); });
 t("cast hold", (x) => { x.p.mana = 3; x.r.msg(x.a, { t: "cast" }); x.r.hold("pause"); assert(!x.r.casts.size && x.p.mana === 3); x.r.resume(); });
+const XP = [0, 300, 1000, 2200, 5000];
+for (const h of HS) XP.forEach((xp, i) => t("rank " + h + (i + 1), (x) => { x.p.xp = xp; x.p.gold = 0; x.v.gold = 1000; x.p.shield = x.v.shield = 0; x.p.luck = 0; x.p.mirror = x.v.mirror = false; x.r.ea = 0; x.ea.f = 0; go(x, h); const R = i + 1; assert(x.B.last("cast").r === R && ((x.r.flags(x.ea) >> 11) & 7) + 1 >= R && Number.isInteger(x.p.gold));
+  if (h === "alchemist") assert(x.p.luck === 1 + R); if (h === "knight") assert(x.p.shield === (R >= 3 ? 2 : 1) && x.p.mirror === (R >= 5)); if (h === "inventor") assert(x.p.bag.length === (R >= 3 ? 3 : 2)); if (h === "hunter") assert(x.r.chests.get(x.a).gold === (R >= 4)); if (h === "pirate") assert(1000 - x.v.gold === 80 + R * 10); if (h === "mage") assert(1000 - x.v.gold === 38 + R * 7); }));
+t("level up", (x) => { const h = ws(); x.r.addHost(h); x.p.xp = 0; x.p.lvl = undefined; x.r.me(x.a); assert(!h.last("fx")); x.p.xp = 250; x.r.me(x.a); assert(h.last("fx").k === "lvl" && h.last("fx").v === 3 && h.last("feed").text.includes("2 ดาว") && x.A.last("me").sr === 2); const n = h.l.length; x.r.me(x.a); assert(h.l.length === n); x.p.xp = 5000; x.r.me(x.a); assert(h.last("shout").text.includes("5 ดาว")); });
 t("no travel", (x) => { x.r.msg(x.a, { t: "travel", map: "sky" }); assert(x.ea.map === "forest"); });
 // ---------- พลังครู ----------
 const P = (x, k, o) => x.r.power({ k, ...o }), H = (w) => w.last("hold");

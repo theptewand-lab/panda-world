@@ -1,7 +1,7 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
 import { STAGE } from "./common.js";
 import { piece } from "./fx.js";
-import { circle, spell, BOOM_MS } from "./spell.js";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร" };
 const BG = { sky: "world", sea: "reef" };
@@ -13,7 +13,7 @@ export const EMO = ["👋", "😂", "😱", "👏", "💪", "❤️"];
 export class World {
   constructor() { this.e = new Map(); this.fx = []; this.sp = []; }
   // เวท: เริ่มร่าย แล้วปล่อยพลัง
-  cast(m) { const e = this.e.get(m.id); if (!e || e.t == null) return; if (this.sp.length > 9) this.sp.shift(); this.sp = this.sp.filter((f) => f.id !== m.id); this.sp.push({ id: m.id, h: m.h, t: performance.now(), ms: m.ms, map: e.map }); }
+  cast(m) { const e = this.e.get(m.id); if (!e || e.t == null) return; if (this.sp.length > 9) this.sp.shift(); this.sp = this.sp.filter((f) => f.id !== m.id); this.sp.push({ id: m.id, h: m.h, r: m.r || 1, t: performance.now(), ms: m.ms, map: e.map }); }
   boom(m) { let f = this.sp.find((f) => f.id === m.id && !f.boom); if (!f) { this.cast({ ...m, ms: 1 }); f = this.sp.find((f) => f.id === m.id); } if (f) { f.boom = performance.now(); f.to = m.to; f.at = this.pos(this.e.get(m.id) ?? f.e ?? { x: 800, y: 700, tx: 800, ty: 700, t: 0, sp: 0 }); } }
   spells(map, now) { this.sp = this.sp.filter((f) => (f.boom ? now - f.boom < BOOM_MS : now - f.t < f.ms + 2500)); return this.sp.filter((f) => f.map === map).map((f) => { const e = this.e.get(f.id); return [f, ...(f.at ?? (e ? this.pos(e, now) : [-900, 700]))]; }); }
   // เอฟเฟกต์บนแมพ: ตัวเลขลอย ดาวกระจาย อีโมจิ
@@ -58,6 +58,7 @@ export class View {
     const { c } = this, big = this.follow ? 1 : 1.5;
     for (const f of world.fx) { if (f.map !== map) continue; const a = (now - f.t) / 1000, e = world.e.get(f.id), [x, y] = e && f.k === "emo" ? world.pos(e, now) : [f.x, f.y];
       if (f.k === "emo") { if (a > 2.4) continue; const s = Math.min(1, a * 7) * (a > 2 ? (2.4 - a) * 2.5 : 1) * big; c.save(); c.translate(x + 46, y - 118 - Math.abs(Math.sin(a * 6)) * 8); c.scale(s, s); c.fillStyle = "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 31, 0, 7); c.fill(); c.stroke(); c.font = "36px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#000"; c.fillText(EMO[f.v], 0, 3); c.restore(); continue; }
+      if (f.k === "lvl") { if (a > 2) continue; const q = Math.max(0, 1 - a / 2), g = c.createLinearGradient(0, y - 400, 0, y); g.addColorStop(0, "rgba(255,212,92,0)"); g.addColorStop(1, "rgba(255,226,122,.85)"); c.globalAlpha = q; c.fillStyle = g; c.fillRect(x - 55 * big, y - 400, 110 * big, 400); for (let j = 0; j < 14; j++) { const t = (a * 0.9 + j * 0.37) % 1; c.save(); c.globalAlpha = q * (1 - t); c.translate(x + Math.sin(j * 5) * 75 * big, y - t * 330); piece(c, { k: "star", r: 11 * big, a: a * 4 + j, c: j % 2 ? "#ffd45c" : "#ff86ad" }); c.restore(); } c.globalAlpha = Math.min(1, q * 2.5); c.font = `700 ${34 * big}px Mali, sans-serif`; c.textAlign = "center"; c.lineWidth = 10; c.lineJoin = "round"; c.strokeStyle = "#47285c"; c.fillStyle = "#ffd45c"; const T = `LEVEL ${f.v}`; c.strokeText(T, x, y - 160 - a * 35); c.fillText(T, x, y - 160 - a * 35); c.globalAlpha = 1; continue; }
       if (a > 1.3) continue; const n = f.k === "win" ? 16 : 10; for (let j = 0; j < n; j++) { const q = (j / n) * 6.283 + f.t, r = (f.k === "win" ? 150 : 100) * (1 - (1 - Math.min(1, a * 1.6)) ** 2); c.save(); c.globalAlpha = Math.max(0, 1 - a / 1.1); c.translate(x + Math.cos(q) * r, y - 60 + Math.sin(q) * r * 0.75 + a * a * 60); piece(c, { k: f.k === "ouch" ? "paper" : f.k === "ok" ? "star" : "coin", r: 10 * big * 0.9, a: q + a * 5, c: f.k === "ouch" ? "#b79acb" : ["#ffd45c", "#ff86ad", "#5fc9f3"][j % 3] }); c.restore(); }
       if (f.v) { c.save(); c.globalAlpha = Math.max(0, 1.2 - a); c.font = `700 ${34 * big}px Mali, sans-serif`; c.textAlign = "center"; c.lineWidth = 9; c.lineJoin = "round"; c.strokeStyle = "#47285c"; c.fillStyle = f.v < 0 ? "#ff9dbb" : f.k === "ok" ? "#fff" : "#ffd45c"; const T = (f.v > 0 ? "+" : "−") + Math.abs(f.v); c.strokeText(T, x, y - 125 - a * 60); c.fillText(T, x, y - 125 - a * 60); c.restore(); } }
   }
@@ -69,6 +70,7 @@ export class View {
     c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill();
     if (mine) { c.strokeStyle = "#ffd45c"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, y, s * 0.4, s * 0.13, 0, 0, 7); c.stroke(); }
     if (e.f & 512) for (let j = 0; j < 9; j++) { const t = (now / 620 + j * 0.27) % 1, q = j * 0.7, fx = x + Math.cos(q) * s * 0.42 * (1 - t * 0.6), fy = y - s * 0.02 - t * s * 0.95; c.globalAlpha = (1 - t) * 0.85; c.fillStyle = t < 0.35 ? "#ffe27a" : t < 0.65 ? "#ff9d3c" : "#ff5a4d"; c.beginPath(); c.arc(fx, fy, s * 0.13 * (1 - t) + 3, 0, 7); c.fill(); } c.globalAlpha = 1;
+    const sr = (e.f >> 11) & 7; if (e.h && sr && !(e.f & 64)) for (let j = 0; j < sr; j++) { const q = now / 850 + (j * 6.283) / sr; c.save(); c.translate(x + Math.cos(q) * s * 0.5, y - s * 0.06 + Math.sin(q) * s * 0.17); piece(c, { k: "star", r: s * (0.055 + sr * 0.009), a: q * 2, c: j % 2 ? SPELL[e.h][3] : SPELL[e.h][2] }); c.restore(); }
     const seed = x * 0.01 + (e.id.length + e.id.charCodeAt(1)) * 1.7, hop = e.f & 2 ? 0 : e.walk ? Math.abs(Math.sin(now / 95 + seed)) * s * 0.09 : Math.sin(now / 500 + seed) * s * 0.012 + (this.lift.get(e.id) || 0) * (s * 0.24 + Math.sin(now / 130) * 5);
     c.save(); c.translate(x, y - hop); if (e.f & 1056) { c.translate(0, -s * 0.22); c.rotate(1.35 + Math.sin(now / 90) * 0.12); c.translate(0, s * 0.3); } if (e.walk) c.rotate(Math.sin(now / 95 + seed) * 0.05); c.scale((e.face || 1) * grow, grow); if (e.f & 2) c.filter = "none"; if (ok(im)) c.drawImage(im, -s / 2, -s * 0.97, s, s); c.restore();
     if (e.f & 1024) for (let j = 0; j < 3; j++) { const t = (now / 1500 + j / 3) % 1; c.globalAlpha = 1 - t; c.font = `700 ${22 + t * 26}px Mali, sans-serif`; c.textAlign = "center"; c.lineWidth = 7; c.strokeStyle = "#47285c"; c.fillStyle = "#cfe9ff"; c.strokeText("Z", x + 30 + t * 40, y - s * 0.6 - t * 80); c.fillText("Z", x + 30 + t * 40, y - s * 0.6 - t * 80); c.globalAlpha = 1; }
