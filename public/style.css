@@ -20,7 +20,7 @@ h1,h2,h3{line-height:1.3;font-weight:700;text-wrap:balance}
 .field{width:100%;border:3px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;min-height:48px}
 .field:focus{border-color:var(--blue);outline:0}
 .scene{min-height:100dvh;background:var(--sky) center bottom/cover no-repeat;position:relative;display:flex;flex-direction:column}
-.bg-world,.bg-sky{background-image:url(/img/bg-world.webp)}.bg-forest{background-image:url(/img/bg-forest.webp)}.bg-cave{background-image:url(/img/bg-cave.webp)}.bg-castle{background-image:url(/img/bg-castle.webp)}
+.bg-world,.bg-sky{background-image:url(/img/bg-world.webp)}.bg-forest{background-image:url(/img/bg-forest.webp)}.bg-sea{background-image:url(/img/bg-sea.webp)}.bg-candy{background-image:url(/img/bg-candy.webp)}.bg-cave{background-image:url(/img/bg-cave.webp)}.bg-castle{background-image:url(/img/bg-castle.webp)}
 .bubble{background:#fff;border:4px solid var(--ink);border-radius:28px;padding:18px 26px;position:relative}
 .bubble::before{content:"";position:absolute;left:-19px;bottom:38px;width:30px;height:30px;background:#fff;border:4px solid var(--ink);border-top:0;border-right:0;transform:rotate(45deg);border-radius:0 0 0 6px}
 .bubble.down::before{left:50%;bottom:-19px;margin-left:-15px;transform:rotate(-45deg)}
@@ -163,3 +163,9 @@ dialog .stack,.stack{display:grid;gap:14px}.check{display:flex;gap:12px;align-it
 .isle .sprite{position:absolute;width:52%;right:-6%;top:12%}.isle b,.isle small{position:relative;display:table;margin:-14px auto 0;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:1px 10px;white-space:nowrap}.isle small{margin-top:-3px;font-size:12px;border-width:2px;padding:0 8px}.isle.here b{background:var(--butter)}
 .walker{position:absolute;width:74px;transform:translate(-88%,-82%);transition:left .7s ease-in-out,top .7s ease-in-out;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(71,40,92,.4))}
 .walker img{width:100%;height:auto}.r-tip{bottom:auto;top:150px}.isles{width:min(100%,680px)}
+
+/* 6 แมพ */
+.h-maps{grid-template-rows:repeat(3,1fr)}.isle{width:min(36vw,15.5dvh,160px)}.isle b{font-size:14px;margin-top:-10px}.isle small{font-size:11px}.walker{width:58px}.isles{min-height:470px}
+.r-fx{position:absolute;left:10px;top:calc(62px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:2}.r-fx span{background:#dcf5e8;border:2px solid var(--ink);border-radius:11px;width:36px;height:36px;display:grid;place-items:center}.r-fx img{width:27px;height:27px}
+.r-stack{left:52px;right:52px}.r-event{max-width:100%}
+.isles{min-height:min(470px,56dvh)}.isle b{white-space:nowrap}

@@ -1,0 +1,21 @@
+// ตรวจไอเทม หีบ และการเดินทะลุขอบทีละกรณี
+import { makeRoom } from "../lib/roam.mjs"; import { sampleQuiz } from "../lib/quiz.mjs"; import assert from "node:assert";
+const ws = () => ({ readyState: 1, l: [], send(d) { this.l.push(JSON.parse(d)); }, close() {}, last(t) { return this.l.filter((m) => m.t === t).at(-1); } });
+const setup = () => { const r = makeRoom("1", sampleQuiz, { mode: "roam" }, () => {}), A = ws(), B = ws(), a = r.join(A, { name: "A", hero: "mage" }).pid, b = r.join(B, { name: "B", hero: "bard" }).pid; r.next(); clearInterval(r.ticker); const p = r.s.players[a], v = r.s.players[b], ea = r.ent(a), eb = r.ent(b); for (const e of [ea, eb]) { e.map = "forest"; e.x = e.tx = 700; e.y = e.ty = 700; } p.gold = v.gold = 100; return { r, A, B, a, b, p, v, ea, eb }; };
+let n = 0; const t = (name, f) => { const x = setup(); try { f(x); n++; } catch (e) { console.log("FAIL", name, e.message); } x.r.close(); };
+const chest = (x, box, gold) => { x.r.giveChest(x.a, !!gold, 1); x.r.chests.get(x.a).box = [box, box, box]; x.r.openChest(x.a, 0); };
+for (const k of ["snail", "ice", "wind", "wand", "dark", "slide", "snow", "ink"]) { t(k, (x) => { x.p.bag = [k]; x.r.use(x.a, 0); assert(x.B.last("say").k === k); assert(x.p.bag.length === 0); if (k === "wind") assert(x.eb.map !== "forest"); if (k === "wand") assert(x.r.flags(x.eb) & 64); if (["dark", "snow"].includes(k)) assert(x.B.last("prank")); });
+  t(k + "+mirror", (x) => { x.p.bag = [k]; x.v.mirror = true; x.r.use(x.a, 0); assert(!x.v.mirror); assert(x.A.last("say").text.includes("สะท้อน")); if (k === "ice") assert(x.ea.ice > Date.now() && !x.eb.ice); if (k === "dark") assert(x.A.last("prank") && !x.B.last("prank")); });
+  t(k + "+shield", (x) => { x.p.bag = [k]; x.v.shield = 1; x.r.use(x.a, 0); assert(x.v.shield === 0 && !x.eb.ice && !x.B.last("prank")); }); }
+t("lens", (x) => { x.p.bag = ["lens"]; x.r.use(x.a, 0); assert(x.p.lens); x.r.quest([x.a], "mon", 1); const q = x.A.last("quest"), c = x.r.s.qs[x.r.quests.get(x.a).qi].correct[0]; assert(q.cut.length === 2 && !q.cut.includes(c) && !x.p.lens); x.r.answer(x.a, q.cut[0]); assert(!x.r.quests.get(x.a).ans[x.a]); });
+t("key", (x) => { x.p.bag = ["key"]; x.r.use(x.a, 0); assert(x.r.giveChest(x.a, false, 1) === true && !x.p.key); });
+t("banana", (x) => { x.p.bag = ["banana"]; x.r.use(x.a, 0); const b = [...x.r.ents.values()].find((e) => e.trap); assert(b); b.t0 -= 2000; for (const m of [...x.r.ents.values()]) if (m.mon) x.r.ents.delete(m.id); x.r.tick(); assert(x.v.gold === 85 && x.p.gold === 115 && x.r.speed(x.eb) === 0 && x.p.gold + x.v.gold === 200); assert(![...x.r.ents.values()].some((e) => e.trap)); });
+t("share", (x) => { chest(x, { k: "share" }); assert(x.p.gold === 140 && x.v.gold === 120); }); t("tax", (x) => { chest(x, { k: "tax" }); assert(x.p.gold === 110 && x.v.gold === 90); }); t("xp", (x) => { chest(x, { k: "xp" }); assert(x.p.xp === 50 && x.p.gold === 100); });
+t("again", (x) => { chest(x, { k: "again" }); const c = x.r.chests.get(x.a); assert(c.gold && !c.box.some((b) => b.k === "again")); x.r.openChest(x.a, 0); });
+t("guess stop", (x) => { chest(x, { k: "guess" }); x.r.guess(x.a, null); assert(x.p.gold === 140 && !x.r.busy(x.a)); });
+t("guess play", (x) => { chest(x, { k: "guess" }); let i = 0; while (x.r.busy(x.a) && i++ < 5) x.r.guess(x.a, 0); assert([100, 420].includes(x.p.gold), "gold " + x.p.gold); });
+t("steal mirror", (x) => { chest(x, { k: "steal" }); x.v.mirror = true; x.r.target(x.a, x.v.id); assert(x.p.gold === 85 && x.v.gold === 115); }); t("steal", (x) => { chest(x, { k: "steal" }); x.r.target(x.a, x.v.id); assert(x.p.gold === 120 && x.v.gold === 80); });
+t("fairy", (x) => { x.p.hero = "fairy"; for (let i = 0; i < 300; i++) assert(!["lose", "empty"].includes(x.r.rollBox(false, true, true).k)); });
+t("edges", (x) => { const seen = []; for (let i = 0; i < 6; i++) { x.ea.x = x.ea.tx = 1570; x.ea.tx = 1576; x.ea.calm = 1e15; x.r.tick(); seen.push(x.ea.map); } assert(seen.join() === "cave,sea,sky,candy,castle,forest", seen.join()); x.ea.x = x.ea.tx = 30; x.r.tick(); assert(x.ea.map === "castle"); });
+t("no travel", (x) => { x.r.msg(x.a, { t: "travel", map: "sky" }); assert(x.ea.map === "forest"); });
+console.log("ผ่าน", n); process.exit();
