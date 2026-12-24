@@ -1,8 +1,8 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=7e7bf2c924";
-import { FX } from "./fx.js?v=7e7bf2c924";
-import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js?v=7e7bf2c924";
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=7e7bf2c924";
+import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=c2c324d0db";
+import { FX } from "./fx.js?v=c2c324d0db";
+import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js?v=c2c324d0db";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=c2c324d0db";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;

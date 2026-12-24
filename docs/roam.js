@@ -1,8 +1,8 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=7e7bf2c924";
-import { Room } from "./game.js?v=7e7bf2c924";
-import { Powers } from "./powers.js?v=7e7bf2c924";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=7e7bf2c924";
+import { randomInt } from "./crypto.js?v=c2c324d0db";
+import { Room } from "./game.js?v=c2c324d0db";
+import { Powers } from "./powers.js?v=c2c324d0db";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=c2c324d0db";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -28,11 +28,19 @@ export class Roam extends Room {
 
   // ---------- โลก ----------
   startWorld() {
-    this.arm(); clearInterval(this.ticker); this.ents.clear(); let n = 0;
+    this.arm(); clearInterval(this.ticker); this.ents.clear(); this.monN = 0;
     for (const [pid, p] of Object.entries(this.s.players)) if (p.on) this.spawn(pid, p);
-    const each = clamp(Math.ceil(this.list().length / 9) + 2, 3, 12);
-    for (const map of MAPS) for (let i = 0; i < each; i++) { const id = "m" + ++n; this.ents.set(id, { id, mon: true, map, x: rnd(180, 1420), y: rnd(Y0, Y1), tx: 0, ty: 0, t0: Date.now(), sp: 55, think: 0, hide: 0 }); const e = this.ents.get(id); e.tx = e.x; e.ty = e.y; }
+    this.herd(true);
     this.ticker = setInterval(() => { try { this.tick(); } catch (e) { console.error("tick", e); } }, TICK); this.lastSave = this.lastRank = Date.now();
+  }
+  // จำนวนมอนสเตอร์ปรับตามคนในแมพนั้น: อย่างน้อย 7 ตัว ห้อง 40 คนอย่างน้อย 10 ตัว แมพแน่นได้ถึง 14 ตัว
+  spot(map) { const o = [...this.ents.values()].filter((e) => e.mon && !e.hide && e.map === map); let best, far = -1; for (let i = 0; i < 6; i++) { const x = rnd(180, 1420), y = rnd(Y0, Y1), d = Math.min(9999, ...o.map((e) => Math.hypot(e.x - x, (e.y - y) * 1.6))); if (d > far) { far = d; best = [x, y]; } } return best; }
+  herd(all) {
+    const N = Object.fromEntries(MAPS.map((m) => [m, [0, 0]])); for (const e of this.ents.values()) if (e.pid) N[e.map][0]++; else if (e.mon) N[e.map][1]++;
+    const room = Math.min(12, Math.ceil(Object.values(N).reduce((a, v) => a + v[0], 0) / 4)); // 40 คน = แมพละ 10
+    for (const map of MAPS) { const want = clamp(Math.max(room, Math.ceil(6 + N[map][0] * 0.5)), 7, 14); let more = all ? want : Math.min(2, want - N[map][1]);
+      for (; more > 0; more--) { const id = "m" + ++this.monN, [x, y] = this.spot(map), e = { id, mon: true, map, x, y, tx: x, ty: y, t0: Date.now(), sp: 55, think: 0, hide: 0 }; this.ents.set(id, e); if (!all) { (this.fresh ??= new Set()).add(e); this.dirty.add(e); } }
+      if (N[map][1] > want + 2) for (const e of this.ents.values()) if (e.mon && e.hide && e.map === map) { this.ents.delete(e.id); break; } }
   }
   stopWorld() { clearInterval(this.ticker); clearTimeout(this.raidT); this.quests.clear(); this.chests.clear(); this.shops.clear(); this.casts.clear(); }
   spawn(pid, p) { this.outfit(p); const e = { id: "p" + p.id, pid, map: p.map, x: p.x, y: p.y, tx: p.x, ty: p.y, t0: Date.now(), sp: 0, calm: Date.now() + 2500, duelAt: 0, robbed: 0 }; e.sp = this.speed(e); this.ents.set(e.id, e); this.dirty.add(e); return e; }
@@ -56,7 +64,7 @@ export class Roam extends Room {
       if (e.box) { drops.push(e); continue; }
       if (e.trap) { if (now > e.until) { this.ents.delete(e.id); this.gone.push([e.id, e.map]); } continue; }
       if (e.mon) {
-        if (e.hide) { if (now > e.hide) { e.hide = 0; e.x = e.tx = rnd(180, 1420); e.y = e.ty = rnd(Y0, Y1); e.t0 = now; (this.fresh ??= new Set()).add(e); this.dirty.add(e); } continue; }
+        if (e.hide) { if (now > e.hide) { const [x, y] = this.spot(e.map); e.hide = 0; e.x = e.tx = x; e.y = e.ty = y; e.t0 = now; (this.fresh ??= new Set()).add(e); this.dirty.add(e); } continue; }
         if (now > e.think) { e.think = now + rnd(3000, 7000); const [x, y] = this.at(e, now); this.rebase(e, clamp(x + rnd(-260, 260), 120, 1480), clamp(y + rnd(-120, 120), Y0, Y1)); }
         (mons[e.map] ??= []).push(e); continue;
       }
@@ -70,7 +78,7 @@ export class Roam extends Room {
     }
     this.castTick(now);
     for (const e of free) { if (this.busy(e.pid)) continue; const [x, y] = this.at(e, now), d = drops.find((d) => !d.taken && d.map === e.map && Math.abs(d.x - x) < 70 && Math.abs(d.y - y) < 48); if (d) { d.taken = true; this.ents.delete(d.id); this.gone.push([d.id, d.map]); this.tell(e.pid, { t: "chest", gold: this.giveChest(e.pid, false, 1), sky: true }); this.rebase(e); continue; }
-      const m = (mons[e.map] || []).find((m) => { if (m.hide) return false; const [a, b] = this.at(m, now); return Math.abs(a - x) < 75 && Math.abs(b - y) < 48; }); if (m) { m.hide = now + rnd(1500, 4000); this.gone.push([m.id, m.map]); this.quest([e.pid], "mon", m.map === "castle" ? 2 : 1); } }
+      const m = (mons[e.map] || []).find((m) => { if (m.hide) return false; const [a, b] = this.at(m, now); return Math.abs(a - x) < 75 && Math.abs(b - y) < 48; }); if (m) { m.hide = now + rnd(900, 2200); this.gone.push([m.id, m.map]); this.quest([e.pid], "mon", m.map === "castle" ? 2 : 1); } }
     for (const q of new Set(this.quests.values())) if (now > q.end + 900) this.settle(q);
     for (const [pid, c] of this.chests) if (now > c.until) c.need ? this.target(pid, null) : this.openChest(pid, randomInt(3));
     for (const e of this.ents.values()) if (e.pid) { const p = s.players[e.pid]; [p.x, p.y] = this.at(e, now); p.map = e.map; }
@@ -79,7 +87,7 @@ export class Roam extends Room {
     if (s.event && now > s.event.end) { if (s.event.k === "drop") for (const d of drops) if (this.ents.delete(d.id)) this.gone.push([d.id, d.map]); s.event = null; this.all({ t: "event", k: null }); }
     if (!s.event && now > s.nextEvent && s.end - now > 25e3) { const k = pickOne(["drop", "rain", ...(s.steal ? ["steal"] : [])].filter((x) => x !== s.lastEvent)); s.lastEvent = k; if (k === "drop") this.dropChests(); s.event = { k, end: now + 25e3 }; s.nextEvent = now + 25e3 + rnd(55e3, 80e3); this.all({ t: "event", k, left: 25e3 }); }
     this.flush();
-    if (now - this.lastRank > 1000) { this.lastRank = now; this.ranking(); }
+    if (now - this.lastRank > 1000) { this.lastRank = now; this.ranking(); this.herd(); }
     if (now - this.lastSave > 15000) { this.lastSave = now; this.save?.(this); }
   }
   flush() {
