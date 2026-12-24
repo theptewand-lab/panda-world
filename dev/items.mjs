@@ -51,3 +51,4 @@ t("help", (x) => { x.p.gold = 900; P(x, "help"); assert(x.r.chests.get(x.b)?.gol
 t("join in hold", (x) => { P(x, "pause"); const c = ws(); x.r.join(c, { name: "C", hero: "ninja" }); assert(H(c).k === "pause"); }); t("finish in hold", (x) => { P(x, "boss"); x.r.finish(); assert(x.r.s.phase === "final" && !x.r.s.hold); });
 import { LINES, talk } from "../lib/shop.mjs"; t("lines", () => { for (const [ok, bad] of LINES) assert(new Set([ok, ...bad]).size === 3); const s = new Set(); for (let i = 0; i < 200; i++) s.add(talk(sampleQuiz.questions, []).t); console.log([...s].filter((l) => /travel|report|interested|bore/.test(l))); });
 console.log("ผ่าน", n); process.exit();
+import { SPELLS } from "../lib/magic.mjs"; { const src = (await import("node:fs")).readFileSync(new URL("../public/spell.js", import.meta.url), "utf8"); for (const [h, n] of Object.entries(SPELLS)) assert(src.includes(`${h}: ["${n}"`), "ชื่อเวทไม่ตรงกัน " + h); }
