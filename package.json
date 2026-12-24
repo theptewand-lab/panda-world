@@ -1,0 +1,1 @@
+{"name":"daenquest","private":true,"type":"module","engines":{"node":">=24"},"dependencies":{"@netlify/blobs":"^11.1.15","@netlify/server":"^0.2.4","qrcode-generator":"^2.0.4","ws":"^8.23.4"}}

@@ -1,0 +1,155 @@
+import { localApi, saveBackup, loadBackup } from "./p2p.js";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js";
+import { parseQuiz, toCSV } from "./parse.js";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js";
+let W0, endAt = 0, hiv;
+const app = $("#app"); let token = "local", live, S, key = "", seen = 0;
+async function api(path, method = "GET", data) {
+  return localApi(path, method, data);
+  const r = await fetch("/api" + path, { method, headers: { authorization: "Bearer " + token, ...(data ? { "content-type": "application/json" } : {}) }, body: data && JSON.stringify(data) });
+  const j = await r.json().catch(() => ({ error: "ระบบขัดข้อง ลองใหม่อีกครั้ง" })); if (r.status === 401 && !["/login"].includes(path)) { signOut(); throw new Error(j.error); } if (!r.ok) throw new Error(j.error); return j;
+}
+const signOut = () => { token = null; localStorage.removeItem("token"); gate(); };
+
+// ---------- เข้าสู่ระบบ ----------
+async function gate() {
+  let ready = true; try { ready = (await (await fetch("/api/status")).json()).ready; } catch {}
+  app.innerHTML = `<div class="scene bg-world"><form class="p-wrap">${panda("wave", "bob")}<div class="card stack"><h1 class="p-title">ห้องครู</h1><p>${ready ? "ใส่รหัสผ่านครูเพื่อจัดการคำถามและเปิดห้อง" : "ใช้ครั้งแรก ตั้งรหัสผ่านครูก่อน (อย่างน้อย 6 ตัว) แล้วจดไว้"}</p><input class="field" type="password" name="pin" minlength="6" required aria-label="รหัสผ่านครู" autocomplete="${ready ? "current" : "new"}-password">${ready ? "" : '<input class="field" type="password" name="pin2" required placeholder="พิมพ์รหัสผ่านอีกครั้ง" aria-label="พิมพ์รหัสผ่านอีกครั้ง" autocomplete="new-password">'}<p class="err" role="alert"></p><button class="btn big">${ready ? "เข้าสู่ระบบ" : "ตั้งรหัสผ่าน"}</button><a href="/">ฉันเป็นนักเรียน</a></div></form></div>`;
+  $(".p-wrap>img").style.cssText = "height:170px;margin-bottom:-26px;z-index:1";
+  $("form").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target); if (!ready && f.get("pin") !== f.get("pin2")) return ($(".err").textContent = "รหัสผ่านสองช่องไม่ตรงกัน");
+    try { token = (await api(ready ? "/login" : "/setup", "POST", { pin: f.get("pin") })).token; localStorage.setItem("token", token); library(); } catch (x) { if ($(".err")) $(".err").textContent = x.message; } };
+}
+
+// ---------- คลังคำถาม ----------
+async function library() {
+  live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
+  let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
+  app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button></div>
+  ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
+  ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
+  $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
+  $("#imp").onclick = () => importer(async (qs) => edit(await api("/quizzes", "POST", { title: "ชุดคำถามที่นำเข้า", questions: qs })));
+  $("#out").onclick = () => { const d = dialog(`<div class="stack"><h2>สำรองชุดคำถาม</h2><p>ชุดคำถามเก็บอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น บันทึกไฟล์ไว้เผื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p><button class="btn" id="bk">บันทึกเป็นไฟล์</button><label class="btn plain">เปิดจากไฟล์<input type="file" accept=".json" hidden id="rs"></label><button class="btn plain" data-x>ปิด</button></div>`); $("#bk", d).onclick = saveBackup; $("#rs", d).onchange = async (e) => { try { const n = await loadBackup(e.target.files[0]); d.close(); toast(`เพิ่มแล้ว ${n} ชุด`); library(); } catch { toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม"); } }; };
+  $$("[data-a]").forEach((b) => (b.onclick = async () => { const id = b.closest("[data-id]").dataset.id, a = b.dataset.a, title = list.find((x) => x.id === id).title;
+    try { if (a === "edit") return edit(await api("/quizzes/" + id)); if (a === "play") return launch(id, title); if (a === "copy") { const q = await api("/quizzes/" + id); await api("/quizzes", "POST", { ...q, title: q.title + " (สำเนา)" }); return library(); } if (a === "del") return ask(`ลบ “${title}” ใช่ไหม`, "ลบแล้วกู้คืนไม่ได้", "ลบชุดนี้", async () => { await api("/quizzes/" + id, "DELETE"); library(); }); } catch (e) { toast(e.message); } }));
+}
+function dialog(html) { const d = document.createElement("dialog"); d.innerHTML = html; document.body.append(d); d.onclose = () => d.remove(); d.showModal(); $$("[data-x]", d).forEach((b) => (b.onclick = () => d.close())); return d; }
+function ask(h, p, yes, fn) { const d = dialog(`<div class="stack"><h2>${esc(h)}</h2><p>${esc(p)}</p><div class="row"><button class="btn" id="yes">${esc(yes)}</button><button class="btn plain" data-x>ยกเลิก</button></div></div>`); $("#yes", d).onclick = () => { d.close(); fn(); }; }
+function importer(done) {
+  const d = dialog(`<div class="stack"><h2>วางคำถาม</h2><p>คัดลอกตารางจาก Excel หรือ Google Sheets เรียงคอลัมน์: <b>คำถาม, ก, ข, ค, ง, เฉลย, เวลา (วินาที), คำอธิบาย</b> สองคอลัมน์ท้ายเว้นได้</p><p>หรือคัดลอกจาก Word แบบนี้</p><pre style="font:inherit;background:#f6effb;border-radius:12px;padding:10px;white-space:pre-wrap">1. She ___ to school every day.\nก. go\nข. goes\nค. going\nง. gone\nเฉลย ข</pre><textarea class="field" rows="7" aria-label="วางคำถามที่นี่"></textarea><p id="cnt" role="status"></p><div class="row"><button class="btn" id="ok" disabled>เพิ่มคำถาม</button><button class="btn plain" data-x>ยกเลิก</button></div></div>`);
+  let qs = []; $("textarea", d).oninput = (e) => { qs = parseQuiz(e.target.value); const no = qs.filter((q) => !q.correct.length).length; $("#cnt", d).textContent = qs.length ? `อ่านได้ ${qs.length} ข้อ${no ? ` มี ${no} ข้อที่ยังไม่มีเฉลย เลือกต่อได้ในหน้าแก้คำถาม` : ""}` : e.target.value.trim() ? "ยังอ่านไม่ออก ตรวจรูปแบบตามตัวอย่าง" : ""; $("#ok", d).disabled = !qs.length; };
+  $("#ok", d).onclick = async () => { try { await done(qs); d.close(); } catch (e) { toast(e.message); } };
+}
+
+// ---------- แก้คำถาม ----------
+const blank = () => ({ text: "", choices: ["", "", "", ""], correct: [], image: "", explain: "", time: 20, points: 1 });
+function edit(Q) {
+  let timer, dirty = false, busy = Promise.resolve();
+  const mark = (t) => $("#saved") && ($("#saved").textContent = t);
+  const save = () => { clearTimeout(timer); dirty = false; mark("กำลังบันทึก"); const snap = JSON.parse(JSON.stringify(Q)); return (busy = busy.then(() => api("/quizzes/" + Q.id, "PUT", snap)).then((r) => { if (!dirty) mark(r.problem ? `บันทึกแล้ว (${r.problem})` : "บันทึกแล้ว"); return r; }, (e) => { dirty = true; mark("ยังไม่ได้บันทึก: " + e.message); return null; })); };
+  const touch = () => { dirty = true; mark("มีการแก้ไข"); clearTimeout(timer); timer = setTimeout(save, 900); };
+  window.onbeforeunload = () => (dirty ? true : undefined);
+  const leave = async () => { if (dirty) { if (!(await save())) return; } await busy; window.onbeforeunload = null; return true; };
+  function draw(focus) {
+    app.innerHTML = `<header class="h-top" style="position:sticky;top:0;z-index:5;flex-wrap:wrap"><button class="btn plain small" id="back">กลับ</button><input class="field" style="flex:1;min-width:180px;font-weight:700" id="title" maxlength="100" aria-label="ชื่อชุดคำถาม" value="${esc(Q.title)}"><span id="saved" role="status" style="font-size:15px">บันทึกแล้ว</span><button class="btn small" id="go">เปิดห้องเล่น</button></header>
+    <div class="lib">${Q.questions.map((q, i) => `<section class="qcard" data-q="${i}"><div class="row"><h3 class="grow">ข้อ ${i + 1}</h3><button class="btn plain small" data-a="up" ${i ? "" : "disabled"}>ขึ้น</button><button class="btn plain small" data-a="down" ${i < Q.questions.length - 1 ? "" : "disabled"}>ลง</button><button class="btn plain small" data-a="dup">ทำสำเนา</button><button class="btn plain small" data-a="del">ลบ</button></div>
+      <textarea class="field" data-f="text" maxlength="600" placeholder="พิมพ์คำถาม" aria-label="คำถามข้อ ${i + 1}">${esc(q.text)}</textarea>
+      ${q.image ? `<div class="row"><img class="thumb" src="${esc(q.image)}" alt="ภาพประกอบ"><button class="btn plain small" data-a="noimg">เอารูปออก</button></div>` : ""}
+      <div class="opts">${q.choices.map((c, j) => `<div class="opt ${q.correct.includes(j) ? "on" : ""}"><span class="mark a${j}">${icon(MARK[j])}</span><input type="text" class="field" data-c="${j}" maxlength="200" value="${esc(c)}" placeholder="ตัวเลือก ${"กขคง"[j]}" aria-label="ตัวเลือก ${"กขคง"[j]}"><input type="checkbox" class="tick" data-k="${j}" title="คำตอบที่ถูก" aria-label="ตัวเลือก ${"กขคง"[j]} เป็นคำตอบที่ถูก" ${q.correct.includes(j) ? "checked" : ""}></div>`).join("")}</div>
+      <div class="row"><button class="btn plain small" data-a="more" ${q.choices.length < 4 ? "" : "disabled"}>เพิ่มตัวเลือก</button><button class="btn plain small" data-a="less" ${q.choices.length > 2 ? "" : "disabled"}>ลดตัวเลือก</button><button class="btn plain small" data-a="img">${q.image ? "เปลี่ยนรูป" : "ใส่รูป"}</button><label>เวลา <select data-f="time" class="field" style="width:auto">${[...new Set([10, 15, 20, 30, 45, 60, 90, 120, q.time])].sort((a, b) => a - b).map((t) => `<option value="${t}" ${t === q.time ? "selected" : ""}>${t} วินาที</option>`).join("")}</select></label><label>พลัง <select data-f="points" class="field" style="width:auto"><option value="1">ปกติ</option><option value="2" ${q.points === 2 ? "selected" : ""}>สองเท่า</option></select></label></div>
+      <input class="field" data-f="explain" maxlength="600" placeholder="คำอธิบายเฉลย (ไม่ใส่ก็ได้)" aria-label="คำอธิบายเฉลย" value="${esc(q.explain)}"></section>`).join("")}
+    <div class="row"><button class="btn" id="add">เพิ่มคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button></div></div><input type="file" accept="image/*" hidden id="file">`;
+    $("#title").oninput = (e) => { Q.title = e.target.value; touch(); };
+    $("#back").onclick = async () => (await leave()) && library();
+    $("#go").onclick = async () => { const r = await save(); if (!r) return; if (r.problem) return toast(r.problem); window.onbeforeunload = null; launch(Q.id, Q.title); };
+    $("#add").onclick = () => { if (Q.questions.length >= 100) return toast("ใส่ได้สูงสุด 100 ข้อต่อชุด"); Q.questions.push(blank()); touch(); draw(Q.questions.length - 1); };
+    $("#imp").onclick = () => importer((qs) => { Q.questions = [...Q.questions.filter((q) => q.text || q.choices.some(Boolean) || q.image), ...qs].slice(0, 100); touch(); draw(); });
+    $$("[data-q]").forEach((el) => { const i = +el.dataset.q, q = Q.questions[i];
+      el.oninput = (e) => { const d = e.target.dataset; if (d.f) q[d.f] = ["time", "points"].includes(d.f) ? +e.target.value : e.target.value; else if (d.c) q.choices[d.c] = e.target.value; else if (d.k) { const k = +d.k; q.correct = e.target.checked ? [...q.correct, k] : q.correct.filter((x) => x !== k); e.target.closest(".opt").classList.toggle("on", e.target.checked); } touch(); };
+      $$("[data-a]", el).forEach((b) => (b.onclick = () => { const a = b.dataset.a, L = Q.questions; let f = i;
+        if (a === "img") { const inp = $("#file"); inp.value = ""; inp.onchange = async () => { try { q.image = await shrink(inp.files[0]); touch(); draw(i); } catch { toast("เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG"); } }; return inp.click(); }
+        if (a === "noimg") q.image = ""; if (a === "more") q.choices.push(""); if (a === "less") { q.choices.pop(); q.correct = q.correct.filter((c) => c < q.choices.length); }
+        if (a === "up") { [L[i - 1], L[i]] = [L[i], L[i - 1]]; f = i - 1; } if (a === "down") { [L[i + 1], L[i]] = [L[i], L[i + 1]]; f = i + 1; }
+        if (a === "dup") { L.splice(i + 1, 0, JSON.parse(JSON.stringify(q))); f = i + 1; } if (a === "del") { L.splice(i, 1); f = Math.min(i, L.length - 1); } touch(); draw(f); })); });
+    if (focus != null) { const el = $(`[data-q="${focus}"]`); el?.scrollIntoView({ block: "center" }); $("textarea", el || app)?.focus({ preventScroll: true }); }
+  }
+  draw(); scrollTo(0, 0);
+}
+async function shrink(file) { const b = await createImageBitmap(file), k = Math.min(1, 760 / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = b.width * k; c.height = b.height * k; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); let q = .8, u; do u = c.toDataURL("image/jpeg", q); while (u.length > 140000 && (q -= .15) > .2); return u; }
+
+// ---------- เปิดห้อง ----------
+function launch(id, title) {
+  const o = { mode: "roam", mins: "8", steal: true, prank: true, loot: true, shuffleQ: false, shuffleC: true, auto: false, ...JSON.parse(localStorage.getItem("opts") || "{}") };
+  const c = (k, t, s) => `<label class="check"><input type="checkbox" name="${k}" ${o[k] ? "checked" : ""}><span><b>${t}</b><small>${s}</small></span></label>`;
+  const d = dialog(`<form class="stack"><h2>เปิดห้อง: ${esc(title)}</h2><div class="modes"><label><input type="radio" name="mode" value="roam" ${o.mode === "roam" ? "checked" : ""}>${item("quest")}<b>โลกเปิด</b><small>เดินสำรวจ เลือกหีบ ท้าดวล แต่ละคนตอบตามจังหวะตัวเอง</small></label><label><input type="radio" name="mode" value="quest" ${o.mode === "roam" ? "" : "checked"}>${monster("castle")}<b>ปาร์ตี้ปราบบอส</b><small>ทั้งห้องตอบข้อเดียวกัน ครูคุมจังหวะ</small></label></div><div class="stack" data-m="roam"><label class="row">เวลาเล่น <select class="field" style="width:auto" name="mins">${[5, 8, 10, 15].map((n) => `<option value="${n}" ${+o.mins === n ? "selected" : ""}>${n} นาที</option>`).join("")}</select></label>${c("steal", "ขโมยเหรียญกันได้", "มีหีบขโมย หีบสลับเหรียญ และนาทีจอมโจร ขโมยได้เฉพาะเหรียญ พลังจากการตอบถูกไม่หาย")}${c("prank", "แกล้งหน้าจอกันได้", "ไฟดับ จอเลื่อน หิมะถล่ม หมึกเลอะ ครั้งละ 8–9 วินาที ไม่บังตอนตอบคำถาม")}</div><div class="stack" data-m="quest">${c("loot", "เปิดหีบสมบัติ", "ตอบถูกแล้วได้เลือกหีบ เกมยาวขึ้นข้อละราว 10 วินาที")}${c("shuffleQ", "สลับลำดับข้อ", "เล่นซ้ำได้ไม่จำเจ")}${c("auto", "เดินเกมอัตโนมัติ", "ไม่ต้องกดไปต่อเอง")}</div>${c("shuffleC", "สลับตัวเลือก", "ลำดับตัวเลือกไม่เหมือนต้นฉบับ")}<div class="row"><button class="btn">เปิดห้อง</button><button type="button" class="btn plain" data-x>ยกเลิก</button></div></form>`);
+  const sw = () => $$("[data-m]", d).forEach((x) => (x.hidden = x.dataset.m !== $("[name=mode]:checked", d).value)); $$("[name=mode]", d).forEach((r) => (r.onchange = sw)); sw();
+  $("form", d).onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); for (const k in o) o[k] = k === "mode" || k === "mins" ? f.get(k) : f.has(k); localStorage.setItem("opts", JSON.stringify(o)); d.close(); sound.unlock(); host(id, { ...o, mins: +o.mins }); };
+}
+function host(quiz, opts, code) {
+  live?.stop(); key = ""; S = null; seen = 0; scrollTo(0, 0); app.innerHTML = `<div class="scene bg-world">${`<div class="p-wrap"><div class="card"><h2>กำลังเปิดห้อง</h2></div></div>`}</div>`;
+  live = new Live(() => ({ t: "host", token, quiz, opts, code }), (m) => {
+    if (S?.phase === "roam" && roamMsg(m)) return;
+    if (m.t === "state") { if (!code) { code = m.code; history.replaceState(0, "", "./host.html?room=" + code); } render(m); }
+    if (m.t === "error") { toast(m.error); if (m.login) { live.stop(); signOut(); } else if (m.gone) library(); }
+    if (m.t === "offline") toast("เน็ตหลุด กำลังต่อใหม่"); if (m.t === "closed") library();
+  });
+}
+const next = () => S && live.send({ t: "next", phase: S.phase, qi: S.qi });
+const act = { stage: "เริ่มด่าน", question: "หมดเวลาเลย", reveal: "ไปต่อ", loot: "ข้ามการเปิดหีบ", stageEnd: "ไปต่อ" };
+addEventListener("beforeunload", (e) => { if (live && S && !["final"].includes(S.phase)) e.preventDefault(); });
+const top = (s) => `<header class="h-top"><span class="grow">${s.phase === "lobby" ? esc(s.title) : s.phase === "final" ? "สรุปผลการผจญภัย" : `${STAGE[s.stages[s.si].id][0]}${s.qi >= 0 ? `: ข้อ ${s.qi + 1} จาก ${s.total}` : ""}`}</span>${s.phase !== "lobby" && s.phase !== "final" ? `<span>รหัส ${s.code}</span>` : ""}<button class="btn plain small" id="mute">${sound.muted ? "เปิดเสียง" : "ปิดเสียง"}</button><button class="btn plain small" id="full">เต็มจอ</button>${s.phase === "lobby" || s.phase === "final" ? "" : `<button class="btn plain small" id="auto">${s.auto ? "หยุดเดินอัตโนมัติ" : "เดินอัตโนมัติ"}</button>`}<button class="btn plain small" id="end">${s.phase === "final" ? "ปิดห้อง" : s.phase === "lobby" ? "ยกเลิกห้อง" : "จบเกม"}</button>${act[s.phase] ? `<button class="btn small" id="next">${act[s.phase]}</button>` : ""}</header>`;
+const chip = (p, t = "") => `<div class="chip">${heroImg(p.hero)}<span>${esc(p.name)}${t ? " " + t : ""}</span></div>`;
+const ranks = (ps, n) => `<div class="rank">${ps.slice(0, n).map((p, i) => `<div class="chip"><b class="no">${i + 1}</b>${heroImg(p.hero)}<b>${esc(p.name)}</b><span>เลเวล ${p.lv}</span><b>${p.score.toLocaleString()}</b></div>`).join("")}</div>`;
+const hp = (st, from) => `<div class="hp"><i style="transform:scaleX(${from / st.max || 0})"></i><b>${st.hp > 0 ? `พลัง ${st.hp.toLocaleString()}` : "ปราบแล้ว!"}</b></div>`;
+
+// ---------- โลกเปิดบนจอครู ----------
+function roamMsg(m) {
+  if (m.t === "world") { W0.load(m); endAt = performance.now() + m.left; if (m.event) roamEvent(m.event.k, m.event.left); return true; }
+  if (m.t === "crown") { W0.crown = m.id; return true; } if (m.t === "mv") { W0.patch(m); return true; } if (m.t === "event") { roamEvent(m.k, m.left); return true; }
+  if (m.t === "rank") { endAt = performance.now() + m.left; $("#top").innerHTML = m.top.map((p, i) => `<li><b>${i + 1}</b>${heroImg(p.hero)}<span>${esc(p.name)}</span><b>${p.score.toLocaleString()}</b></li>`).join(""); $("#stat").textContent = `${m.n} คน ตอบไป ${m.stats.asked} ครั้ง ถูก ${m.stats.correct}`; return true; }
+  if (m.t === "feed") { const d = document.createElement("div"); d.innerHTML = `${item(m.k)}<span>${esc(m.text)}</span>`; const f = $("#feed"); f.prepend(d); while (f.children.length > 12) f.lastChild.remove(); return true; }
+}
+function roamEvent(k, left) { const b = $("#hev"); if (!b) return; b.hidden = !k; if (k) { b.innerHTML = `${item(EVENT[k][2])}<span><b>${EVENT[k][0]}</b><br>${EVENT[k][1]}</span>`; sound.chest(); clearTimeout(b.t); b.t = setTimeout(() => (b.hidden = true), left); } }
+function drawRoam(s) {
+  preload(); W0 = new World(); endAt = performance.now() + s.left; sound.music(true, true);
+  app.innerHTML = `<div class="scene live bg-world"><header class="h-top"><span class="grow">${esc(s.title)}</span><span>เข้าเพิ่มได้ รหัส ${s.code}</span><button class="btn plain small" id="mute">${sound.muted ? "เปิดเสียง" : "ปิดเสียง"}</button><button class="btn plain small" id="full">เต็มจอ</button><button class="btn plain small" id="more">เพิ่ม 1 นาที</button><button class="btn plain small" id="end">จบเกม</button></header><div class="h-event" id="hev" hidden></div><div class="h-roam"><div class="h-maps">${MAPS.map((m) => `<figure><canvas data-map="${m}"></canvas><figcaption>${PLACE[m]}</figcaption></figure>`).join("")}</div><aside class="h-side"><div class="big" id="clk"></div><small id="stat" style="text-align:center"></small><ol id="top"></ol><div class="h-feed" id="feed"></div></aside></div></div>`;
+  $$("[data-map]").forEach((c) => new View(c, W0, c.dataset.map, false)); wire(s); $("#more").onclick = () => live.send({ t: "more" });
+  clearInterval(hiv); let last; hiv = setInterval(() => { const e = $("#clk"); if (!e) return clearInterval(hiv); const l = endAt - performance.now(), t = clock(l); if (t === last) return; last = t; e.textContent = t; e.classList.toggle("low", l < 30000); if (l < 10500 && l > 0) sound.tick(); }, 200);
+}
+function render(s) {
+  if (s.phase === "roam") { S = s; endAt = performance.now() + s.left; if (key !== "roam") { key = "roam"; drawRoam(s); } return; }
+  S = s; const k = [s.phase, s.qi, s.si, s.auto, s.lootShown].join(), st = s.stages[s.si], id = st?.id;
+  if (k !== key) { const fresh = key.split(",")[0] !== s.phase || key.split(",")[1] != s.qi; key = k; draw(s, st, id, fresh); wire(s); }
+  if (s.phase === "lobby") { $(".crowd").innerHTML = s.players.map((p) => `<button data-kick="${p.id}" title="กดเพื่อนำออกจากห้อง">${heroImg(p.hero)}<span>${esc(p.name)}</span></button>`).join(""); $("#n").textContent = s.players.length ? `ปาร์ตี้ ${s.players.length} คน` : "รอฮีโร่เข้าห้อง"; $("#start").disabled = !s.players.length; $("#lock").textContent = s.locked ? "เปิดรับผู้เล่น" : "ปิดรับผู้เล่น"; if (s.players.length > seen) sound.join(); seen = s.players.length;
+    $$("[data-kick]").forEach((b) => (b.onclick = () => ask(`นำ “${b.textContent}” ออกจากห้องใช่ไหม`, "นักเรียนเข้ามาใหม่ด้วยชื่ออื่นได้", "นำออก", () => live.send({ t: "kick", id: b.dataset.kick })))); }
+  if (s.phase === "question") $("#done").textContent = `ตอบแล้ว ${s.players.filter((p) => p.done).length} จาก ${s.players.filter((p) => p.on || p.done).length}`;
+  if (s.phase === "loot") $(".feed").innerHTML = s.players.filter((p) => p.got).map((p) => `<div class="chip">${lootImg(p.got.k)}<span>${esc(p.name)}: ${LOOT[p.got.k](p.got)}</span></div>`).join("") || `<div class="chip">${item("chest")}<span>กำลังเลือกหีบ</span></div>`;
+}
+function draw(s, st, id, fresh) {
+  const wrap = (bg, h) => (app.innerHTML = `<div class="scene live bg-${bg}">${top(s)}<div class="stagearea">${h}</div></div>`);
+  sound.music(["lobby", "question"].includes(s.phase), s.phase === "question");
+  if (s.phase === "lobby") { const url = new URL("./?code=" + s.code, location.href).href, qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    wrap("world", `<div class="lobby"><section class="join"><b>สแกนเพื่อเข้าห้อง</b>${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}<span>หรือเปิด <b>${new URL("./", location.href).href.replace(/^https?:\/\/|\/$/g, "")}</b><br>แล้วใส่รหัส</span><div class="code">${s.code}</div></section><section class="party"><div class="say" style="justify-content:flex-start">${panda("wave", "bob")}<div class="bubble"><h1 style="font-size:clamp(26px,3vw,46px)">Teacher Athens the Panda World</h1><span id="n"></span></div></div><div class="crowd"></div><div class="row" style="justify-content:center"><button class="btn big" id="start">ออกผจญภัย</button><button class="btn plain" id="lock"></button></div></section></div>`); }
+  if (s.phase === "stage") wrap(id, `<div class="map">${s.stages.map((x) => `<div class="${x.state}">${monster(x.id, x.state === "now" ? "bob" : "")}<span>${x.state === "todo" ? "?" : STAGE[x.id][0]}</span></div>`).join("")}</div><div class="say">${panda("point")}<div class="bubble">${STAGE[id][1]}อยู่ที่${STAGE[id][0]} ตอบให้ถูกและไวเพื่อโจมตี!</div></div>`);
+  if (s.phase === "question" || s.phase === "reveal") { const r = s.phase === "reveal", q = s.q, hits = s.players.filter((p) => p.res?.dmg).sort((a, b) => b.res.dmg - a.res.dmg).slice(0, 4);
+    wrap(id, `<div class="battle">${panda(r ? (hits.length ? "cheer" : "comfort") : "think", "panda")}<div class="bubwrap"><div class="bubble"><div class="scroll">${q.image ? `<img class="pic" src="${esc(q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(q.text)}${r && q.explain ? `<div class="why">${esc(q.explain)}</div>` : ""}</div></div></div><div class="mon"><span class="nm">${STAGE[id][1]}${q.points === 2 ? " (ข้อพลังสองเท่า)" : ""}</span>${monster(id, r && hits.length ? "hit" : "bob")}${hp(st, r ? s.hit.before : st.hp)}</div></div>
+    ${r ? `<div class="feed" style="flex:none">${hits.map((p) => chip(p, `โจมตี ${p.res.dmg}`)).join("") || '<div class="chip" style="padding:8px 16px">ข้อนี้ยังไม่มีใครตอบถูก</div>'}</div>` : '<div class="trow"><div class="timer"><i></i></div><span class="count" id="sec"></span><span class="count" id="done"></span></div>'}
+    <div class="h-ans ${!r && s.read > 0 ? "wait" : ""}">${q.choices.map((c, i) => `<div class="ans a${i} ${r && !q.correct.includes(i) ? "wrong" : ""}">${icon(MARK[i])}<span>${esc(c)}</span>${r ? `<span class="cnt">${q.correct.includes(i) ? "ถูก: " : ""}${s.hit.count[i]} คน</span>` : ""}</div>`).join("")}</div>`);
+    if (r) { requestAnimationFrame(() => requestAnimationFrame(() => { const i = $(".hp i"); if (i) i.style.transform = `scaleX(${s.hit.after / st.max || 0})`; })); if (fresh && hits.length) setTimeout(() => sound.hit(), 500); }
+    else { setTimeout(() => $(".h-ans")?.classList.remove("wait"), s.read); runTimer($(".timer i"), s.left, q.time * 1000, (n) => { if ($("#sec")) $("#sec").textContent = `${Math.min(n, q.time)} วินาที`; if (n <= 5 && n > 0) sound.tick(); }); } }
+  if (s.phase === "loot") wrap(id, `<div class="say">${panda("point")}<div class="bubble">คนที่ตอบถูก เลือกหีบในมือถือได้เลย</div></div><div class="feed"></div>`), fresh && sound.chest();
+  if (s.phase === "stageEnd") { const w = st.state === "won"; wrap(id, `<div class="say">${panda(w ? "cheer" : "comfort")}<div class="bubble">${w ? `ปราบ${STAGE[id][1]}ได้แล้ว! ทุกคนได้ 50 เหรียญ` : `${STAGE[id][1]}หนีไปได้ ด่านหน้าสู้ใหม่!`}</div></div>${ranks(s.players, 5)}`); w ? sound.win() : sound.bad(); }
+  if (s.phase === "final") { const p = s.players, won = s.stages.filter((x) => x.state === "won").length, step = (x, n) => x ? `<div>${heroImg(x.hero, n === 1 ? "bob" : "")}<div>${esc(x.name)}</div><div class="step s${n}">อันดับ ${n}<br>${x.score.toLocaleString()}</div></div>` : "";
+    wrap("world", `<div class="say">${panda("trophy")}<div class="bubble">${s.mode === "roam" ? `ทั้งห้องตอบถูก ${s.stats.correct} ครั้ง ดวลกัน ${s.stats.duels} รอบ เก่งมากทุกคน!` : `ปราบมอนสเตอร์ได้ ${won} จาก ${s.stages.length} ตัว เก่งมากทุกคน!`}</div></div><div class="podium" style="flex:1">${step(p[1], 2)}${step(p[0], 1)}${step(p[2], 3)}</div><div class="row" style="justify-content:center"><button class="btn" id="csv">ดาวน์โหลดคะแนน (Excel)</button><button class="btn plain" id="all">ดูทุกคนและรายข้อ</button></div>`); if (fresh) sound.win(); }
+}
+function wire(s) {
+  const on = (i, f) => $(i) && ($(i).onclick = f); on("#next", next); on("#start", next); on("#lock", () => live.send({ t: "lock", on: !S.locked })); on("#auto", () => live.send({ t: "auto", on: !S.auto }));
+  on("#mute", (e) => { sound.unlock(); sound.mute(!sound.muted); e.target.textContent = sound.muted ? "เปิดเสียง" : "ปิดเสียง"; sound.music(["lobby", "question", "roam"].includes(S.phase), S.phase !== "lobby"); });
+  on("#full", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()));
+  on("#end", () => s.phase === "final" ? ask("ปิดห้องนี้ใช่ไหม", "ดาวน์โหลดคะแนนก่อนปิด ปิดแล้วดูผลย้อนหลังไม่ได้", "ปิดห้อง", () => live.send({ t: "close" })) : s.phase === "lobby" ? ask("ยกเลิกห้องนี้ใช่ไหม", "นักเรียนที่รออยู่จะออกจากห้อง", "ยกเลิกห้อง", () => live.send({ t: "close" })) : ask("จบเกมตอนนี้ใช่ไหม", "ระบบจะสรุปคะแนนจากข้อที่เล่นไปแล้ว", "จบเกม", () => live.send({ t: "finish" })));
+  on("#csv", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + toCSV(S)], { type: "text/csv;charset=utf-8" })); a.download = `คะแนน ${S.title.replace(/[\\/:*?"<>|]/g, "")} ${new Date().toLocaleDateString("sv")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+  on("#all", () => { const d = dialog(`<div class="stack"><h2>ผลทุกคน</h2>${ranks(S.players, 200)}<h2>รายข้อ</h2>${S.report.map((q) => { const played = S.players.some((p) => q.n in p.log), r = S.players.filter((p) => p.log[q.n] === 1).length; return `<p><b>ข้อ ${q.n + 1}</b> ${esc(q.text)}<br>${played ? `ตอบถูก ${r} จาก ${S.players.filter((p) => q.n in p.log).length} คน${S.mode === "roam" ? " (นับครั้งแรก)" : ""}` : "ไม่ได้เล่นข้อนี้"}</p>`; }).join("")}<button class="btn" data-x>ปิด</button></div>`); d.scrollTop = 0; });
+}
+document.addEventListener("keydown", (e) => { if (S && live && !$("dialog") && (e.code === "ArrowRight" || (e.code === "Space" && e.target === document.body)) && !["final", "roam"].includes(S.phase)) { e.preventDefault(); next(); } });
+const room = new URLSearchParams(location.search).get("room"); !token ? gate() : room ? host(null, null, room) : library();

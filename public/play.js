@@ -1,0 +1,72 @@
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js";
+import { RoamUI } from "./roam-play.js";
+let world;
+const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const fromQR = new URLSearchParams(location.search).has("code");
+let live, S, key = "", me = { code: (new URLSearchParams(location.search).get("code") || "").replace(/\D/g, "").slice(0, 6), name: LS.get("name") || "", hero: HERO[LS.get("hero")] ? LS.get("hero") : "mage", pid: null };
+try { const o = JSON.parse(LS.get("room")); if (o && (!me.code || o.code === me.code) && Date.now() - o.at < 3 * 36e5) { me.code = o.code; me.pid = o.pid; } } catch {}
+
+function joinScreen(err = "") {
+  world?.stop(); world = null;
+  live?.stop(); live = null; key = ""; S = null; sound.music(false);
+  app.innerHTML = `<div class="scene bg-world"><form class="p-wrap" novalidate>
+    ${panda("wave", "bob")}<div class="card stack"><h1 class="p-title">Teacher Athens<br>the Panda World</h1>
+    <label class="stack" style="gap:4px">รหัสห้อง<input class="field code-in" name="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(me.code)}"></label>
+    <label class="stack" style="gap:4px">ชื่อที่ครูจำได้<input class="field" name="name" maxlength="18" autocomplete="nickname" style="text-align:center" value="${esc(me.name)}"></label>
+    <div class="heroes" role="radiogroup" aria-label="เลือกฮีโร่">${Object.keys(HERO).map((h) => `<button type="button" role="radio" data-h="${h}" aria-checked="${h === me.hero}" aria-label="${HERO[h][0]}">${heroImg(h)}</button>`).join("")}</div>
+    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div>${fromQR ? "" : `<a class="btn plain" href="/host">ครู: Host live และแก้คำถาม</a>`}</form></div>`;
+  $(".p-wrap>img").style.cssText = "height:min(150px,20vh);margin-bottom:-26px;z-index:1";
+  const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}`); perk();
+  $$("[data-h]").forEach((b) => (b.onclick = () => { me.hero = b.dataset.h; $$("[data-h]").forEach((x) => x.setAttribute("aria-checked", x === b)); perk(); }));
+  $("form").onsubmit = (e) => {
+    e.preventDefault(); const f = new FormData(e.target), code = f.get("code").replace(/\D/g, ""); me.name = f.get("name").trim();
+    if (code.length !== 6) return ($(".err").textContent = "ใส่รหัสห้องให้ครบ 6 หลัก"); if (!me.name) return ($(".err").textContent = "ใส่ชื่อก่อนเข้าห้อง");
+    if (code !== me.code) me.pid = null; me.code = code; LS.set("name", me.name); LS.set("hero", me.hero); sound.unlock(); $("form .btn").disabled = true; $("form .btn").textContent = "กำลังเข้าห้อง"; connect();
+  };
+}
+function connect() {
+  live?.stop();
+  live = new Live(() => ({ t: "join", code: me.code, name: me.name, hero: me.hero, pid: me.pid }), (m) => {
+    if (world?.on(m)) return;
+    if (m.t === "joined") { me.pid = m.pid; LS.set("room", JSON.stringify({ code: m.code, pid: m.pid, at: Date.now() })); history.replaceState(0, "", "/?code=" + m.code); }
+    if (m.t === "state") render(m);
+    if (m.t === "error") { if (m.gone) { LS.set("room", null); me.pid = null; } joinScreen(m.error); }
+    if (m.t === "offline") { if (S) toast("เน็ตหลุด กำลังต่อใหม่"); key = ""; }
+    if (m.t === "closed") { if (m.code !== 4001) { LS.set("room", null); me.pid = null; } joinScreen({ 4001: "เปิดเกมนี้อยู่ในหน้าต่างอื่น", 4002: "ครูนำออกจากห้องแล้ว", 4003: "ครูปิดห้องแล้ว" }[m.code]); }
+  });
+}
+const bar = (m) => `<header class="p-bar">${heroImg(m.hero)}<div class="grow">${esc(m.name)}${S?.mode === "roam" ? "" : `<br>${hearts(m.hp)}`}</div><div style="text-align:right;line-height:1.35">เลเวล ${m.lv}<br>${m.score.toLocaleString()} คะแนน</div></header>`;
+const page = (s, inner) => `<div class="scene bg-${s.phase === "lobby" || s.phase === "final" ? "world" : s.stages[s.si].id}">${s.phase === "lobby" ? "" : bar(s.me)}${inner}</div>`;
+const mid = (h) => `<div class="p-wrap">${h}</div>`;
+
+function render(s) {
+  if (s.phase === "roam") { S = s; key = "roam"; if (world && $(".roam")) world.sync(s); else { world?.stop(); world = new RoamUI(app, (m) => live.send(m), s); sound.good(); } return; }
+  world?.stop(); world = null;
+  S = s; const m = s.me, k = [s.phase, s.qi, s.si, m.ans, m.loot?.pick, !!m.loot, s.lootShown].join(); if (k === key) return; const fresh = !key || key.split(",")[0] !== s.phase; key = k;
+  const st = s.stages[s.si]?.id;
+  if (s.phase === "lobby") app.innerHTML = page(s, mid(`${heroImg(m.hero, "bob")}<div class="card"><h2>${esc(m.name)} เข้าห้องแล้ว</h2><p>${HERO[m.hero][0]}: ${HERO[m.hero][1]}</p><p>${s.mode === "roam" ? "แตะพื้นเพื่อเดิน ชนมอนสเตอร์เพื่อตอบคำถาม เจอเพื่อนท้าดวลได้" : "มองจอหน้าห้อง รอครูเริ่มเควส"}</p></div>`)), $(".p-wrap>img").style.height = "210px";
+  if (s.phase === "stage") app.innerHTML = page(s, mid(`${monster(st, "bob")}<div class="card"><h2>${STAGE[st][0]}</h2><p>${STAGE[st][1]}ขวางทางอยู่ ช่วยกันตอบให้ถูกเพื่อโจมตี</p></div>`)), $(".p-wrap>img").style.height = "220px";
+  if (s.phase === "question") {
+    const done = m.ans != null;
+    app.innerHTML = page(s, `<div class="p-play"><div class="timer"><i></i></div><div class="p-q ${s.q.image ? "has-img" : ""}">${s.q.image ? `<img src="${esc(s.q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(s.q.text)}</div><div class="p-ans">${s.q.choices.map((c, i) => `<button class="ans a${i} ${done ? (m.ans === i ? "mine" : "dim") : ""}" data-c="${i}" disabled>${icon(MARK[i])}<span>${esc(c)}</span></button>`).join("")}</div><p class="card" style="padding:8px;text-align:center;font-weight:700" id="hint">${done ? "ส่งคำตอบแล้ว รอเพื่อนสักครู่" : "อ่านคำถามก่อนนะ"}</p></div>`);
+    if (!done) { const qi = s.qi; setTimeout(() => { if (S.qi !== qi || S.phase !== "question" || S.me.ans != null) return; $$("[data-c]").forEach((b) => (b.disabled = false)); if ($("#hint")) $("#hint").textContent = "เลือกคำตอบได้เลย"; }, s.read); }
+    $$("[data-c]").forEach((b) => (b.onclick = () => { live.send({ t: "answer", c: +b.dataset.c }); $$("[data-c]").forEach((x) => { x.disabled = true; x.classList.toggle("dim", x !== b); }); }));
+    runTimer($(".timer i"), s.left, s.q.time * 1000);
+  }
+  if (s.phase === "reveal") {
+    const r = m.res || { notes: [] }; if (fresh) r.ok ? sound.good() : sound.bad();
+    const right = s.q.correct.map((i) => s.q.choices[i]).join(" หรือ ");
+    app.innerHTML = page(s, mid(r.ok ? `${panda("cheer", "pop")}<div class="card"><h2>ถูกต้อง!</h2><p class="num">${r.dmg}</p><p>พลังโจมตี และได้ ${r.gold} เหรียญ</p>${m.streak > 1 ? `<p><b>ถูกติดกัน ${m.streak} ข้อ</b></p>` : ""}${notes(r)}</div>` : `${panda("comfort", "pop")}<div class="card"><h2>${m.ans == null ? "หมดเวลาแล้ว" : "ยังไม่ใช่ ข้อหน้าเอาใหม่"}</h2><p>คำตอบคือ <b>${esc(right)}</b></p>${s.q.explain ? `<p>${esc(s.q.explain)}</p>` : ""}${m.hp <= 0 ? "<p>หัวใจหมดแล้ว ตอบถูกข้อต่อไปเพื่อฟื้นพลัง</p>" : r.hurt ? "<p>เสียหัวใจหนึ่งดวง</p>" : ""}${notes(r)}</div>`)); $(".p-wrap>img").style.height = "190px";
+  }
+  if (s.phase === "loot") {
+    if (!m.loot) app.innerHTML = page(s, mid(`${panda("think")}<div class="card"><h2>เพื่อนกำลังเลือกหีบ</h2><p>ตอบถูกข้อต่อไป จะได้เปิดหีบด้วย</p></div>`)), ($(".p-wrap>img").style.height = "180px");
+    else if (m.loot.pick == null) { app.innerHTML = page(s, mid(`<div class="card"><h2>เลือกหีบหนึ่งใบ</h2></div><div class="chests">${[0, 1, 2].map((i) => `<button data-i="${i}" aria-label="หีบใบที่ ${i + 1}">${item("chest", "bob")}</button>`).join("")}</div>`)); $$("[data-i]").forEach((b) => (b.onclick = () => { live.send({ t: "pick", i: +b.dataset.i }); $$("[data-i]").forEach((x) => (x.disabled = true)); })); }
+    else { sound.chest(); const b = m.loot.box[m.loot.pick]; app.innerHTML = page(s, mid(`<div class="pop">${lootImg(b.k)}</div><div class="card"><h2>${LOOT[b.k](b)}</h2></div><div class="chests">${m.loot.box.map((x, i) => `<div class="${i === m.loot.pick ? "" : "not"}">${lootImg(x.k)}</div>`).join("")}</div>`)); $(".pop img").style.height = "180px"; }
+  }
+  if (s.phase === "stageEnd") { const w = s.stages[s.si].state === "won"; app.innerHTML = page(s, mid(`${panda(w ? "cheer" : "comfort", "pop")}<div class="card"><h2>${w ? `ปราบ${STAGE[st][1]}ได้แล้ว!` : `${STAGE[st][1]}หนีไปได้`}</h2><p>${w ? "ทุกคนได้ 50 เหรียญและหัวใจหนึ่งดวง" : "ด่านหน้าช่วยกันใหม่"}</p><p class="num">อันดับ ${m.rank}</p><p>จาก ${s.players} คน</p></div>`)); $(".p-wrap>img").style.height = "190px"; }
+  if (s.phase === "final") { if (fresh) sound.win(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p></div><button class="btn" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "/"); joinScreen(); }; }
+}
+const notes = (r) => (r.notes?.length ? `<p>${r.notes.map(esc).join(", ")}</p>` : "");
+document.addEventListener("pointerdown", () => sound.unlock(), { once: true });
+me.pid ? connect() : joinScreen();
+if (me.pid) app.innerHTML = `<div class="scene bg-world">${mid('<div class="card"><h2>กำลังกลับเข้าห้องเดิม</h2></div>')}</div>`;

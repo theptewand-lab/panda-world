@@ -1,0 +1,28 @@
+# Teacher Athens the Panda World
+เกมตอบคำถามสดในห้องเรียน เว็บจริง: https://panda-world-quest.netlify.app (Netlify project `panda-world-quest`, site id `d27bb98a-9a51-4c0b-98a1-67faccc16297`)
+ผู้ใช้เป็นครูภาษาอังกฤษ ตอบและเขียนข้อความในเกมเป็นภาษาไทย
+
+## โครงสร้าง
+- `netlify/server/index.mjs` HTTP API และ WebSocket (Netlify Server ต้องใช้ Node 24 ขึ้นไป)
+- `lib/game.mjs` โหมดปาร์ตี้ปราบบอส, `lib/roam.mjs` โหมดโลกเปิด (สืบทอดจาก Room), `lib/quiz.mjs` ตรวจชุดคำถาม, `lib/auth.mjs` รหัสผ่านครู, `lib/store.mjs` Netlify Blobs
+- `public/` หน้าเว็บ ไม่มีขั้นตอน build: `play.js` + `roam-play.js` นักเรียน, `host.js` ครู, `world.js` วาดแมพ, `parse.js` นำเข้าคำถามและส่งออก CSV
+- `dev/` เครื่องมือทดสอบ ไม่ขึ้นเว็บ
+
+## คำสั่ง
+- `npm install` แล้ว `node dev/serve.mjs` เปิด http://localhost:8787 (ข้อมูลอยู่ในหน่วยความจำ หายเมื่อปิด)
+- `node dev/sim.mjs` จำลอง 40 คนในโหมดปราบบอส (ต้องเริ่ม serve ใหม่ก่อน)
+- `node dev/bots.mjs http://localhost:8787 <รหัสห้อง> 30 120` ส่งบอตเข้าห้อง
+- เผยแพร่: `npx netlify-cli deploy --build --prod --site d27bb98a-9a51-4c0b-98a1-67faccc16297` (ใช้เครดิต Netlify ทุกครั้ง และห้องที่กำลังเล่นจะสะดุดชั่วครู่)
+
+## กติกาที่ต้องรักษา
+- เฉลยห้ามส่งถึงนักเรียนก่อนตอบหรือหมดเวลา ทุกผลตัดสินที่เซิร์ฟเวอร์
+- แกล้งหน้าจอบังได้เฉพาะแมพ ห้ามบังคำถาม
+- ห้องละไม่เกิน 200 คน (ขีดจำกัดราว 200+ การเชื่อมต่อต่อ instance ของ Netlify)
+- ขโมยได้เฉพาะเหรียญ พลัง (xp) จากการตอบถูกไม่หาย และไม่มีใครตกรอบ
+- ข้อความจากผู้ใช้ต้องผ่าน `esc()` ก่อนใส่ HTML
+- อย่าเปลี่ยนชื่อ store `daenquest` เพราะชุดคำถามและรหัสผ่านครูอยู่ในนั้น
+
+## GitHub Pages (เว็บหลักตอนนี้)
+- https://theptewand-lab.github.io/panda-world/ เสิร์ฟจากโฟลเดอร์ `docs/` ของ branch `main`
+- ไม่มีเซิร์ฟเวอร์: `pages/p2p.js` ให้เบราว์เซอร์ครูรันกติกาใน `lib/` แล้วนักเรียนต่อผ่าน WebRTC (PeerJS) ชุดคำถามเก็บใน IndexedDB ของเครื่องครู
+- แก้ใน `public/`, `lib/`, `pages/` เท่านั้น แล้วรัน `node dev/build-pages.mjs` ก่อน commit ห้ามแก้ `docs/` ตรง ๆ
