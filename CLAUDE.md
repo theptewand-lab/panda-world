@@ -34,3 +34,4 @@
 
 - เวทฮีโร่: กติกา `lib/magic.mjs` (มานา 3, ร่าย 1.4 วิ, ครูหยุดเกมแล้วคืนมานา), ภาพ `public/spell.js` (`SPELL` ชื่อ/ผล/สี), ข้อความ `cast` แล้ว `boom` ถึงคนในแมพเดียวกันกับจอครู เพิ่มฮีโร่ใหม่ต้องเพิ่มทั้งสองไฟล์และเสียงใน `sound.spell`
 - เวทโตตามเลเวล: `rankOf(xp)` ใน `lib/magic.mjs` ให้ 1-5 ดาวที่เลเวล 1/3/5/7/10 (ต้องตรงกับ `STEPS` ใน `public/spell.js`), `UP` คือข้อความสิ่งที่ได้เพิ่ม, `levelCheck` ประกาศเลเวลอัป
+- เพิ่มฮีโร่ใหม่: `HEROES` (game.mjs), `HERO` และเสียง (common.js), `SPELLS`+`case` (magic.mjs), `SPELL`+`UP`+ภาพ (spell.js), `img/hero-<id>.webp` 360px, `HS` ใน dev/items.mjs

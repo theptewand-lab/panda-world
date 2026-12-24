@@ -1,9 +1,9 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=7a70f178ee";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=7a70f178ee";
-import { parseQuiz, toCSV } from "./parse.js?v=7a70f178ee";
-import { FX } from "./fx.js?v=7a70f178ee";
-import { powerBar, drawHold, endHold } from "./hold-ui.js?v=7a70f178ee";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=7a70f178ee";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=35c4af0a73";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=35c4af0a73";
+import { parseQuiz, toCSV } from "./parse.js?v=35c4af0a73";
+import { FX } from "./fx.js?v=35c4af0a73";
+import { powerBar, drawHold, endHold } from "./hold-ui.js?v=35c4af0a73";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=35c4af0a73";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = "local", live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -27,7 +27,7 @@ async function library() {
   live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 7a70f</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 35c4a</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));

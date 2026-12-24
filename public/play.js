@@ -10,7 +10,7 @@ let live, S, key = "", me = { code: (new URLSearchParams(location.search).get("c
 try { const o = JSON.parse(LS.get("room")); if (o && (!me.code || o.code === me.code) && Date.now() - o.at < 3 * 36e5) { me.code = o.code; me.pid = o.pid; } } catch {}
 
 // หน้าเปิดเกม: เห็นเฉพาะคนที่เข้าลิงก์หลัก สแกน QR จะไปหน้าใส่ชื่อเลย
-const TEAM = ["archer", "bard", "knight", "mage", "pirate", "fairy", "ninja", "healer"];
+const TEAM = ["frost", "chef", "knight", "mage", "pirate", "fairy", "samurai", "chrono"];
 function splash() {
   sound.music(false); const crew = (a, k) => a.map((h, i) => `<i style="--n:${k ? i : a.length - 1 - i}">${heroImg(h, "bob")}</i>`).join("");
   app.innerHTML = `<div class="scene bg-world splash"><h1><small>Teacher Athens</small>the Panda World</h1>
