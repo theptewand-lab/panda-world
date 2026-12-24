@@ -1,20 +1,20 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
 import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js";
-import { World, View, clock, EVENT, ITEM, preload, PLACE } from "./world.js";
+import { World, View, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
     app.innerHTML = `<div class="roam"><canvas aria-label="แมพ แตะพื้นเพื่อเดิน"></canvas><div class="r-prank" id="r-prank" aria-hidden="true"></div><header class="r-top"><div class="r-me">${heroImg(this.hero)}<span><b id="r-score"></b><br><small id="r-rank"></small></span></div><b class="r-clock" id="r-clock"></b><div class="r-me r-place"><b id="r-place"></b></div></header>
-      <div class="r-stack"><div class="r-event" id="r-event" hidden></div><button class="btn r-duel" id="r-duel" hidden></button><div class="r-says" id="r-says" aria-live="polite"></div></div><p class="r-tip" id="r-tip">แตะพื้นหรือกดค้างเพื่อเดิน<br>เดินชนมอนสเตอร์เพื่อตอบคำถาม</p><footer class="r-bag" id="r-bag"></footer><div class="r-over" id="r-over" hidden></div></div>`;
+      <div class="r-stack"><div class="r-event" id="r-event" hidden></div><button class="btn r-duel" id="r-duel" hidden></button><div class="r-says" id="r-says" aria-live="polite"></div></div><p class="r-tip" id="r-tip">แตะพื้นหรือกดค้างเพื่อเดิน<br>เดินชนมอนสเตอร์เพื่อตอบคำถาม<br>กดแผนที่เพื่อไปแมพอื่น</p><button class="r-map" id="r-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.500l6.500-2.500 7 2.500L22 3v15.500L15.500 21l-7-2.500L2 21z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.500 3v15.500M15.500 5.500V21" stroke="currentColor" stroke-width="2"/></svg>แผนที่</button><footer class="r-bag" id="r-bag"></footer><div class="r-over" id="r-over" hidden></div></div>`;
     this.view = new View($("canvas", app), this.w, null, true); this.controls(); this.hud(); this.iv = setInterval(() => this.beat(), 200);
-    setTimeout(() => $("#r-tip")?.remove(), 9000);
+    setTimeout(() => $("#r-tip")?.remove(), 12000); $("#r-map").onclick = () => this.busy || this.map(); this.fresh = s.left > s.mins * 6e4 - 6000;
   }
   sync(s) { this.end = performance.now() + s.left; }
   stop() { this.off = true; clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
   controls() {
     const c = $("canvas", this.app); let p = null, sent = [0, 0], at = 0;
     const push = (force) => { if (!p || this.busy) return; const [x, y] = this.view.toWorld(...p), n = performance.now(); this.w.held = true; this.w.go(x, y); if (force || (n - at > 190 && Math.hypot(x - sent[0], y - sent[1]) > 14)) { at = n; sent = [x, y]; this.send({ t: "go", x: Math.round(x), y: Math.round(y) }); } };
-    c.onpointerdown = (e) => { e.preventDefault(); c.setPointerCapture?.(e.pointerId); p = [e.clientX, e.clientY]; this.view.dest = true; push(true); };
+    c.onpointerdown = (e) => { e.preventDefault(); c.setPointerCapture?.(e.pointerId); p = [e.clientX, e.clientY]; const [wx, wy] = this.view.toWorld(...p); if (!this.busy && wy > 380 && wy < 470 && (wx < 270 || wx > 1330)) { const i = MAPS.indexOf(this.w.map); p = null; return this.trip(MAPS[(i + (wx < 270 ? 3 : 1)) % 4]); } this.view.dest = true; push(true); };
     c.onpointermove = (e) => { if (p) p = [e.clientX, e.clientY]; }; c.onpointerup = c.onpointercancel = () => { push(true); p = null; this.w.held = false; };
     const keys = new Set(), D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
     const step = () => { const e = this.w.e.get(this.w.you); if (!e || this.busy) return; let x = 0, y = 0; for (const k of keys) { x += D[k][0]; y += D[k][1]; } const [a, b] = this.w.pos(e), l = Math.hypot(x, y) || 1, go = [a + (x / l) * 420, b + (y / l) * 420]; if (!keys.size) go[0] = a, go[1] = b; this.w.go(...go); this.send({ t: "go", x: Math.round(go[0]), y: Math.round(go[1]) }); };
@@ -33,7 +33,8 @@ export class RoamUI {
     $$("[data-u]", $("#r-bag")).forEach((b) => (b.onclick = () => { this.send({ t: "use", i: +b.dataset.u }); })); }
   say(m) { const d = document.createElement("div"); d.className = "r-say pop"; d.innerHTML = `${m.k && m.k !== "gold" ? item(m.k) : ""}<span>${esc(m.text)}</span>`; const box = $("#r-says"); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), 4200); if (m.k === "thief") sound.bad(); }
   on(m) {
-    if (m.t === "world") { if ($("#r-over [data-c], #r-over [data-i], #r-over [data-v]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
+    if (m.t === "world") { if ($("#r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); if (this.fresh) { this.fresh = false; this.map(true); } return true; }
+    if (m.t === "where") { for (const k of MAPS) { const e = $(`#r-over [data-n="${k}"]`); if (e) e.textContent = `${m.n[k]} คน`; } return true; }
     if (m.t === "mv") { if (m.map === this.w.map) this.w.patch(m); return true; }
     if (m.t === "me") { Object.assign(this.me, m); this.hud(); return true; } if (m.t === "rk") { this.me.rank = m.rank; this.hud(); return true; }
     if (m.t === "say") { this.say(m); return true; } if (m.t === "event") { this.event(m.k, m.left); return true; }
@@ -60,6 +61,13 @@ export class RoamUI {
     m.ok ? sound.good() : sound.bad(); const T = { win: "ชนะดวล!", lose: m.ok ? "ตอบถูก แต่ช้ากว่านิดเดียว" : "แพ้ดวลรอบนี้", draw: "เสมอกัน" }, up = m.duel === "win" || (!m.duel && m.ok);
         this.over(`<div class="p-wrap">${panda(up ? "cheer" : "comfort", "pop")}<div class="card"><h2>${m.duel ? T[m.duel] : m.ok ? "ถูกต้อง!" : m.none ? "หมดเวลาแล้ว" : "ยังไม่ใช่"}</h2>${m.ok ? "" : `<p>คำตอบคือ <b>${esc(m.correct.join(" หรือ "))}</b></p>`}${!m.ok && m.explain ? `<p>${esc(m.explain)}</p>` : ""}<p><b>${m.xp ? `+${m.xp} พลัง ` : ""}${m.gold ? `${m.gold > 0 ? "+" : "−"}${Math.abs(m.gold)} เหรียญ` : ""}</b></p>${m.notes.length ? `<p>${m.notes.map(esc).join(", ")}</p>` : ""}${m.chest === "gold" ? "<p><b>ถูกติดกันครบ 3 ข้อ ได้หีบทอง!</b></p>" : ""}</div><button class="btn big" id="r-ok" ${m.ok ? "" : "disabled"}>${m.chest ? "เลือกหีบสมบัติ" : "เดินต่อ"}</button></div>`);
     $("#r-over .p-wrap>img").style.height = "min(170px,22vh)"; const done = () => { clearTimeout(this.rt); if (m.chest) return this.chest(m.chest === "gold"); this.busy = false; this.over(""); }; $("#r-ok").onclick = done; if (!m.ok) setTimeout(() => { const b = $("#r-ok"); if (b) b.disabled = false; }, 1800); this.rt = setTimeout(done, m.ok ? 4500 : 7000);
+  }
+  trip(map) { this.send({ t: "travel", map }); }
+  map(first) {
+    const at = { forest: [27, 80], cave: [74, 62], sky: [27, 41], castle: [72, 19] }, now = this.w.map; this.busy = true; this.w.held = false; sound.join();
+    this.over(`<div class="wmap"><h2>${first ? "จะเริ่มผจญภัยที่ไหนดี" : "แผนที่โลก"}</h2><div class="isles"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M27 80C50 86 60 74 74 62S45 52 27 41 52 26 72 19"/></svg>${MAPS.map((m) => `<button class="isle ${m === now ? "here" : ""}" data-m="${m}" style="left:${at[m][0]}%;top:${at[m][1]}%"><i class="bg-${m}"></i>${monster(m)}<b>${PLACE[m]}</b><small>${m === "castle" ? "เหรียญ ×2, " : ""}<span data-n="${m}"></span></small></button>`).join("")}<div class="walker" style="left:${at[now][0]}%;top:${at[now][1]}%">${heroImg(this.hero)}</div></div><button class="btn plain" id="r-shut">${first ? "เริ่มที่นี่เลย" : "กลับไปเดินต่อ"}</button></div>`);
+    this.send({ t: "where" }); const shut = () => { this.busy = false; this.over(""); }; $("#r-shut").onclick = shut;
+    $$("#r-over [data-m]").forEach((b) => (b.onclick = () => { const m = b.dataset.m; if (m === now) return shut(); const w = $(".walker"); w.style.left = at[m][0] + "%"; w.style.top = at[m][1] + "%"; $$("#r-over button").forEach((x) => (x.disabled = true)); setTimeout(() => { this.trip(m); setTimeout(() => $("#r-over [data-m]") && shut(), 2500); }, 750); }));
   }
   chest(gold, sky) {
     clearTimeout(this.rt); this.busy = true; this.w.held = false; this.gold = gold; sound.chest();
