@@ -1,7 +1,7 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=966819412f";
-import { FX } from "./fx.js?v=966819412f";
-import { SPELL } from "./spell.js?v=966819412f";
-import { RoamUI } from "./roam-play.js?v=966819412f";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=88766c7be9";
+import { FX } from "./fx.js?v=88766c7be9";
+import { SPELL } from "./spell.js?v=88766c7be9";
+import { RoamUI } from "./roam-play.js?v=88766c7be9";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -15,7 +15,7 @@ function splash() {
   sound.music(false); const crew = (a, k) => a.map((h, i) => `<i style="--n:${k ? i : a.length - 1 - i}">${heroImg(h, "bob")}</i>`).join("");
   app.innerHTML = `<div class="scene bg-world splash"><h1><small>Teacher Athens</small>the Panda World</h1>
     <div class="crew"><div>${crew(TEAM.slice(0, 4), 0)}</div>${panda("wave", "bob")}<div>${crew(TEAM.slice(4), 1)}</div></div>
-    <a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teach" href="./host.html">ครู: Host live</a></div>`;
+    <div class="gate"><a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teacher" href="./host.html">ครู: Host live</a></div></div>`;
   $(".go").onclick = () => { sound.unlock(); sound.coin(); };
 }
 const front = () => (fromQR || location.hash === "#play" ? joinScreen() : splash());

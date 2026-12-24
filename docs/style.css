@@ -211,7 +211,6 @@ dialog .stack,.stack{display:grid;gap:14px}.check{display:flex;gap:12px;align-it
 .crew{display:flex;align-items:flex-end;justify-content:center;--h:min(40vh,62vw,430px)}.crew>.sprite{height:var(--h);position:relative;z-index:9;flex:none;margin:0 calc(var(--h)*-.12)}
 .crew>div{display:flex;align-items:flex-end}.crew i{display:block;flex:none;height:calc(var(--h)*(.56 - var(--n)*.05));margin:0 calc(var(--h)*-.045);z-index:calc(8 - var(--n));animation:pop .5s calc(.35s + var(--n)*.12s) both}.crew i .sprite{height:100%;animation-delay:calc(var(--n)*-.7s)}
 .splash .go{font-size:clamp(26px,4vw,38px);padding:12px 54px;border-radius:24px;border-width:4px;box-shadow:0 7px 0 var(--ink)}.splash .go:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}
-@media(min-width:900px){.splash .teach{font-size:21px;padding:10px 20px;top:18px;right:18px}}
 @media(max-aspect-ratio:1/1){.crew{--h:min(40vh,52vw)}.crew>div:first-child i:nth-child(-n+3),.crew>div:last-child i:nth-child(n+2){display:none}}
 @media(max-height:460px){.splash{padding-top:14px;padding-bottom:12px}.splash .go{font-size:22px;padding:6px 40px}}
 @keyframes drop{from{transform:translateY(-60vh)}}
@@ -223,3 +222,36 @@ dialog .stack,.stack{display:grid;gap:14px}.check{display:flex;gap:12px;align-it
 @media(max-height:480px){.r-cast{left:92px;bottom:calc(var(--bag) + 10px)}}
 .r-cast em,.cutin em,.lvup em{font-style:normal;color:#ffb300;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;letter-spacing:1px}.r-cast em{position:absolute;left:-6px;right:-6px;top:-11px;font-size:14px;line-height:1.2;text-align:center}.cutin em{font-size:20px;text-shadow:none}
 .lvup{position:absolute;left:50%;top:24%;width:min(300px,84vw);margin-left:calc(min(300px,84vw)/-2);z-index:6;pointer-events:none;background:linear-gradient(#fff,color-mix(in srgb,var(--c) 40%,#fff));border:4px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink),0 0 40px 12px var(--c);text-align:center;padding:10px 14px 14px;line-height:1.35}.lvup small{font-weight:700;font-size:17px}.lvup b{display:block;font-size:38px;line-height:1.25}.lvup em{font-size:20px}.lvup p span{font-weight:700}
+/* หน้าเปิดเกมบนมือถือ: เว้นขอบจอบากของ iPhone และแถบนำทางของ Android */
+.splash{height:100vh;height:100dvh;min-height:0;box-sizing:border-box;padding:calc(18px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.gate{display:flex;flex-wrap:nowrap;justify-content:center;gap:12px;width:min(100%,560px)}.gate .btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:12px 8px;font-size:clamp(14px,5vw,30px);border-radius:22px;border-width:4px;box-shadow:0 6px 0 var(--ink)}.gate .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+@media(max-height:460px){.splash{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}.gate .btn{font-size:19px;padding:5px 8px}}
+/* ---------- ทุกขนาดจอ iOS / Android ---------- */
+@supports not (height:100dvh){.scene,.splash,body{min-height:100vh}.splash{height:100vh}}
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+.p-wrap,.p-play{padding-left:max(14px,var(--sl));padding-right:max(14px,var(--sr));padding-bottom:max(14px,var(--sb))}
+.r-top{padding-left:max(10px,var(--sl));padding-right:max(10px,var(--sr))}.r-snd,.r-map{right:max(10px,var(--sr))}.r-wave{right:calc(max(10px,var(--sr)) + 9px)}.r-shop,.r-cast{right:auto;left:max(10px,var(--sl))}.r-fx{left:max(10px,var(--sl))}.r-emo{right:calc(max(10px,var(--sr)) + 72px)}.r-bag{padding-left:max(10px,var(--sl));padding-right:max(10px,var(--sr))}
+.r-over{overflow-x:hidden;overscroll-behavior:contain}.wmap{padding-bottom:calc(14px + var(--sb))}.r-over .p-play{max-width:100%}.r-top>*{min-width:0}.r-cast em{overflow:visible;white-space:nowrap}
+.r-fx span{position:relative}.r-fx .curse{background:#e3c4ff}.r-fx .curse b{position:absolute;right:-7px;bottom:-7px;min-width:19px;height:19px;border-radius:10px;background:#6b2fa8;color:#fff;font-size:12px;line-height:19px;text-align:center}
+@media(max-width:350px){.r-me{font-size:12px;padding:2px 6px}.r-me>.sprite{width:26px;height:26px}.r-clock{font-size:16px;padding:4px 7px}.r-top{gap:4px;padding-left:6px;padding-right:6px}.r-bag{gap:5px;padding-left:6px;padding-right:6px}.r-bag>*{width:72px;font-size:11px}.r-emo{grid-template-columns:repeat(2,44px)}.p-title{font-size:23px}}
+/* จอเตี้ย (Safari ที่มีแถบเครื่องมือ): ย่อหน้าคำถามให้ตัวเลือกอยู่ในจอ */
+@media(max-height:680px) and (orientation:portrait){.p-play{gap:8px;padding-top:8px}.p-play .p-q{font-size:17px;padding:8px 14px;line-height:1.4}.p-ans{gap:8px}.p-ans .ans{min-height:50px;padding:5px 14px;font-size:16.5px;line-height:1.3;gap:10px}.r-vs img{width:40px;height:40px}.p-play .timer{height:14px}}
+@media(max-height:520px) and (orientation:portrait){.r-hint{display:none}.p-ans .ans{min-height:44px}.p-play .p-q{font-size:16px}}
+/* แนวนอนบนมือถือ */
+@media(max-height:480px) and (orientation:landscape){
+.roam{--bag:66px}.r-bag>*{height:54px;width:78px;border-radius:14px;font-size:10px;line-height:1.1}.r-bag img{width:28px;height:28px}
+.r-map{width:56px;height:56px;border-radius:16px;font-size:11px}.r-map svg{width:24px;height:24px}.r-shop img{height:27px}.r-cast{left:calc(max(10px,var(--sl)) + 66px);bottom:calc(var(--bag) + var(--sb) + 10px);font-size:11px}.r-cast svg{width:24px;height:24px}.r-cast u{width:9px;height:9px}.r-cast em{font-size:11px;top:-9px}
+.r-wave{right:calc(max(10px,var(--sr)) + 66px);bottom:calc(var(--bag) + var(--sb) + 10px);font-size:22px}.r-emo{grid-template-columns:repeat(6,42px);right:calc(max(10px,var(--sr)) + 128px);bottom:calc(var(--bag) + var(--sb) + 10px)}.r-emo button{font-size:23px;height:42px}
+.r-top{padding-top:max(6px,env(safe-area-inset-top))}.r-snd{top:48px;width:36px;height:36px;font-size:15px}.r-fx{flex-direction:row;top:52px}.r-stack{top:48px;left:24%;right:24%;gap:4px}.r-duel{min-height:40px;padding:2px 12px;font-size:14px}.r-duel img{width:28px;height:28px}.r-say{font-size:13px;padding:3px 10px}.r-fever{transform:translate(-50%,46px);font-size:13px}.r-tip{top:52px;font-size:13px}
+.p-play{width:100%;gap:6px;padding-top:6px;padding-bottom:max(6px,var(--sb))}.p-play .r-vs,.p-play .r-hint{display:none}.p-play .p-q{font-size:16px;padding:5px 14px;line-height:1.35;border-width:3px}.p-play .timer{height:12px}.p-ans{grid-template-columns:1fr 1fr;gap:7px}.p-ans .ans{min-height:44px;padding:4px 12px;font-size:15px;line-height:1.25;gap:8px;border-width:3px}
+.chests{width:min(100%,360px);margin:0 auto}.lvup{top:6%}.lvup b{font-size:26px}.cutin>div{top:16%;height:80px}.cutin img{height:104px}
+.p-wrap .card h2{font-size:20px}.r-over .p-wrap{gap:8px;padding-top:8px}.r-over .p-wrap>img{height:min(90px,22vh)!important}
+}
+@media(max-height:270px){.gate .btn{min-height:40px;padding:2px 8px;font-size:17px}.splash h1{font-size:30px}.crew{--h:88px}.splash{padding-top:4px;padding-bottom:8px;gap:2px}.r-snd{right:calc(max(10px,var(--sr)) + 66px)}.r-snd{display:none}}
+/* จอครูบนมือถือและแท็บเล็ต */
+@media(max-width:900px){.powers{flex-wrap:wrap;padding-bottom:calc(12px + var(--sb))}.powers>b{flex:1 0 100%;text-align:center}.powers button{flex:1 1 30%;min-width:0;padding:4px 6px}.powers button span{overflow-wrap:anywhere}}
+@media(max-width:520px){.powers button{flex-basis:44%;font-size:14px}.h-roam{padding:8px;gap:8px}.h-roam>*{min-width:0}.h-top{flex-wrap:wrap}.h-maps figcaption{font-size:13px;padding:0 8px}}
+@media(max-height:270px){.r-stack{top:54px}}
+/* Safari: ช่องฮีโร่ต้องไม่ขยายตามขนาดรูป */
+.heroes{grid-template-columns:repeat(4,minmax(0,1fr))}.heroes button{position:relative;min-width:0;width:100%;aspect-ratio:auto;height:0;padding:0 0 calc(100% - 6px);box-sizing:content-box;width:auto}.heroes img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
+@media(max-height:480px) and (orientation:portrait){.r-cast{left:max(10px,var(--sl));bottom:calc(var(--bag) + var(--sb) + 94px)}}

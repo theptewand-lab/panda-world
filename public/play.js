@@ -15,7 +15,7 @@ function splash() {
   sound.music(false); const crew = (a, k) => a.map((h, i) => `<i style="--n:${k ? i : a.length - 1 - i}">${heroImg(h, "bob")}</i>`).join("");
   app.innerHTML = `<div class="scene bg-world splash"><h1><small>Teacher Athens</small>the Panda World</h1>
     <div class="crew"><div>${crew(TEAM.slice(0, 4), 0)}</div>${panda("wave", "bob")}<div>${crew(TEAM.slice(4), 1)}</div></div>
-    <a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teach" href="/host">ครู: Host live</a></div>`;
+    <div class="gate"><a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teacher" href="/host">ครู: Host live</a></div></div>`;
   $(".go").onclick = () => { sound.unlock(); sound.coin(); };
 }
 const front = () => (fromQR || location.hash === "#play" ? joinScreen() : splash());
