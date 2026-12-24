@@ -1,5 +1,5 @@
 // เวทประจำตัวฮีโร่: ตอบถูก 3 ข้อมานาเต็ม แล้วร่ายได้หนึ่งครั้ง กติกาตัดสินที่นี่ ภาพอยู่ใน public/spell.js
-import { level } from "./game.js?v=35c4af0a73";
+import { level } from "./game.js?v=966819412f";
 export const MANA = 3, CAST_MS = 1400, STEPS = [1, 3, 5, 7, 10];
 // ขั้นของเวท 1-5 ดาว ตามเลเวล
 export const rankOf = (xp) => STEPS.filter((n) => level(xp) >= n).length;
@@ -13,7 +13,8 @@ export const Magic = {
     if (up) { const n = SPELLS[p.hero]; this.feed(`${p.name} เลเวล ${lv} ${n} ขึ้นเป็น ${r} ดาว`, "star"); if (r === 5) this.shout(p, `${n} ถึงขั้นสูงสุด 5 ดาว!`, "star"); const e = this.ent(pid); if (e) this.rebase(e); }
   },
   cast(pid) {
-    const p = this.s.players[pid], e = this.ent(pid); if (!p || !e || this.busy(pid) || e.ice > Date.now() || e.slip > Date.now() || e.nap > Date.now()) return;
+    const p = this.s.players[pid], e = this.ent(pid); const now = Date.now(); if (!p || !e || this.casts.has(pid)) return;
+    const why = this.busy(pid) ? "ตอนนี้ยังร่ายเวทไม่ได้ รอสักครู่" : e.ice > now ? "โดนแช่แข็งอยู่ ละลายแล้วค่อยร่ายเวท" : e.nap > now ? "หลับอยู่ ตื่นแล้วค่อยร่ายเวท" : e.slip > now ? "ลื่นล้มอยู่ ลุกแล้วค่อยร่ายเวท" : ""; if (why) return this.tell(pid, { t: "say", k: "star", text: why });
     if ((p.mana || 0) < MANA) return this.tell(pid, { t: "say", text: `ตอบถูกอีก ${MANA - (p.mana || 0)} ข้อ จะร่ายเวทได้` });
     p.mana = 0; this.rebase(e); this.casts.set(pid, { h: p.hero, at: Date.now() + CAST_MS }); this.rebase(e, e.x, e.y); this.me(pid); this.near2(e.map, { t: "cast", id: e.id, h: p.hero, r: rankOf(p.xp), ms: CAST_MS });
   },

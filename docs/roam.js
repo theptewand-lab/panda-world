@@ -1,8 +1,8 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=35c4af0a73";
-import { Room, level } from "./game.js?v=35c4af0a73";
-import { Powers } from "./powers.js?v=35c4af0a73";
-import { Magic, rankOf } from "./magic.js?v=35c4af0a73";
+import { randomInt } from "./crypto.js?v=966819412f";
+import { Room, level } from "./game.js?v=966819412f";
+import { Powers } from "./powers.js?v=966819412f";
+import { Magic, rankOf } from "./magic.js?v=966819412f";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;

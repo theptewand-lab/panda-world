@@ -40,6 +40,7 @@ for (const h of HS) XP.forEach((xp, i) => t("rank " + h + (i + 1), (x) => { x.p.
 t("level up", (x) => { const h = ws(); x.r.addHost(h); x.p.xp = 0; x.p.lvl = undefined; x.r.me(x.a); assert(!h.last("fx")); x.p.xp = 250; x.r.me(x.a); assert(h.last("fx").k === "lvl" && h.last("fx").v === 3 && h.last("feed").text.includes("2 ดาว") && x.A.last("me").sr === 2); const n = h.l.length; x.r.me(x.a); assert(h.l.length === n); x.p.xp = 5000; x.r.me(x.a); assert(h.last("shout").text.includes("5 ดาว")); });
 t("new heroes", (x) => { x.p.hero = "samurai"; x.p.gold = 0; go(x, "samurai"); assert(x.p.edge); x.p.hero = "chrono"; go(x, "chrono"); assert(x.p.mana === 1); x.p.xp = 1000; go(x, "chrono"); assert(x.p.mana === 2); x.eb.hexed = 0; x.v.shield = 0; x.v.mirror = false; go(x, "frost"); assert(x.r.flags(x.eb) & 2 && x.p.shield >= 1); go(x, "chef"); assert(x.r.flags(x.eb) & 8 && x.r.flags(x.ea) & 8);
   const wrong = (h) => { x.p.hero = h; x.p.gold = 100; x.p.luck = 0; x.r.quest([x.a], "mon", 1); const q = x.r.s.qs[x.r.quests.get(x.a).qi]; x.r.answer(x.a, [0, 1, 2, 3].find((i) => !q.correct.includes(i))); return x.p.gold; }; assert(wrong("frost") === 100 && wrong("chef") === 90); });
+t("cast frozen", (x) => { x.p.mana = 3; x.ea.ice = Date.now() + 3e3; x.r.msg(x.a, { t: "cast" }); assert(x.p.mana === 3 && x.A.last("say").text.includes("แช่แข็ง")); });
 t("no travel", (x) => { x.r.msg(x.a, { t: "travel", map: "sky" }); assert(x.ea.map === "forest"); });
 // ---------- พลังครู ----------
 const P = (x, k, o) => x.r.power({ k, ...o }), H = (w) => w.last("hold");

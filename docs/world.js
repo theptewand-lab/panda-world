@@ -1,7 +1,7 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=35c4af0a73";
-import { piece } from "./fx.js?v=35c4af0a73";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=35c4af0a73";
+import { STAGE } from "./common.js?v=966819412f";
+import { piece } from "./fx.js?v=966819412f";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=966819412f";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร" };
 const BG = { sky: "world", sea: "reef" };
