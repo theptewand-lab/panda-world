@@ -1,5 +1,6 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
 import { STAGE } from "./common.js";
+import { piece } from "./fx.js";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร" };
 const BG = { sky: "world", sea: "reef" };
@@ -7,9 +8,12 @@ const imgs = {}, img = (n) => (imgs[n] ??= Object.assign(new Image(), { src: `/i
 const ok = (i) => i.complete && i.naturalWidth;
 export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m)); img("mon-" + STAGE[m][2]); } for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana", "duel"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
 
+export const EMO = ["👋", "😂", "😱", "👏", "💪", "❤️"];
 export class World {
-  constructor() { this.e = new Map(); }
-  load(m) { this.e.clear(); this.map = m.map; this.you = m.you; this.crown = m.crown; for (const c of m.cards) this.e.set(c.id, { ...c, f: 0 }); this.apply(m.mv, true); }
+  constructor() { this.e = new Map(); this.fx = []; }
+  // เอฟเฟกต์บนแมพ: ตัวเลขลอย ดาวกระจาย อีโมจิ
+  pop(id, k, v) { const e = this.e.get(id); if (!e || e.t == null) return; const now = performance.now(), [x, y] = this.pos(e, now); this.fx = this.fx.filter((f) => now - f.t < 2600 && !(k === "emo" && f.k === "emo" && f.id === id)); if (this.fx.length < 70) this.fx.push({ id, k, v, x, y, t: now, map: e.map }); }
+  load(m) { this.e.clear(); this.map = m.map; this.you = m.you; this.crown = m.crown; this.fever = m.fever; this.fx = []; for (const c of m.cards) this.e.set(c.id, { ...c, f: 0 }); this.apply(m.mv, true); }
   patch(m) { for (const id of m.gone) { const e = this.e.get(id); if (e && (!this.map || e.map === m.map) && e.map === m.map) this.e.delete(id); } for (const c of m.add) this.e.set(c.id, { ...c, f: 0, born: performance.now() }); this.apply(m.mv); }
   apply(mv, first) { const now = performance.now(); for (const [id, x, y, tx, ty, sp, f] of mv) { const e = this.e.get(id); if (!e) continue; const born = e.t == null, cur = born ? [x, y] : this.pos(e, now), far = Math.hypot(cur[0] - x, cur[1] - y);
       // ตัวเราเองใช้ตำแหน่งบนเครื่องเป็นหลัก จะได้ไม่กระตุกตามเน็ต
@@ -30,6 +34,7 @@ export class View {
     if (me) { const want = Math.min(W - vw, Math.max(0, world.pos(me, now)[0] - vw / 2)); this.cam = this.last === map ? this.cam + (want - this.cam) * 0.16 : want; } else this.cam = Math.max(0, (W - vw) / 2); this.last = map;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(k, 0, 0, k, -this.cam * k, this.top);
     const bg = img("bg-" + (BG[map] ?? map)); if (ok(bg)) { const gap = Math.max(0, this.top / k); c.drawImage(bg, 0, -gap, W, H + gap); }
+    if (world.fever) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(255,70,90,${0.34 + Math.sin(now / 260) * 0.08})`); g.addColorStop(0.6, "rgba(255,140,40,.16)"); g.addColorStop(1, "rgba(255,90,60,.1)"); c.fillStyle = g; c.fillRect(0, -200, W, H + 200); for (let j = 0; j < 26; j++) { const t = (now / 2600 + j * 0.383) % 1, x = (j * 397 + Math.sin(now / 700 + j) * 40) % W; c.globalAlpha = 1 - t; c.fillStyle = j % 2 ? "#ffd45c" : "#ff8a3c"; c.beginPath(); c.arc(x, H - t * 760, 5 + (j % 4), 0, 7); c.fill(); } c.globalAlpha = 1; }
     const i = MAPS.indexOf(map); this.sign(24, PLACE[MAPS[(i + MAPS.length - 1) % MAPS.length]], -1); this.sign(W - 24, PLACE[MAPS[(i + 1) % MAPS.length]], 1);
     // ลูกศรกระพริบบอกว่าเดินทะลุขอบได้
     for (const d of [-1, 1]) for (let j = 0; j < 3; j++) { const x = (d < 0 ? 104 : W - 104) + d * j * 30, y = 700; c.globalAlpha = 0.35 + 0.6 * Math.max(0, Math.sin(now / 220 - j * 0.9)); c.strokeStyle = "#fff"; c.lineWidth = 12; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(x - d * 11, y - 28); c.lineTo(x + d * 11, y); c.lineTo(x - d * 11, y + 28); c.stroke(); } c.globalAlpha = 1; c.lineCap = "butt";
@@ -37,7 +42,15 @@ export class View {
     const list = [...world.e.values()].filter((e) => e.map === map && e.t != null).map((e) => [e, ...world.pos(e, now)]).sort((a, b) => a[2] - b[2]);
     for (const [e, x, y] of list) this.body(e, x, y, now, map); // แมพแน่น: จอครูแสดงชื่อเฉพาะที่ 1, มือถือแสดงเฉพาะคนใกล้ตัว
     const ppl = list.filter(([e]) => e.n), mp = me && world.pos(me, now); let show = ppl; if (!this.follow && ppl.length > 20) show = ppl.filter(([e]) => e.id === world.crown); if (mp && ppl.length > 12) show = [...ppl].sort((a, b) => Math.hypot(a[1] - mp[0], a[2] - mp[1]) - Math.hypot(b[1] - mp[0], b[2] - mp[1])).slice(0, 8).sort((a, b) => a[2] - b[2]); for (const [e, x, y] of show) if (!(e.f & 64) || e.id === world.you) this.label(e, x, y);
+    this.effects(world, map, now);
     if (me) { if (this.seen !== map) { if (this.seen) this.fade = now; this.seen = map; } const a = 1 - (now - (this.fade ?? -999)) / 420; if (a > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(0, 0, w, h); } }
+  }
+  effects(world, map, now) {
+    const { c } = this, big = this.follow ? 1 : 1.5;
+    for (const f of world.fx) { if (f.map !== map) continue; const a = (now - f.t) / 1000, e = world.e.get(f.id), [x, y] = e && f.k === "emo" ? world.pos(e, now) : [f.x, f.y];
+      if (f.k === "emo") { if (a > 2.4) continue; const s = Math.min(1, a * 7) * (a > 2 ? (2.4 - a) * 2.5 : 1) * big; c.save(); c.translate(x + 46, y - 118 - Math.abs(Math.sin(a * 6)) * 8); c.scale(s, s); c.fillStyle = "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 31, 0, 7); c.fill(); c.stroke(); c.font = "36px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#000"; c.fillText(EMO[f.v], 0, 3); c.restore(); continue; }
+      if (a > 1.3) continue; const n = f.k === "win" ? 16 : 10; for (let j = 0; j < n; j++) { const q = (j / n) * 6.283 + f.t, r = (f.k === "win" ? 150 : 100) * (1 - (1 - Math.min(1, a * 1.6)) ** 2); c.save(); c.globalAlpha = Math.max(0, 1 - a / 1.1); c.translate(x + Math.cos(q) * r, y - 60 + Math.sin(q) * r * 0.75 + a * a * 60); piece(c, { k: f.k === "ouch" ? "paper" : f.k === "ok" ? "star" : "coin", r: 10 * big * 0.9, a: q + a * 5, c: f.k === "ouch" ? "#b79acb" : ["#ffd45c", "#ff86ad", "#5fc9f3"][j % 3] }); c.restore(); }
+      if (f.v) { c.save(); c.globalAlpha = Math.max(0, 1.2 - a); c.font = `700 ${34 * big}px Mali, sans-serif`; c.textAlign = "center"; c.lineWidth = 9; c.lineJoin = "round"; c.strokeStyle = "#47285c"; c.fillStyle = f.v < 0 ? "#ff9dbb" : f.k === "ok" ? "#fff" : "#ffd45c"; const T = (f.v > 0 ? "+" : "−") + Math.abs(f.v); c.strokeText(T, x, y - 125 - a * 60); c.fillText(T, x, y - 125 - a * 60); c.restore(); } }
   }
   sign(x, text, dir) { const { c } = this; c.font = `700 ${this.follow ? 30 : 38}px Mali, sans-serif`; const w = c.measureText(text).width + 74, X = dir > 0 ? x - w : x, y = 396; c.fillStyle = "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 6; c.beginPath(); const p = dir > 0 ? [[X, y], [X + w - 26, y], [X + w, y + 30], [X + w - 26, y + 60], [X, y + 60]] : [[X + 26, y], [X + w, y], [X + w, y + 60], [X + 26, y + 60], [X, y + 30]]; p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#47285c"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, X + w / 2 + (dir > 0 ? -8 : 8), y + 32); }
   body(e, x, y, now, map) {
@@ -46,6 +59,7 @@ export class View {
     const { c } = this, mine = e.id === this.world.you, s = (e.m ? (map === "castle" ? 165 : 128) : this.follow ? 112 : 128) * (0.86 + ((y - Y0) / (Y1 - Y0)) * 0.24), im = img(e.m ? "mon-" + STAGE[map][2] : e.f & 64 ? "mon-slime" : "hero-" + e.h), grow = e.born ? Math.min(1, (now - e.born) / 250) : 1;
     c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill();
     if (mine) { c.strokeStyle = "#ffd45c"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, y, s * 0.4, s * 0.13, 0, 0, 7); c.stroke(); }
+    if (e.f & 512) for (let j = 0; j < 9; j++) { const t = (now / 620 + j * 0.27) % 1, q = j * 0.7, fx = x + Math.cos(q) * s * 0.42 * (1 - t * 0.6), fy = y - s * 0.02 - t * s * 0.95; c.globalAlpha = (1 - t) * 0.85; c.fillStyle = t < 0.35 ? "#ffe27a" : t < 0.65 ? "#ff9d3c" : "#ff5a4d"; c.beginPath(); c.arc(fx, fy, s * 0.13 * (1 - t) + 3, 0, 7); c.fill(); } c.globalAlpha = 1;
     const seed = x * 0.01 + (e.id.length + e.id.charCodeAt(1)) * 1.7, hop = e.f & 2 ? 0 : e.walk ? Math.abs(Math.sin(now / 95 + seed)) * s * 0.09 : Math.sin(now / 500 + seed) * s * 0.012;
     c.save(); c.translate(x, y - hop); if (e.f & 32) { c.translate(0, -s * 0.22); c.rotate(1.35 + Math.sin(now / 90) * 0.12); c.translate(0, s * 0.3); } if (e.walk) c.rotate(Math.sin(now / 95 + seed) * 0.05); c.scale((e.face || 1) * grow, grow); if (e.f & 2) c.filter = "none"; if (ok(im)) c.drawImage(im, -s / 2, -s * 0.97, s, s); c.restore();
     if (e.m) { const q = img("item-quest"); if (ok(q)) c.drawImage(q, x - 27, y - s - 34 + Math.sin(now / 350 + seed) * 6, 54, 54); }

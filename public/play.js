@@ -1,8 +1,10 @@
 import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js";
+import { FX } from "./fx.js";
 import { RoamUI } from "./roam-play.js";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
+try { if (localStorage.getItem("quiet")) sound.mute(true); } catch {}
 let live, S, key = "", me = { code: (new URLSearchParams(location.search).get("code") || "").replace(/\D/g, "").slice(0, 6), name: LS.get("name") || "", hero: HERO[LS.get("hero")] ? LS.get("hero") : "mage", pid: null };
 try { const o = JSON.parse(LS.get("room")); if (o && (!me.code || o.code === me.code) && Date.now() - o.at < 3 * 36e5) { me.code = o.code; me.pid = o.pid; } } catch {}
 
@@ -54,17 +56,20 @@ function render(s) {
     runTimer($(".timer i"), s.left, s.q.time * 1000);
   }
   if (s.phase === "reveal") {
-    const r = m.res || { notes: [] }; if (fresh) r.ok ? sound.good() : sound.bad();
+    const r = m.res || { notes: [] }; if (fresh) { if (r.ok) { m.streak > 1 ? sound.combo(m.streak) : sound.good(); setTimeout(() => FX.burst($(".p-wrap>img"), "mix", 18 + Math.min(30, m.streak * 5)), 60); } else { sound.thud(); FX.shake($(".scene")); } }
     const right = s.q.correct.map((i) => s.q.choices[i]).join(" หรือ ");
-    app.innerHTML = page(s, mid(r.ok ? `${panda("cheer", "pop")}<div class="card"><h2>ถูกต้อง!</h2><p class="num">${r.dmg}</p><p>พลังโจมตี และได้ ${r.gold} เหรียญ</p>${m.streak > 1 ? `<p><b>ถูกติดกัน ${m.streak} ข้อ</b></p>` : ""}${notes(r)}</div>` : `${panda("comfort", "pop")}<div class="card"><h2>${m.ans == null ? "หมดเวลาแล้ว" : "ยังไม่ใช่ ข้อหน้าเอาใหม่"}</h2><p>คำตอบคือ <b>${esc(right)}</b></p>${s.q.explain ? `<p>${esc(s.q.explain)}</p>` : ""}${m.hp <= 0 ? "<p>หัวใจหมดแล้ว ตอบถูกข้อต่อไปเพื่อฟื้นพลัง</p>" : r.hurt ? "<p>เสียหัวใจหนึ่งดวง</p>" : ""}${notes(r)}</div>`)); $(".p-wrap>img").style.height = "190px";
+    app.innerHTML = page(s, mid(r.ok ? `${panda("cheer", "pop")}<div class="card"><h2>ถูกต้อง!</h2><p class="num">${r.dmg}</p><p>พลังโจมตี และได้ ${r.gold} เหรียญ</p>${m.streak > 1 ? `<p><b class="combo c${Math.min(5, m.streak)}">คอมโบ ×${m.streak}</b></p>` : ""}${notes(r)}</div>` : `${panda("comfort", "pop")}<div class="card"><h2>${m.ans == null ? "หมดเวลาแล้ว" : "ยังไม่ใช่ ข้อหน้าเอาใหม่"}</h2><p>คำตอบคือ <b>${esc(right)}</b></p>${s.q.explain ? `<p>${esc(s.q.explain)}</p>` : ""}${m.hp <= 0 ? "<p>หัวใจหมดแล้ว ตอบถูกข้อต่อไปเพื่อฟื้นพลัง</p>" : r.hurt ? "<p>เสียหัวใจหนึ่งดวง</p>" : ""}${notes(r)}</div>`)); $(".p-wrap>img").style.height = "190px";
   }
   if (s.phase === "loot") {
     if (!m.loot) app.innerHTML = page(s, mid(`${panda("think")}<div class="card"><h2>เพื่อนกำลังเลือกหีบ</h2><p>ตอบถูกข้อต่อไป จะได้เปิดหีบด้วย</p></div>`)), ($(".p-wrap>img").style.height = "180px");
     else if (m.loot.pick == null) { app.innerHTML = page(s, mid(`<div class="card"><h2>เลือกหีบหนึ่งใบ</h2></div><div class="chests">${[0, 1, 2].map((i) => `<button data-i="${i}" aria-label="หีบใบที่ ${i + 1}">${item("chest", "bob")}</button>`).join("")}</div>`)); $$("[data-i]").forEach((b) => (b.onclick = () => { live.send({ t: "pick", i: +b.dataset.i }); $$("[data-i]").forEach((x) => (x.disabled = true)); })); }
-    else { sound.chest(); const b = m.loot.box[m.loot.pick]; app.innerHTML = page(s, mid(`<div class="pop">${lootImg(b.k)}</div><div class="card"><h2>${LOOT[b.k](b)}</h2></div><div class="chests">${m.loot.box.map((x, i) => `<div class="${i === m.loot.pick ? "" : "not"}">${lootImg(x.k)}</div>`).join("")}</div>`)); $(".pop img").style.height = "180px"; }
+    else { sound.chest(); setTimeout(() => FX.burst($(".pop"), "coin", 34), 60); const b = m.loot.box[m.loot.pick]; app.innerHTML = page(s, mid(`<div class="pop">${lootImg(b.k)}</div><div class="card"><h2>${LOOT[b.k](b)}</h2></div><div class="chests">${m.loot.box.map((x, i) => `<div class="${i === m.loot.pick ? "" : "not"}">${lootImg(x.k)}</div>`).join("")}</div>`)); $(".pop img").style.height = "180px"; }
   }
   if (s.phase === "stageEnd") { const w = s.stages[s.si].state === "won"; app.innerHTML = page(s, mid(`${panda(w ? "cheer" : "comfort", "pop")}<div class="card"><h2>${w ? `ปราบ${STAGE[st][1]}ได้แล้ว!` : `${STAGE[st][1]}หนีไปได้`}</h2><p>${w ? "ทุกคนได้ 50 เหรียญและหัวใจหนึ่งดวง" : "ด่านหน้าช่วยกันใหม่"}</p><p class="num">อันดับ ${m.rank}</p><p>จาก ${s.players} คน</p></div>`)); $(".p-wrap>img").style.height = "190px"; }
-  if (s.phase === "final") { if (fresh) sound.win(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p></div><button class="btn" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "/"); joinScreen(); }; }
+  if (s.phase === "final" && !s.shown) { // รอจอหน้าห้องประกาศก่อน แล้วค่อยเห็นอันดับตัวเอง
+    if (key !== "") app.innerHTML = `<div class="scene bg-world">${mid(`${panda("think", "bob")}<div class="card"><h2>หมดเวลา!</h2><p>มองจอหน้าห้อง กำลังประกาศผล</p></div>`)}</div>`; $(".p-wrap>img").style.height = "210px"; clearTimeout(render.t); render.t = setTimeout(() => { if (S === s || S?.phase === "final") { key = "x"; render({ ...S, shown: true }); } }, 7500); return;
+  }
+  if (s.phase === "final") { if (m.rank <= 3) { sound.win(); FX.confetti(); } else sound.good(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p></div><button class="btn" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "/"); joinScreen(); }; }
 }
 const notes = (r) => (r.notes?.length ? `<p>${r.notes.map(esc).join(", ")}</p>` : "");
 document.addEventListener("pointerdown", () => sound.unlock(), { once: true });

@@ -20,6 +20,10 @@ t("edges", (x) => { const seen = []; for (let i = 0; i < 6; i++) { x.ea.x = x.ea
 t("peace", (x) => { x.v.bag = ["peace"]; x.r.use(x.b, 0); assert(x.r.flags(x.eb) & 256 && !x.v.bag.length); x.ea.duelAt = x.eb.duelAt = 0; x.r.duel(x.a, x.eb.id); assert(!x.r.quests.size && x.A.last("say").text.includes("สันติ")); x.r.duel(x.b, x.ea.id); assert(x.r.quests.size === 2 && !(x.r.flags(x.eb) & 256)); });
 t("peace ends", (x) => { x.eb.peace = Date.now() - 1; x.ea.duelAt = x.eb.duelAt = 0; x.r.duel(x.a, x.eb.id); assert(x.r.quests.size === 2); });
 t("peace vs monster", (x) => { x.ea.peace = Date.now() + 9e4; x.r.quest([x.a], "mon", 1); assert(x.r.quests.size === 1); });
+t("fever", (x) => { assert(x.r.hot === 1); x.r.s.end = Date.now() + 100e3; x.r.tick(); assert(x.r.s.fever && x.A.last("fever").on && x.r.hot === 2); x.r.s.event = { k: "rain", end: Date.now() + 9e4 }; assert(x.r.hot === 3); x.r.more(); x.r.more(); assert(!x.r.s.fever && x.A.last("fever").on === false); });
+t("hide ranks", (x) => { const h = ws(); x.r.addHost(h); x.r.ranking(); assert(x.r.crown && h.last("rank").top.length === 2); x.r.s.end = Date.now() + 50e3; x.r.ranking(); assert(h.last("rank").hide && !h.last("rank").top.length && x.A.last("crown").id === null); });
+t("emote", (x) => { x.r.msg(x.a, { t: "emo", i: 2 }); assert(x.B.last("emo").i === 2); x.r.msg(x.a, { t: "emo", i: 3 }); assert(x.B.last("emo").i === 2); x.r.msg(x.b, { t: "emo", i: 99 }); x.eb.map = "sea"; x.ea.emoAt = 0; x.r.msg(x.a, { t: "emo", i: 1 }); assert(x.B.last("emo").i === 2); });
+t("shout", (x) => { const h = ws(); x.r.addHost(h); x.p.streak = 4; x.r.quest([x.a], "mon", 1); x.r.answer(x.a, x.r.s.qs[x.r.quests.get(x.a).qi].correct[0]); assert(h.last("shout").text.includes("5") && x.A.last("result").streak === 5 && x.r.flags(x.ea) & 512 && x.B.last("fx").k === "ok"); });
 t("no travel", (x) => { x.r.msg(x.a, { t: "travel", map: "sky" }); assert(x.ea.map === "forest"); });
 // ---------- พลังครู ----------
 const P = (x, k, o) => x.r.power({ k, ...o }), H = (w) => w.last("hold");

@@ -1,7 +1,7 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=48a4e4a156";
-import { Room, level } from "./game.js?v=48a4e4a156";
-import { Powers } from "./powers.js?v=48a4e4a156";
+import { randomInt } from "./crypto.js?v=177673f7a4";
+import { Room, level } from "./game.js?v=177673f7a4";
+import { Powers } from "./powers.js?v=177673f7a4";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -19,7 +19,7 @@ export class Roam extends Room {
   base() { const s = this.s; return { t: "state", mode: "roam", code: this.code, title: s.title, phase: s.phase, qi: -1, si: 0, total: s.qs.length, stages: [], left: s.end ? this.remain() : 0, mins: s.mins, steal: s.steal, stats: { asked: s.asked, correct: s.correct, duels: s.duels, stolen: s.stolen } }; }
   arm() { clearTimeout(this.timer); if (this.playing && !this.s.hold) this.timer = setTimeout(() => this.finish(), Math.max(0, this.s.end - Date.now())); }
   next() { this.touched = Date.now(); if (this.s.phase === "lobby" && this.list().length) { for (const p of this.list()) this.outfit(p); this.s.phase = "roam"; this.s.start = Date.now(); this.s.end = Date.now() + this.s.mins * 6e4; this.s.nextEvent = Date.now() + 75e3; this.startWorld(); this.push(); this.save?.(this); } }
-  more() { if (this.playing) { this.s.end += 6e4; this.arm(); this.push(); } }
+  more() { if (this.playing) { this.s.end += 6e4; if (this.s.fever && this.remain() > this.feverMs()) { this.s.fever = false; this.all({ t: "fever", on: false }); } this.arm(); this.push(); } }
   finish() { if (!this.playing) return; if (this.s.hold) { clearTimeout(this.raidT); this.s.hold = null; } for (const q of [...new Set(this.quests.values())]) this.settle(q, true); this.stopWorld(); this.set("final"); }
   set(phase) { if (phase === "final" && this.playing) { this.stopWorld(); } super.set(phase); }
   close() { this.stopWorld(); super.close(); }
@@ -39,11 +39,11 @@ export class Roam extends Room {
   speed(e, now = Date.now()) { if (this.s.hold) return 0; if (e.mon) return 55; if (e.box || e.trap || this.busy(e.pid)) return 0; if (e.ice > now || e.slip > now) return 0; return 230 * (this.s.players[e.pid]?.hero === "ninja" ? 1.2 : 1) * (e.boots > now ? 1.65 : 1) * (e.snail > now ? 0.4 : 1); }
   at(e, now = Date.now()) { const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy), k = d ? Math.min(1, ((now - e.t0) / 1000) * e.sp / d) : 1; return [e.x + dx * k, e.y + dy * k]; }
   rebase(e, tx = e.tx, ty = e.ty) { const now = Date.now();[e.x, e.y] = this.at(e, now); e.t0 = now; e.tx = clamp(tx, X0, X1); e.ty = clamp(ty, Y0, Y1); e.sp = this.speed(e, now); this.dirty.add(e); }
-  flags(e) { const n = Date.now(); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0) | (e.peace > n ? 256 : 0); }
+  flags(e) { const n = Date.now(); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0) | (e.peace > n ? 256 : 0) | (this.s.players[e.pid]?.streak >= 3 ? 512 : 0); }
   pack(e) { const [x, y] = this.at(e); return [e.id, Math.round(x), Math.round(y), Math.round(e.tx), Math.round(e.ty), Math.round(e.sp), e.pid ? this.flags(e) : 0]; }
   card(e) { const p = this.s.players[e.pid]; return e.trap ? { id: e.id, map: e.map, b: 1 } : e.box ? { id: e.id, map: e.map, c: 1 } : e.mon ? { id: e.id, map: e.map, m: 1 } : { id: e.id, map: e.map, n: p.name, h: p.hero }; }
   shown(map) { return [...this.ents.values()].filter((e) => (!map || e.map === map) && !e.hide); }
-  world(ws, map, pid) { if (ws?.readyState !== 1) return; const es = this.shown(map); ws.send(JSON.stringify({ t: "world", map, you: pid ? "p" + this.s.players[pid].id : null, left: this.remain(), cards: es.map((e) => this.card(e)), mv: es.map((e) => this.pack(e)), crown: this.crown ?? null, event: this.s.event && { k: this.s.event.k, left: this.s.event.end - Date.now() } })); }
+  world(ws, map, pid) { if (ws?.readyState !== 1) return; const es = this.shown(map); ws.send(JSON.stringify({ t: "world", map, you: pid ? "p" + this.s.players[pid].id : null, left: this.remain(), cards: es.map((e) => this.card(e)), mv: es.map((e) => this.pack(e)), crown: this.crown ?? null, fever: !!this.s.fever, event: this.s.event && { k: this.s.event.k, left: this.s.event.end - Date.now() } })); }
   move(e, map, x, y) { const from = e.map; this.gone.push([e.id, from]); this.rebase(e); e.map = map; e.x = e.tx = x; e.y = e.ty = y; e.t0 = Date.now(); this.dirty.add(e); (this.fresh ??= new Set()).add(e); this.world(this.socks.get(e.pid), map, e.pid); }
   // แผนที่โลก: เลือกแมพแล้วเดินทางทันที
   where(pid) { const n = Object.fromEntries(MAPS.map((m) => [m, 0])); for (const e of this.ents.values()) if (e.pid) n[e.map]++; this.tell(pid, { t: "where", n }); }
@@ -72,6 +72,7 @@ export class Roam extends Room {
     for (const q of new Set(this.quests.values())) if (now > q.end + 900) this.settle(q);
     for (const [pid, c] of this.chests) if (now > c.until) c.need ? this.target(pid, null) : this.openChest(pid, randomInt(3));
     for (const e of this.ents.values()) if (e.pid) { const p = s.players[e.pid]; [p.x, p.y] = this.at(e, now); p.map = e.map; }
+    if (!s.fever && s.end - now <= this.feverMs()) { s.fever = true; this.all({ t: "fever", on: true, ms: s.end - now }); }
     // เหตุการณ์สุ่มทั้งโลก
     if (s.event && now > s.event.end) { if (s.event.k === "drop") for (const d of drops) if (this.ents.delete(d.id)) this.gone.push([d.id, d.map]); s.event = null; this.all({ t: "event", k: null }); }
     if (!s.event && now > s.nextEvent && s.end - now > 25e3) { const k = pickOne(["drop", "rain", ...(s.steal ? ["steal"] : [])].filter((x) => x !== s.lastEvent)); s.lastEvent = k; if (k === "drop") this.dropChests(); s.event = { k, end: now + 25e3 }; s.nextEvent = now + 25e3 + rnd(55e3, 80e3); this.all({ t: "event", k, left: 25e3 }); }
@@ -88,10 +89,16 @@ export class Roam extends Room {
     for (const h of this.hosts) if (h.readyState === 1) for (const m in out) h.send(out[m]);
   }
   tell(pid, m) { const ws = this.socks.get(pid); if (ws?.readyState === 1) ws.send(JSON.stringify(m)); }
+  // ข้อความที่คนในแมพเดียวกันและจอครูเห็น
+  near2(map, m) { const x = JSON.stringify(m); for (const [pid, w] of this.socks) if (w.readyState === 1 && this.ent(pid)?.map === map) w.send(x); for (const h of this.hosts) if (h.readyState === 1) h.send(x); }
+  fx(pid, k, v) { const e = this.ent(pid); if (e) this.near2(e.map, { t: "fx", id: e.id, k, v }); }
+  shout(p, text, k = "crown") { this.hostsSend({ t: "shout", name: p.name, hero: p.hero, text, k }); }
+  get hot() { return 1 + (this.s.event?.k === "rain" ? 1 : 0) + (this.s.fever ? 1 : 0); }
+  feverMs() { return Math.min(180e3, this.s.mins * 6e4 * 0.3); }
   hostsSend(m) { const x = JSON.stringify(m); for (const h of this.hosts) if (h.readyState === 1) h.send(x); }
   all(m) { const x = JSON.stringify(m); for (const w of [...this.socks.values(), ...this.hosts]) if (w.readyState === 1) w.send(x); }
   feed(text, k) { this.hostsSend({ t: "feed", text, k }); }
-  ranking() { const r = this.ranks(); this.hostsSend({ t: "rank", left: this.remain(), n: r.filter((p) => p.on).length, top: r.slice(0, 8).map((p) => ({ name: p.name, hero: p.hero, score: score(p), lv: level(p.xp) })), stats: this.base().stats }); const top = r[0] && score(r[0]) > 0 ? "p" + r[0].id : null; if (top !== this.crown) { this.crown = top; this.all({ t: "crown", id: top }); } r.forEach((p, i) => { if (p.rank !== i + 1) { p.rank = i + 1; const pid = Object.keys(this.s.players).find((k) => this.s.players[k] === p); this.tell(pid, { t: "rk", rank: i + 1, of: r.length }); } }); }
+  ranking() { const r = this.ranks(), hide = this.remain() < 60e3; this.hostsSend({ t: "rank", left: this.remain(), n: r.filter((p) => p.on).length, hide, top: hide ? [] : r.slice(0, 8).map((p) => ({ name: p.name, hero: p.hero, score: score(p), lv: level(p.xp) })), stats: this.base().stats }); const top = !hide && r[0] && score(r[0]) > 0 ? "p" + r[0].id : null; if (top !== this.crown) { const now = Date.now(); if (top && this.crown && now > (this.shoutAt || 0)) { this.shoutAt = now + 18e3; this.shout(r[0], "ขึ้นนำเป็นที่ 1!"); } this.crown = top; this.all({ t: "crown", id: top }); } r.forEach((p, i) => { if (p.rank !== i + 1) { p.rank = i + 1; const pid = Object.keys(this.s.players).find((k) => this.s.players[k] === p); this.tell(pid, { t: "rk", rank: i + 1, of: r.length }); } }); }
   me(pid) { const p = this.s.players[pid], e = this.ent(pid), n = Date.now(); if (!p) return; this.tell(pid, { t: "me", gold: p.gold, xp: p.xp, lv: level(p.xp), score: score(p), rank: p.rank ?? this.ranks().indexOf(p) + 1, of: this.list().length, shield: p.shield, edge: p.edge, luck: p.luck, bag: p.bag ?? [], streak: p.streak, lens: !!p.lens, mirror: !!p.mirror, key: !!p.key, fx: e ? { boots: Math.max(0, (e.boots || 0) - n), snail: Math.max(0, (e.snail || 0) - n), ice: Math.max(0, (e.ice || 0) - n), peace: Math.max(0, (e.peace || 0) - n) } : {} }); }
 
   // ---------- คำถามและดวล ----------
@@ -114,9 +121,9 @@ export class Roam extends Room {
       const ms = ((s.miss ??= {})[q.qi] ??= [0, 0]); ms[0]++; if (!ok) ms[1]++;
       p.tries++; s.asked++; if (!(x.n in p.log)) p.log[x.n] = ok ? 1 : a ? 0 : -1;
       if (ok) {
-        s.correct++; p.right++; p.streak++; p.best = Math.max(p.best, p.streak);
+        s.correct++; p.right++; p.streak++; p.best = Math.max(p.best, p.streak); r.streak = p.streak; if ([5, 8, 12, 16, 20].includes(p.streak)) this.shout(p, `ตอบถูกติดกัน ${p.streak} ข้อ!`, "star");
         let d = 50 * x.points * (0.6 + 0.4 * a.left) * (1 + Math.min(5, p.streak - 1) * (p.hero === "archer" ? 0.12 : 0.06)); if (p.hero === "mage" && a.left > 0.66) d *= 1.3; if (p.hero === "tamer" && randomInt(4) === 0) { d *= 1.8; r.notes.push("มังกรน้อยช่วยเพิ่มพลัง"); }
-        r.xp = Math.round(d); p.xp += r.xp; let g = rnd(10, 21) * q.mult * (p.hero === "hunter" ? 1.5 : 1), lucky = 1; if (p.luck > 0) { p.luck--; g *= 2; lucky = 2; r.notes.push("ยาโชคดี เหรียญสองเท่า"); } if (s.event?.k === "rain") { g *= 2; r.notes.push("ฝนเหรียญ เหรียญสองเท่า"); }
+        r.xp = Math.round(d); p.xp += r.xp; let g = rnd(10, 21) * q.mult * (p.hero === "hunter" ? 1.5 : 1), lucky = 1; if (p.luck > 0) { p.luck--; g *= 2; lucky = 2; r.notes.push("ยาโชคดี เหรียญสองเท่า"); } if (this.hot > 1) { g *= this.hot; r.notes.push(`${s.fever ? "ช่วงเดือด" : "ฝนเหรียญ"} เหรียญ ×${this.hot}`); }
         r.gold = Math.round(g); p.gold += r.gold;
         if (q.kind === "mon") { r.chest = this.giveChest(pid, p.streak % 3 === 0, lucky * q.mult) ? "gold" : "normal"; r.three = p.streak % 3 === 0; if (s.event?.k === "steal") { const t = this.steal(pid); if (t) r.notes.push(`ขโมยได้ ${t.v} เหรียญจาก ${t.name}`); } }
         if (p.hero === "healer") { const t = this.list().filter((o) => o !== p).sort((a, b) => score(a) - score(b))[0]; if (t) { t.gold += 10; p.gold += 10; r.notes.push(`แบ่งพลังให้ ${t.name}`); const id = this.pidOf(t); if (id) this.me(id); } }
@@ -126,14 +133,14 @@ export class Roam extends Room {
       }
     }
     if (q.kind === "duel" && !ending) this.duelEnd(q, res);
-    for (const pid of q.pids) { this.quests.delete(pid); const e = this.ent(pid); if (e) { e.calm = now + (res[pid]?.ok ? 3500 : 5500); e.t0 = now; e.sp = 0; this.rebase(e); } if (res[pid] && !res[pid].skip) { this.tell(pid, res[pid]); this.me(pid); } }
+    for (const pid of q.pids) { this.quests.delete(pid); const e = this.ent(pid); if (e) { e.calm = now + (res[pid]?.ok ? 3500 : 5500); e.t0 = now; e.sp = 0; this.rebase(e); } if (res[pid] && !res[pid].skip) { const z = res[pid]; if (z.duel === "win") this.fx(pid, "win", z.gold); else if (z.ok) this.fx(pid, "ok", z.xp); this.tell(pid, res[pid]); this.me(pid); } }
   }
   duelEnd(q, res) {
     const [a, b] = q.pids, A = this.s.players[a], B = this.s.players[b]; this.s.duels++; if (!A || !B) return; const ra = res[a], rb = res[b];
     const win = ra.ok && (!rb.ok || q.ans[a].at <= q.ans[b].at) ? a : rb.ok ? b : null;
     if (!win) { ra.duel = rb.duel = "draw"; return this.feed(`${A.name} กับ ${B.name} ดวลเสมอ`, "duel"); }
     const lose = win === a ? b : a, P = this.s.players[win], L = this.s.players[lose]; let v = Math.min(40, Math.round(L.gold * 0.2)), bonus = 30;
-    if (this.crown === "p" + L.id) { bonus += 50; res[win].notes.push("ล้มแชมป์ ได้เพิ่ม 50 เหรียญ"); }
+    if (this.crown === "p" + L.id) { bonus += 50; this.shout(P, `ล้มแชมป์ ${L.name} ได้สำเร็จ!`, "duel"); res[win].notes.push("ล้มแชมป์ ได้เพิ่ม 50 เหรียญ"); }
     if (P.edge) { P.edge = false; bonus *= 2; v = Math.min(80, v * 2, L.gold); res[win].notes.push("ดาบวิเศษ รางวัลสองเท่า"); }
     if (L.shield > 0 && v) { L.shield--; v = 0; res[lose].notes.push("โล่กันเหรียญไว้ได้"); res[win].notes.push("อีกฝ่ายมีโล่"); }
     L.gold -= v; P.gold += v + bonus; P.won++; res[win].duel = "win"; res[win].gold += v + bonus; res[lose].duel = "lose"; res[lose].gold -= v; this.feed(`${P.name} ดวลชนะ ${L.name}`, "duel");
@@ -163,8 +170,8 @@ export class Roam extends Room {
   openChest(pid, i, quiet) {
     const c = this.chests.get(pid), p = this.s.players[pid]; if (!c || c.need || !p) return; let b = c.box[i], text, foes = null;
     if (b.k === "steal" || b.k === "swap") { foes = this.foes(pid); if (!foes.length) { b = c.box[i] = { k: "coin", v: 40 }; foes = null; } }
-    const boost = c.mult * (p.hero === "hunter" || p.hero === "pirate" ? 1.5 : 1) * (this.s.event?.k === "rain" ? 2 : 1);
-    if (b.k === "coin" || b.k === "big") { b.v = Math.min(500, Math.round(b.v * boost)); p.gold += b.v; text = `ได้ ${b.v} เหรียญ`; if (b.v >= 200) this.feed(`${p.name} เปิดหีบได้ ${b.v} เหรียญ`, "gold"); }
+    const boost = c.mult * (p.hero === "hunter" || p.hero === "pirate" ? 1.5 : 1) * this.hot;
+    if (b.k === "coin" || b.k === "big") { b.v = Math.min(500, Math.round(b.v * boost)); p.gold += b.v; text = `ได้ ${b.v} เหรียญ`; if (b.v >= 200) this.feed(`${p.name} เปิดหีบได้ ${b.v} เหรียญ`, "gold"); if (b.v >= 300) this.shout(p, `เปิดหีบแจ็กพอต ${b.v} เหรียญ!`, "gold"); this.fx(pid, "coin", b.v); }
     if (b.k === "double") { const v = clamp(p.gold, 30, 250); p.gold += v; b.v = v; text = `เหรียญคูณสอง ได้เพิ่ม ${v}`; this.feed(`${p.name} ได้เหรียญคูณสอง`, "gold"); }
     if (b.k === "lose") { const v = Math.min(60, Math.round(p.gold * 0.2)); p.gold -= v; b.v = v; text = v ? `หีบจอมซนงับไป ${v} เหรียญ` : "หีบจอมซน แต่ไม่มีเหรียญให้งับ"; }
     if (b.k === "xp") { b.v = c.gold ? 90 : 50; p.xp += b.v; text = `ได้ ${b.v} พลัง ไม่มีใครขโมยได้`; }
@@ -193,7 +200,7 @@ export class Roam extends Room {
     if (!v) { p.gold += 40; text = "เพื่อนออกไปแล้ว ได้ 40 เหรียญแทน"; k = "gold"; }
     else if (g === "mirror") { k = "mirror"; text = `${v.name} มีกระจก สะท้อนกลับ เสียไป ${this.bounce(pid, vid)} เหรียญ`; }
     else if (g) { text = `${v.name} มีโล่กันไว้`; k = "shield"; this.tell(vid, { t: "say", k, text: `โล่กัน${c.need === "steal" ? "การขโมย" : "การสลับเหรียญ"}จาก ${p.name} ไว้ได้` }); }
-    else if (c.need === "steal") { const n = Math.min(c.gold ? 200 : 120, v.gold, Math.max(10, Math.round(v.gold * (c.gold ? 0.3 : 0.2)))); v.gold -= n; p.gold += n; this.s.stolen += n; text = `ขโมยได้ ${n} เหรียญจาก ${v.name}`; this.tell(vid, { t: "say", k, text: `${p.name} ขโมยไป ${n} เหรียญ` }); this.feed(`${p.name} ขโมย ${n} เหรียญจาก ${v.name}`, k); }
+    else if (c.need === "steal") { const n = Math.min(c.gold ? 200 : 120, v.gold, Math.max(10, Math.round(v.gold * (c.gold ? 0.3 : 0.2)))); v.gold -= n; p.gold += n; this.s.stolen += n; if (n >= 80) this.shout(p, `ขโมย ${n} เหรียญจาก ${v.name}!`, "thief"); this.fx(vid, "ouch", -n); text = `ขโมยได้ ${n} เหรียญจาก ${v.name}`; this.tell(vid, { t: "say", k, text: `${p.name} ขโมยไป ${n} เหรียญ` }); this.feed(`${p.name} ขโมย ${n} เหรียญจาก ${v.name}`, k); }
     else { const d = clamp(v.gold - p.gold, -300, 300); v.gold -= d; p.gold += d; k = "gift"; text = d >= 0 ? `สลับกับ ${v.name} ได้เพิ่ม ${d} เหรียญ` : `สลับกับ ${v.name} เสียไป ${-d} เหรียญ`; this.tell(vid, { t: "say", k, text: `${p.name} สลับเหรียญด้วย ${d >= 0 ? "เสีย" : "ได้เพิ่ม"} ${Math.abs(d)}` }); this.feed(`${p.name} สลับเหรียญกับ ${v.name}`, k); }
     if (ve) ve.robbed = Date.now() + 20e3; if (v) this.me(vid); this.endChest(pid); this.me(pid); this.tell(pid, { t: "stolen", k, text });
   }
@@ -238,6 +245,7 @@ export class Roam extends Room {
   msg(pid, m) {
     if (!this.playing) return; const e = this.ent(pid);
     if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "clap") return this.clap();
+    if (m.t === "emo" && e && !this.s.hold && Number.isInteger(m.i) && m.i >= 0 && m.i < 6 && Date.now() > (e.emoAt || 0)) { e.emoAt = Date.now() + 1500; this.near2(e.map, { t: "emo", id: e.id, i: m.i }); }
     if (m.t === "shop") this.shopOpen(pid); if (m.t === "buy" && typeof m.k === "string") this.shopPick(pid, m.k); if (m.t === "say") this.shopSay(pid, m.i); if (m.t === "leave") this.shopClose(pid);
     if (m.t === "go" && e && Number.isFinite(m.x) && Number.isFinite(m.y) && !this.busy(pid)) this.rebase(e, m.x, m.y);
     if (m.t === "use" && Number.isInteger(m.i)) this.use(pid, m.i); if (m.t === "where") this.where(pid); if (m.t === "duel" && typeof m.id === "string") this.duel(pid, m.id);

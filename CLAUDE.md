@@ -5,7 +5,7 @@
 ## โครงสร้าง
 - `netlify/server/index.mjs` HTTP API และ WebSocket (Netlify Server ต้องใช้ Node 24 ขึ้นไป)
 - `lib/game.mjs` โหมดปาร์ตี้ปราบบอส, `lib/roam.mjs` โหมดโลกเปิด (สืบทอดจาก Room), `lib/powers.mjs` พลังครู (หยุดเวลา บอส ภารกิจพูด) และร้านค้า, `lib/shop.mjs` สินค้า ประโยคสั่งซื้อ และหัวข้อพูด, `lib/quiz.mjs` ตรวจชุดคำถาม, `lib/auth.mjs` รหัสผ่านครู, `lib/store.mjs` Netlify Blobs
-- `public/` หน้าเว็บ ไม่มีขั้นตอน build: `play.js` + `roam-play.js` นักเรียน, `host.js` ครู, `hold-ui.js` หน้าจอพลังครู, `world.js` วาดแมพ, `parse.js` นำเข้าคำถามและส่งออก CSV
+- `public/` หน้าเว็บ ไม่มีขั้นตอน build: `play.js` + `roam-play.js` นักเรียน, `host.js` ครู, `hold-ui.js` หน้าจอพลังครู, `fx.js` เอฟเฟกต์ทั้งจอ (เคารพ prefers-reduced-motion), `world.js` วาดแมพ, `parse.js` นำเข้าคำถามและส่งออก CSV
 - `dev/` เครื่องมือทดสอบ ไม่ขึ้นเว็บ
 
 ## คำสั่ง
