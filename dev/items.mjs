@@ -24,6 +24,16 @@ t("fever", (x) => { assert(x.r.hot === 1); x.r.s.end = Date.now() + 100e3; x.r.t
 t("hide ranks", (x) => { const h = ws(); x.r.addHost(h); x.r.ranking(); assert(x.r.crown && h.last("rank").top.length === 2); x.r.s.end = Date.now() + 50e3; x.r.ranking(); assert(h.last("rank").hide && !h.last("rank").top.length && x.A.last("crown").id === null); });
 t("emote", (x) => { x.r.msg(x.a, { t: "emo", i: 2 }); assert(x.B.last("emo").i === 2); x.r.msg(x.a, { t: "emo", i: 3 }); assert(x.B.last("emo").i === 2); x.r.msg(x.b, { t: "emo", i: 99 }); x.eb.map = "sea"; x.ea.emoAt = 0; x.r.msg(x.a, { t: "emo", i: 1 }); assert(x.B.last("emo").i === 2); });
 t("shout", (x) => { const h = ws(); x.r.addHost(h); x.p.streak = 4; x.r.quest([x.a], "mon", 1); x.r.answer(x.a, x.r.s.qs[x.r.quests.get(x.a).qi].correct[0]); assert(h.last("shout").text.includes("5") && x.A.last("result").streak === 5 && x.r.flags(x.ea) & 512 && x.B.last("fx").k === "ok"); });
+const HS = ["knight", "mage", "archer", "healer", "hunter", "alchemist", "tamer", "bard", "ninja", "pirate", "inventor", "fairy"];
+const go = (x, h) => { x.p.hero = h; x.p.mana = 3; x.p.bag = []; x.ea.calm = 0; x.r.msg(x.a, { t: "cast" }); assert(x.p.mana === 0 && x.r.busy(x.a) && x.B.last("cast").h === h); const g = [x.p.gold, x.v.gold]; x.r.castTick(Date.now() + 2000); assert(!x.r.casts.size && x.B.last("boom").h === h); return g; };
+for (const h of HS) for (const steal of [true, false]) t("cast " + h + steal, (x) => { x.p.gold = 100; x.v.gold = 300; x.p.shield = x.v.shield = 0; x.v.mirror = false; x.r.s.steal = steal; const [a, b] = go(x, h); assert(x.p.gold >= a && Number.isInteger(x.p.gold) && Number.isInteger(x.v.gold));
+  if (h === "mage" || h === "pirate") assert(steal ? x.v.gold < b && x.p.gold - a === b - x.v.gold : x.v.gold === b && x.p.gold > a); else assert(x.v.gold >= b);
+  if (h === "knight") assert(x.p.shield === 1 && x.v.shield === 1); if (h === "bard") assert(x.r.flags(x.eb) & 1024 && x.r.speed(x.eb) === 0); if (h === "hunter") assert(x.r.chests.has(x.a) && x.A.last("chest").dug); if (h === "inventor") assert(x.p.bag.length === 2); if (h === "ninja") assert(x.ea.peace > Date.now()); if (h === "fairy") assert(x.p.key); if (h === "archer") assert(x.p.lens); if (h === "alchemist") assert(x.v.luck === 1); });
+t("cast shield", (x) => { x.v.gold = 300; x.v.shield = 1; go(x, "pirate"); assert(x.v.gold === 300 && x.v.shield === 0); });
+t("cast mirror", (x) => { x.p.gold = 100; x.v.gold = 300; x.v.mirror = true; go(x, "mage"); assert(x.p.gold === 85 && x.v.gold === 315); });
+t("cast heal", (x) => { x.eb.ice = Date.now() + 5e3; go(x, "healer"); assert(!(x.r.flags(x.eb) & 2)); });
+t("mana", (x) => { x.p.mana = 0; x.r.msg(x.a, { t: "cast" }); assert(!x.r.casts.size && x.A.last("say").text.includes("3")); x.r.quest([x.a], "mon", 1); x.r.answer(x.a, x.r.s.qs[x.r.quests.get(x.a).qi].correct[0]); assert(x.p.mana === 1 && x.A.last("me").mana === 1); });
+t("cast hold", (x) => { x.p.mana = 3; x.r.msg(x.a, { t: "cast" }); x.r.hold("pause"); assert(!x.r.casts.size && x.p.mana === 3); x.r.resume(); });
 t("no travel", (x) => { x.r.msg(x.a, { t: "travel", map: "sky" }); assert(x.ea.map === "forest"); });
 // ---------- พลังครู ----------
 const P = (x, k, o) => x.r.power({ k, ...o }), H = (w) => w.last("hold");
