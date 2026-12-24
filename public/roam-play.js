@@ -5,24 +5,34 @@ export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
     app.innerHTML = `<div class="roam"><canvas aria-label="แมพ แตะพื้นเพื่อเดิน"></canvas><div class="r-prank" id="r-prank" aria-hidden="true"></div><header class="r-top"><div class="r-me">${heroImg(this.hero)}<span><b id="r-score"></b><br><small id="r-rank"></small></span></div><b class="r-clock" id="r-clock"></b><div class="r-me r-place"><b id="r-place"></b></div></header>
-      <div class="r-fx" id="r-fx" aria-label="พลังที่เปิดใช้อยู่"></div><div class="r-stack"><div class="r-event" id="r-event" hidden></div><button class="btn r-duel" id="r-duel" hidden></button><div class="r-says" id="r-says" aria-live="polite"></div></div><p class="r-tip" id="r-tip">แตะพื้นหรือกดค้างเพื่อเดิน<br>เดินชนมอนสเตอร์เพื่อตอบคำถาม<br>เดินทะลุขอบซ้ายขวาไปแมพอื่น</p><button class="r-map r-shop" id="r-shop">${item("stall")}ร้านค้า</button><button class="r-map" id="r-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.500l6.500-2.500 7 2.500L22 3v15.500L15.500 21l-7-2.500L2 21z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.500 3v15.500M15.500 5.500V21" stroke="currentColor" stroke-width="2"/></svg>แผนที่</button><footer class="r-bag" id="r-bag"></footer><div class="r-over" id="r-over" hidden></div></div>`;
+      <div class="r-fx" id="r-fx" aria-label="พลังที่เปิดใช้อยู่"></div><div class="r-stack"><div class="r-event" id="r-event" hidden></div><button class="btn r-duel" id="r-duel" hidden></button><div class="r-says" id="r-says" aria-live="polite"></div></div><p class="r-tip" id="r-tip">แตะพื้นหรือกดค้างเพื่อเดิน<br>แตะมอนสเตอร์เพื่อตอบคำถาม<br><b>แตะตัวเพื่อนเพื่อท้าดวล</b><br>เดินทะลุขอบซ้ายขวาไปแมพอื่น</p><button class="r-map r-shop" id="r-shop">${item("stall")}ร้านค้า</button><button class="r-map" id="r-map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.500l6.500-2.500 7 2.500L22 3v15.500L15.500 21l-7-2.500L2 21z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.500 3v15.500M15.500 5.500V21" stroke="currentColor" stroke-width="2"/></svg>แผนที่</button><footer class="r-bag" id="r-bag"></footer><div class="r-over" id="r-over" hidden></div></div>`;
     this.view = new View($("canvas", app), this.w, null, true); this.controls(); this.hud(); this.iv = setInterval(() => this.beat(), 200);
     setTimeout(() => $("#r-tip")?.remove(), 12000); $("#r-shop").onclick = () => this.busy || this.send({ t: "shop" }); $("#r-map").onclick = () => this.busy || this.map();
   }
   sync(s) { this.end = performance.now() + s.left; }
-  stop() { this.off = true; clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
+  stop() { this.off = true; clearTimeout(this.it); clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
   controls() {
     const c = $("canvas", this.app); let p = null, sent = [0, 0], at = 0;
     const push = (force) => { if (!p || this.busy) return; let [x, y] = this.view.toWorld(...p); const n = performance.now(), sign = y > 380 && y < 470; if (x < (sign ? 270 : 130)) x = 0; if (x > W - (sign ? 270 : 130)) x = W; this.w.held = true; this.w.go(x, y); if (force || (n - at > 190 && Math.hypot(x - sent[0], y - sent[1]) > 14)) { at = n; sent = [x, y]; this.send({ t: "go", x: Math.round(x), y: Math.round(y) }); } };
-    c.onpointerdown = (e) => { e.preventDefault(); c.setPointerCapture?.(e.pointerId); p = [e.clientX, e.clientY]; this.view.dest = true; push(true); };
+    c.onpointerdown = (e) => { e.preventDefault(); c.setPointerCapture?.(e.pointerId); const t = !this.busy && this.w.hit(...this.view.toWorld(e.clientX, e.clientY)); if (t) { p = null; this.w.held = false; return this.chase(t); } this.unchase(); p = [e.clientX, e.clientY]; this.view.dest = true; push(true); };
     c.onpointermove = (e) => { if (p) p = [e.clientX, e.clientY]; }; c.onpointerup = c.onpointercancel = () => { push(true); p = null; this.w.held = false; };
     const keys = new Set(), D = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
     const step = () => { const e = this.w.e.get(this.w.you); if (!e || this.busy) return; let x = 0, y = 0; for (const k of keys) { x += D[k][0]; y += D[k][1]; } const [a, b] = this.w.pos(e), l = Math.hypot(x, y) || 1, go = [a + (x / l) * 420, b + (y / l) * 420]; if (!keys.size) go[0] = a, go[1] = b; this.w.go(...go); this.send({ t: "go", x: Math.round(go[0]), y: Math.round(go[1]) }); };
-    this.kd = (e) => { if (D[e.code] && !e.repeat) { e.preventDefault(); keys.add(e.code); step(); } }; this.ku = (e) => { if (keys.delete(e.code)) step(); }; addEventListener("keydown", this.kd); addEventListener("keyup", this.ku);
+    this.kd = (e) => { if (D[e.code] && !e.repeat) { e.preventDefault(); this.unchase(); keys.add(e.code); step(); } }; this.ku = (e) => { if (keys.delete(e.code)) step(); }; addEventListener("keydown", this.kd); addEventListener("keyup", this.ku);
     this.hold = setInterval(() => { if (p) push(); else if (keys.size) step(); }, 200);
     $("#r-duel").onclick = () => this.near && this.send({ t: "duel", id: this.near });
   }
-  beat() {
+  // แตะเพื่อนหรือมอนสเตอร์: เดินตามไปเอง ถึงตัวเพื่อนแล้วเริ่มดวล
+  chase(e) { this.w.mark = e.id; this.ch = { id: e.id, until: performance.now() + 25000, at: 0 }; if (e.n) this.say({ k: "duel", text: `กำลังไปท้าดวล ${e.n}` }); this.track(); }
+  unchase() { this.ch = null; this.w.mark = null; }
+  track() {
+    const c = this.ch; if (!c) return; const e = this.w.e.get(c.id), me = this.w.e.get(this.w.you), now = performance.now(); if (this.busy || !me) return this.unchase();
+    if (!e) { this.unchase(); return c.n && this.say({ text: `${c.n} ไปแมพอื่นแล้ว` }); } c.n = e.n; if (now > c.until) { this.unchase(); return this.say({ text: "ตามไม่ทัน ลองแตะใหม่อีกครั้ง" }); }
+    const [x, y] = this.w.pos(me), [a, b] = this.w.pos(e), d = Math.hypot(a - x, b - y), wait = e.f & 1;
+    if (e.n && d < 135 && !wait) { this.send({ t: "duel", id: e.id }); return this.unchase(); } if (wait && !c.told) { c.told = true; this.say({ text: `${e.n} ยังไม่ว่าง ไปรอใกล้ ๆ ก่อน` }); }
+    if (e.n && d < 105) return; if (now - c.at < 190) return; c.at = now; const side = e.n ? (a > x ? -85 : 85) : 0, gx = Math.min(1500, Math.max(100, a + side)); this.view.dest = false; this.w.go(gx, b); this.send({ t: "go", x: Math.round(gx), y: Math.round(b) });
+  }
+  beat() { this.track();
     const left = this.held ?? this.end - performance.now(); $("#r-clock").textContent = clock(left); $("#r-clock").classList.toggle("low", left < 30000);
     const me = this.w.e.get(this.w.you), b = $("#r-duel"); let best = 200, near = null; if (me && !this.busy) { const [x, y] = this.w.pos(me); for (const e of this.w.e.values()) if (e.n && e !== me && !(e.f & 1)) { const [a, c] = this.w.pos(e), d = Math.hypot(a - x, (c - y) * 1.3); if (d < best) { best = d; near = e; } } }
     if (near?.id !== this.near) { this.near = near?.id; b.hidden = !near; if (near) b.innerHTML = `${item("duel")}<span>ท้าดวล ${esc(near.n)}</span>`; }
@@ -33,7 +43,7 @@ export class RoamUI {
     $$("[data-u]", $("#r-bag")).forEach((b) => (b.onclick = () => { this.send({ t: "use", i: +b.dataset.u }); })); }
   say(m) { const d = document.createElement("div"); d.className = "r-say pop"; d.innerHTML = `${m.k && m.k !== "gold" ? item(m.k) : ""}<span>${esc(m.text)}</span>`; const box = $("#r-says"); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), 4200); if (m.k === "thief") sound.bad(); }
   on(m) {
-    if (m.t === "world") { if ($("#r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m], #r-over [data-g], #r-over [data-s], #r-over [data-k]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
+    if (m.t === "world") { if ($("#r-over .clash, #r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m], #r-over [data-g], #r-over [data-s], #r-over [data-k]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
     if (m.t === "where") { for (const k of MAPS) { const e = $(`#r-over [data-n="${k}"]`); if (e) e.textContent = `${m.n[k]} คน`; } return true; }
     if (m.t === "mv") { if (m.map === this.w.map) this.w.patch(m); return true; }
     if (m.t === "me") { Object.assign(this.me, m); this.hud(); return true; } if (m.t === "rk") { this.me.rank = m.rank; this.hud(); return true; }
@@ -55,18 +65,21 @@ export class RoamUI {
   }
   over(h, force) { const o = $("#r-over"); if (this.off || !o || (this.held != null && !force)) return; o.hidden = !h; o.innerHTML = h || ""; o.scrollTop = 0; }
   quest(m) {
-    clearTimeout(this.rt); this.busy = true; $("#r-says").textContent = ""; this.w.held = false; const duel = m.kind === "duel"; sound.join();
+    clearTimeout(this.rt); clearTimeout(this.it); this.unchase(); this.busy = true; $("#r-says").textContent = ""; this.w.held = false; const duel = m.kind === "duel";
+    if (duel && m.intro > 400) { sound.clash(); navigator.vibrate?.([80, 60, 120]); this.over(`<div class="clash"><div class="cl-a">${heroImg(this.hero)}<b>${esc(this.name)}</b></div><div class="cl-x">${item("duel")}</div><div class="cl-b">${heroImg(m.foeHero)}<b>${esc(m.foe)}</b></div><p>${m.first ? `ท้าดวล ${esc(m.foe)}!` : `${esc(m.foe)} มาท้าดวล!`}<br><small>ใครตอบถูกก่อนชนะ</small></p></div>`); this.it = setTimeout(() => this.busy && this.held == null && this.quest({ ...m, left: m.left - m.intro, intro: 0 }), m.intro); return; }
+    sound.join();
     this.over(`<div class="p-play"><div class="r-vs">${duel ? `${heroImg(this.hero)}<b>คุณ</b>${item("duel")}<b>${esc(m.foe)}</b>${heroImg(m.foeHero)}` : `${monster(m.map)}<b>${STAGE[m.map][1]}${m.boss ? " เหรียญสองเท่า" : ""}</b>`}</div><div class="timer"><i></i></div><div class="p-q ${m.image ? "has-img" : ""}">${m.image ? `<img src="${esc(m.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(m.text)}</div><div class="p-ans">${m.choices.map((c, i) => `<button class="ans a${i} ${m.ans === i ? "mine" : m.ans != null ? "dim" : ""}" data-c="${i}" ${m.ans != null || m.cut?.includes(i) ? "disabled" : ""} ${m.cut?.includes(i) ? 'style="visibility:hidden"' : ""}>${icon(MARK[i])}<span>${esc(c)}</span></button>`).join("")}</div><p class="r-hint" id="hint">${duel ? "ตอบถูกก่อนชนะดวล" : m.cut ? "แว่นขยายตัดตัวเลือกผิดให้แล้ว" : "เลือกคำตอบ"}</p></div>`);
     const box = $("#r-over"); $$("[data-c]", box).forEach((b) => (b.onclick = () => { this.send({ t: "answer", c: +b.dataset.c }); $$("[data-c]", box).forEach((x) => { x.disabled = true; x.classList.toggle("dim", x !== b); }); })); runTimer($(".timer i", box), m.left, m.time * 1000);
   }
   result(m) {
+    clearTimeout(this.it);
     m.ok ? sound.good() : sound.bad(); const T = { win: "ชนะดวล!", lose: m.ok ? "ตอบถูก แต่ช้ากว่านิดเดียว" : "แพ้ดวลรอบนี้", draw: "เสมอกัน" }, up = m.duel === "win" || (!m.duel && m.ok);
         this.over(`<div class="p-wrap">${panda(up ? "cheer" : "comfort", "pop")}<div class="card"><h2>${m.duel ? T[m.duel] : m.ok ? "ถูกต้อง!" : m.none ? "หมดเวลาแล้ว" : "ยังไม่ใช่"}</h2>${m.ok ? "" : `<p>คำตอบคือ <b>${esc(m.correct.join(" หรือ "))}</b></p>`}${!m.ok && m.explain ? `<p>${esc(m.explain)}</p>` : ""}<p><b>${m.xp ? `+${m.xp} พลัง ` : ""}${m.gold ? `${m.gold > 0 ? "+" : "−"}${Math.abs(m.gold)} เหรียญ` : ""}</b></p>${m.notes.length ? `<p>${m.notes.map(esc).join(", ")}</p>` : ""}${m.chest === "gold" ? "<p><b>ถูกติดกันครบ 3 ข้อ ได้หีบทอง!</b></p>".replace("ถูกติดกันครบ 3 ข้อ ", m.three ? "ถูกติดกันครบ 3 ข้อ " : "ใช้กุญแจทอง ") : ""}</div><button class="btn big" id="r-ok" ${m.ok ? "" : "disabled"}>${m.chest ? "เลือกหีบสมบัติ" : "เดินต่อ"}</button></div>`);
     $("#r-over .p-wrap>img").style.height = "min(170px,22vh)"; const done = () => { clearTimeout(this.rt); if (m.chest) return this.chest(m.chest === "gold"); this.busy = false; this.over(""); }; $("#r-ok").onclick = done; if (!m.ok) setTimeout(() => { const b = $("#r-ok"); if (b) b.disabled = false; }, 1800); this.rt = setTimeout(done, m.ok ? 4500 : 7000);
   }
   // ---------- ครูหยุดโลก: บอส ภารกิจพูด อธิบาย ----------
   halt(m) {
-    clearTimeout(this.rt); this.busy = true; this.w.held = false; this.held = m.left; const big = "min(230px,30vh)", put = (img, h, p, extra = "") => { this.over(`<div class="p-wrap">${img}<div class="card"><h2>${h}</h2>${p}</div>${extra}</div>`, true); const i = $("#r-over .p-wrap>img"); if (i) i.style.height = big; }, boss = (ko, c) => `<img class="sprite ${c}" src="/img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
+    clearTimeout(this.rt); clearTimeout(this.it); this.unchase(); this.busy = true; this.w.held = false; this.held = m.left; const big = "min(230px,30vh)", put = (img, h, p, extra = "") => { this.over(`<div class="p-wrap">${img}<div class="card"><h2>${h}</h2>${p}</div>${extra}</div>`, true); const i = $("#r-over .p-wrap>img"); if (i) i.style.height = big; }, boss = (ko, c) => `<img class="sprite ${c}" src="/img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
     if (m.k === "pause") return put(panda("point"), "ครูขอเวลาสักครู่", "<p>มองจอหน้าห้อง เวลาในเกมหยุดไว้แล้ว</p>");
     if (m.k === "speak") {
       if (m.done) { const y = m.you; if (this.hk !== "sd") y ? sound.win() : sound.join(); this.hk = "sd"; return put(panda("cheer", "pop"), y ? "พูดได้เยี่ยมมาก!" : `${esc(m.name)} ทำสำเร็จ!`, `<p>${y ? `ได้ ${m.done.v} เหรียญ และช่วยให้เพื่อนทุกคนได้คนละ 20` : "ทุกคนได้ 20 เหรียญ"}</p>`); }

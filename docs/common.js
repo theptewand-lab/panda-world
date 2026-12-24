@@ -1,4 +1,4 @@
-export { Live } from "./p2p.js?v=ee69d229e6";
+export { Live } from "./p2p.js?v=cf1778e888";
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const P = {
@@ -64,7 +64,7 @@ const seq = (fs, gap, ...a) => { if (muted || ac?.state !== "running") return; f
 export const sound = {
   unlock() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} },
   mute(v) { muted = v; if (v) this.music(false); }, get muted() { return muted; },
-  good() { seq([523, 659, 784, 1047], .09, .25); }, bad() { seq([330, 262], .16, .3, .1, "sine"); }, tick() { seq([880], 0, .06, .08); }, chest() { seq([392, 523, 659, 784, 1047, 1319], .07, .3); }, join() { seq([659, 880], .08); }, hit() { seq([180, 120], .07, .2, .2, "square"); }, siren() { for (let i = 0; i < 4; i++) setTimeout(() => seq([440, 587, 740, 587], .14, .2, .13, "sawtooth"), i * 900); }, win() { seq([523, 523, 523, 698, 880, 784, 880, 1047], .14, .4, .14); },
+  good() { seq([523, 659, 784, 1047], .09, .25); }, bad() { seq([330, 262], .16, .3, .1, "sine"); }, tick() { seq([880], 0, .06, .08); }, chest() { seq([392, 523, 659, 784, 1047, 1319], .07, .3); }, join() { seq([659, 880], .08); }, hit() { seq([180, 120], .07, .2, .2, "square"); }, clash() { seq([1400, 0, 1650, 0, 1900], .13, .22, .12, "square"); setTimeout(() => seq([196, 262, 330, 392], .1, .3), 700); }, siren() { for (let i = 0; i < 4; i++) setTimeout(() => seq([440, 587, 740, 587], .14, .2, .13, "sawtooth"), i * 900); }, win() { seq([523, 523, 523, 698, 880, 784, 880, 1047], .14, .4, .14); },
   // เพลงแต่งเองทั้งหมด: lobby = เพลงรอ, play = ระหว่างผจญภัย/ตอบคำถาม
   music(on, fast) {
     const want = on && !muted ? (fast === "boss" ? "boss" : fast ? "play" : "lobby") : ""; if (want === track) return; track = want; clearInterval(loop); if (bus) { const b = bus; b.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(() => b.disconnect(), 600); bus = null; } if (!want) return;

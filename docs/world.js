@@ -1,11 +1,11 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=ee69d229e6";
+import { STAGE } from "./common.js?v=cf1778e888";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร" };
 const BG = { sky: "world", sea: "reef" };
 const imgs = {}, img = (n) => (imgs[n] ??= Object.assign(new Image(), { src: `./img/${n}.webp` }));
 const ok = (i) => i.complete && i.naturalWidth;
-export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m)); img("mon-" + STAGE[m][2]); } for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
+export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m)); img("mon-" + STAGE[m][2]); } for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana", "duel"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
 
 export class World {
   constructor() { this.e = new Map(); }
@@ -15,6 +15,8 @@ export class World {
       // ตัวเราเองใช้ตำแหน่งบนเครื่องเป็นหลัก จะได้ไม่กระตุกตามเน็ต
       if (id === this.you && !born && far < 170 && sp > 0) { e.x = cur[0]; e.y = cur[1]; e.t = now; if (!this.held) { e.tx = tx; e.ty = ty; } } else { e.ox = far < 200 && !first && !born ? cur[0] - x : 0; e.oy = far < 200 && !first && !born ? cur[1] - y : 0; e.x = x; e.y = y; e.tx = tx; e.ty = ty; e.t = now; } e.sp = sp; e.f = f; } }
   pos(e, now = performance.now()) { const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy), k = d ? Math.min(1, ((now - e.t) / 1000) * e.sp / d) : 1, s = Math.max(0, 1 - (now - e.t) / 260); if (Math.abs(dx) > 4 && e.sp) e.face = dx < 0 ? -1 : 1; e.walk = k < 1 && e.sp > 0; return [e.x + dx * k + (e.ox || 0) * s, e.y + dy * k + (e.oy || 0) * s]; }
+  // หาตัวละครที่ถูกแตะ คนที่ยืนหน้าสุดได้ก่อน
+  hit(x, y) { let best = null, by = -1; for (const e of this.e.values()) { if (e.id === this.you || !(e.n || e.m) || e.map !== this.map) continue; const [a, b] = this.pos(e); if (Math.abs(x - a) < 62 && y > b - 130 && y < b + 42 && b + (e.n ? 1000 : 0) > by) { best = e; by = b + (e.n ? 1000 : 0); } } return best; }
   go(tx, ty) { const e = this.e.get(this.you); if (!e || !e.sp) return; const now = performance.now(); [e.x, e.y] = this.pos(e, now); e.ox = e.oy = 0; e.t = now; e.tx = Math.min(1576, Math.max(24, tx)); e.ty = Math.min(Y1, Math.max(Y0, ty)); }
 }
 
@@ -47,7 +49,8 @@ export class View {
     const seed = x * 0.01 + (e.id.length + e.id.charCodeAt(1)) * 1.7, hop = e.f & 2 ? 0 : e.walk ? Math.abs(Math.sin(now / 95 + seed)) * s * 0.09 : Math.sin(now / 500 + seed) * s * 0.012;
     c.save(); c.translate(x, y - hop); if (e.f & 32) { c.translate(0, -s * 0.22); c.rotate(1.35 + Math.sin(now / 90) * 0.12); c.translate(0, s * 0.3); } if (e.walk) c.rotate(Math.sin(now / 95 + seed) * 0.05); c.scale((e.face || 1) * grow, grow); if (e.f & 2) c.filter = "none"; if (ok(im)) c.drawImage(im, -s / 2, -s * 0.97, s, s); c.restore();
     if (e.m) { const q = img("item-quest"); if (ok(q)) c.drawImage(q, x - 27, y - s - 34 + Math.sin(now / 350 + seed) * 6, 54, 54); }
-    const put = (n, a, b, z) => ok(img(n)) && c.drawImage(img(n), x + a, y + b, z, z); if (e.f & 2) put("item-ice", -s * 0.5, -s * 0.72, s); if (e.f & 4) put("item-snail", s * 0.16, -s * 0.36, s * 0.42); if (e.f & 8) put("item-boots", -s * 0.56, -s * 0.36, s * 0.4); if (e.f & 16) put("item-shield", s * 0.2, -s * 0.95, s * 0.34); if (e.id === this.world.crown) put("item-crown", -s * 0.24, -s * 1.36 - hop, s * 0.48); else if (e.f & 1) put("item-quest", -s * 0.24, -s * 1.5, s * 0.48);
+    if (e.id === this.world.mark) { const r = s * (0.44 + Math.sin(now / 140) * 0.04); c.strokeStyle = "#ff4f86"; c.lineWidth = 8; c.setLineDash([16, 10]); c.lineDashOffset = -now / 28; c.beginPath(); c.ellipse(x, y, r, r * 0.34, 0, 0, 7); c.stroke(); c.setLineDash([]); }
+    const put = (n, a, b, z) => ok(img(n)) && c.drawImage(img(n), x + a, y + b, z, z); if (e.f & 2) put("item-ice", -s * 0.5, -s * 0.72, s); if (e.f & 4) put("item-snail", s * 0.16, -s * 0.36, s * 0.42); if (e.f & 8) put("item-boots", -s * 0.56, -s * 0.36, s * 0.4); if (e.f & 16) put("item-shield", s * 0.2, -s * 0.95, s * 0.34); if (e.id === this.world.crown) put("item-crown", -s * 0.24, -s * 1.36 - hop, s * 0.48); else if (e.f & 128) put("item-duel", -s * 0.34, -s * 1.62 + Math.sin(now / 90) * 5, s * 0.68); else if (e.f & 1) put("item-quest", -s * 0.24, -s * 1.5, s * 0.48);
   }
   label(e, x, y) { const { c } = this, z = this.follow ? 23 : 32, mine = e.id === this.world.you; c.font = `700 ${z}px Mali, sans-serif`; const w = c.measureText(e.n).width + 20, h = z * 1.5; c.fillStyle = mine ? "#ffd45c" : "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 4; c.beginPath(); c.roundRect(x - w / 2, y + 8, w, h, 12); c.fill(); c.stroke(); c.fillStyle = "#47285c"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(e.n, x, y + 8 + h / 2 + 1); }
 }

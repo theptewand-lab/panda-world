@@ -44,7 +44,7 @@ function render(s) {
   world?.stop(); world = null;
   S = s; const m = s.me, k = [s.phase, s.qi, s.si, m.ans, m.loot?.pick, !!m.loot, s.lootShown].join(); if (k === key) return; const fresh = !key || key.split(",")[0] !== s.phase; key = k;
   const st = s.stages[s.si]?.id;
-  if (s.phase === "lobby") app.innerHTML = page(s, mid(`${heroImg(m.hero, "bob")}<div class="card"><h2>${esc(m.name)} เข้าห้องแล้ว</h2><p>${HERO[m.hero][0]}: ${HERO[m.hero][1]}</p><p>${s.mode === "roam" ? "แตะพื้นเพื่อเดิน ชนมอนสเตอร์เพื่อตอบคำถาม เจอเพื่อนท้าดวลได้" : "มองจอหน้าห้อง รอครูเริ่มเควส"}</p></div>`)), $(".p-wrap>img").style.height = "210px";
+  if (s.phase === "lobby") app.innerHTML = page(s, mid(`${heroImg(m.hero, "bob")}<div class="card"><h2>${esc(m.name)} เข้าห้องแล้ว</h2><p>${HERO[m.hero][0]}: ${HERO[m.hero][1]}</p><p>${s.mode === "roam" ? "แตะพื้นเพื่อเดิน แตะมอนสเตอร์เพื่อตอบคำถาม แตะตัวเพื่อนเพื่อท้าดวล" : "มองจอหน้าห้อง รอครูเริ่มเควส"}</p></div>`)), $(".p-wrap>img").style.height = "210px";
   if (s.phase === "stage") app.innerHTML = page(s, mid(`${monster(st, "bob")}<div class="card"><h2>${STAGE[st][0]}</h2><p>${STAGE[st][1]}ขวางทางอยู่ ช่วยกันตอบให้ถูกเพื่อโจมตี</p></div>`)), $(".p-wrap>img").style.height = "220px";
   if (s.phase === "question") {
     const done = m.ans != null;
