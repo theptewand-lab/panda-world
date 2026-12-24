@@ -1,5 +1,5 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js";
-import { RoamUI } from "./roam-play.js";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=58ac11b997";
+import { RoamUI } from "./roam-play.js?v=58ac11b997";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
