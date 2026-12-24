@@ -1,7 +1,7 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=88766c7be9";
-import { piece } from "./fx.js?v=88766c7be9";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=88766c7be9";
+import { STAGE } from "./common.js?v=7e7bf2c924";
+import { piece } from "./fx.js?v=7e7bf2c924";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=7e7bf2c924";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร" };
 const BG = { sky: "world", sea: "reef" };
@@ -14,7 +14,7 @@ export class World {
   constructor() { this.e = new Map(); this.fx = []; this.sp = []; }
   // เวท: เริ่มร่าย แล้วปล่อยพลัง
   cast(m) { const e = this.e.get(m.id); if (!e || e.t == null) return; if (this.sp.length > 9) this.sp.shift(); this.sp = this.sp.filter((f) => f.id !== m.id); this.sp.push({ id: m.id, h: m.h, r: m.r || 1, t: performance.now(), ms: m.ms, map: e.map }); }
-  boom(m) { let f = this.sp.find((f) => f.id === m.id && !f.boom); if (!f) { this.cast({ ...m, ms: 1 }); f = this.sp.find((f) => f.id === m.id); } if (f) { f.boom = performance.now(); f.to = m.to; f.at = this.pos(this.e.get(m.id) ?? f.e ?? { x: 800, y: 700, tx: 800, ty: 700, t: 0, sp: 0 }); } }
+  boom(m) { let f = this.sp.find((f) => f.id === m.id && !f.boom); if (!f) { this.cast({ ...m, ms: 1 }); f = this.sp.find((f) => f.id === m.id); } if (f) { f.boom = performance.now(); f.to = m.to; f.low = m.low; f.at = this.pos(this.e.get(m.id) ?? f.e ?? { x: 800, y: 700, tx: 800, ty: 700, t: 0, sp: 0 }); } }
   spells(map, now) { this.sp = this.sp.filter((f) => (f.boom ? now - f.boom < BOOM_MS : now - f.t < f.ms + 2500)); return this.sp.filter((f) => f.map === map).map((f) => { const e = this.e.get(f.id); return [f, ...(f.at ?? (e ? this.pos(e, now) : [-900, 700]))]; }); }
   // เอฟเฟกต์บนแมพ: ตัวเลขลอย ดาวกระจาย อีโมจิ
   pop(id, k, v) { const e = this.e.get(id); if (!e || e.t == null) return; const now = performance.now(), [x, y] = this.pos(e, now); this.fx = this.fx.filter((f) => now - f.t < 2600 && !(k === "emo" && f.k === "emo" && f.id === id)); if (this.fx.length < 70) this.fx.push({ id, k, v, x, y, t: now, map: e.map }); }

@@ -255,3 +255,4 @@ dialog .stack,.stack{display:grid;gap:14px}.check{display:flex;gap:12px;align-it
 /* Safari: ช่องฮีโร่ต้องไม่ขยายตามขนาดรูป */
 .heroes{grid-template-columns:repeat(4,minmax(0,1fr))}.heroes button{position:relative;min-width:0;width:100%;aspect-ratio:auto;height:0;padding:0 0 calc(100% - 6px);box-sizing:content-box;width:auto}.heroes img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}
 @media(max-height:480px) and (orientation:portrait){.r-cast{left:max(10px,var(--sl));bottom:calc(var(--bag) + var(--sb) + 94px)}}
+.lvup .dn{margin-top:6px;background:#6b2fa8;color:#fff;border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px}

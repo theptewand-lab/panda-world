@@ -1,7 +1,7 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=88766c7be9";
-import { FX } from "./fx.js?v=88766c7be9";
-import { SPELL } from "./spell.js?v=88766c7be9";
-import { RoamUI } from "./roam-play.js?v=88766c7be9";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=7e7bf2c924";
+import { FX } from "./fx.js?v=7e7bf2c924";
+import { SPELL } from "./spell.js?v=7e7bf2c924";
+import { RoamUI } from "./roam-play.js?v=7e7bf2c924";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -30,7 +30,7 @@ function joinScreen(err = "") {
     <div class="heroes" role="radiogroup" aria-label="เลือกฮีโร่">${Object.keys(HERO).map((h) => `<button type="button" role="radio" data-h="${h}" aria-checked="${h === me.hero}" aria-label="${HERO[h][0]}">${heroImg(h)}</button>`).join("")}</div>
     <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div></form>${fromQR ? "" : `<a class="btn plain teach back" href="#">หน้าแรก</a>`}</div>`;
   $(".p-wrap>img").style.cssText = "height:min(150px,20vh);margin-bottom:-26px;z-index:1";
-  const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}<br><span class="spl" style="--c:${SPELL[me.hero][2]}">เวท ${SPELL[me.hero][0]}</span><br>${SPELL[me.hero][1]}<br><small>เลเวลสูงขึ้น เวทแรงขึ้นถึง 5 ดาว</small>`); perk();
+  const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}<br><span class="spl" style="--c:${SPELL[me.hero][2]}">เวท ${SPELL[me.hero][0]}</span><br>${SPELL[me.hero][1]}<br><small>เลเวลสูงขึ้น เวทแรงขึ้นถึง 5 ดาว<br>เลเวล 5 ขึ้นไป เวทลดเลเวลเพื่อนได้</small>`); perk();
   $$("[data-h]").forEach((b) => (b.onclick = () => { me.hero = b.dataset.h; $$("[data-h]").forEach((x) => x.setAttribute("aria-checked", x === b)); perk(); }));
   $("form").onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target), code = f.get("code").replace(/\D/g, ""); me.name = f.get("name").trim();

@@ -1,7 +1,7 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
 import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js";
 import { FX } from "./fx.js";
-import { SPELL, UP, STEPS, stars } from "./spell.js";
+import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js";
 import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js";
 export class RoamUI {
   constructor(app, send, s) {
@@ -39,7 +39,7 @@ export class RoamUI {
   // เลเวลขึ้น: รอให้ปิดหน้าคำถามก่อนแล้วค่อยฉลอง
   levelup({ lv, r, up }) {
     const h = this.hero, next = STEPS[r]; sound.level(); navigator.vibrate?.([50, 40, 90]); FX.burst(null, "star", up ? 46 : 22); document.querySelector(".lvup")?.remove(); const d = document.createElement("div"); d.className = "lvup pop"; d.style.setProperty("--c", SPELL[h][2]);
-    d.innerHTML = `<small lang="en">LEVEL UP!</small><b>เลเวล ${lv}</b>${up ? `<p><span lang="en">${SPELL[h][0]}</span> <em>${stars(r)}</em><br>${UP[h][r - 2]}</p>` : `<p>โบนัสตอนร่ายเวทมากขึ้น${next ? `<br>เลเวล ${next} เวทได้ ${r + 1} ดาว` : ""}</p>`}`; $(".roam").append(d); setTimeout(() => d.remove(), up ? 3200 : 2100);
+    d.innerHTML = `<small lang="en">LEVEL UP!</small><b>เลเวล ${lv}</b>${up ? `<p><span lang="en">${SPELL[h][0]}</span> <em>${stars(r)}</em><br>${UP[h][r - 2]}</p>${DOWN[r] ? `<p class="dn">${DOWN[r]}</p>` : ""}` : `<p>โบนัสตอนร่ายเวทมากขึ้น${next ? `<br>เลเวล ${next} เวทได้ ${r + 1} ดาว` : ""}</p>`}`; $(".roam").append(d); setTimeout(() => d.remove(), up ? (DOWN[r] ? 4500 : 3200) : 2100);
   }
   beat() { this.track(); if (this.lvl && !this.busy && !$(".cutin")) { const u = this.lvl; this.lvl = null; this.levelup(u); } if (this.ready && !this.busy) { this.ready = false; sound.good(); this.say({ k: "star", text: `มานาเต็ม! แตะ “ร่ายเวท” ${SPELL[this.hero][0]} ${stars(this.me.sr || 1)}` }); } if (this.calm && this.held == null && performance.now() > this.calm) { if (this.wasCalm) { this.wasCalm = false; this.say({ k: "peace", text: "บับเบิลสันติหมดฤทธิ์แล้ว" }); } this.calm = 0; this.hud(); } else if (this.calm > performance.now() + 300) this.wasCalm = true;
     const left = this.held ?? this.end - performance.now(); $("#r-clock").textContent = clock(left); $("#r-clock").classList.toggle("low", left < 30000);
