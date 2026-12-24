@@ -1,6 +1,6 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=177673f7a4";
-import { FX } from "./fx.js?v=177673f7a4";
-import { RoamUI } from "./roam-play.js?v=177673f7a4";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=cd70f1e911";
+import { FX } from "./fx.js?v=cd70f1e911";
+import { RoamUI } from "./roam-play.js?v=cd70f1e911";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -16,7 +16,7 @@ function joinScreen(err = "") {
     <label class="stack" style="gap:4px">รหัสห้อง<input class="field code-in" name="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(me.code)}"></label>
     <label class="stack" style="gap:4px">ชื่อที่ครูจำได้<input class="field" name="name" maxlength="18" autocomplete="nickname" style="text-align:center" value="${esc(me.name)}"></label>
     <div class="heroes" role="radiogroup" aria-label="เลือกฮีโร่">${Object.keys(HERO).map((h) => `<button type="button" role="radio" data-h="${h}" aria-checked="${h === me.hero}" aria-label="${HERO[h][0]}">${heroImg(h)}</button>`).join("")}</div>
-    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div>${fromQR ? "" : `<a class="btn plain" href="./host.html">ครู: Host live และแก้คำถาม</a>`}</form></div>`;
+    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div></form>${fromQR ? "" : `<a class="btn plain teach" href="./host.html">ครู: Host live</a>`}</div>`;
   $(".p-wrap>img").style.cssText = "height:min(150px,20vh);margin-bottom:-26px;z-index:1";
   const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}`); perk();
   $$("[data-h]").forEach((b) => (b.onclick = () => { me.hero = b.dataset.h; $$("[data-h]").forEach((x) => x.setAttribute("aria-checked", x === b)); perk(); }));
