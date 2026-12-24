@@ -1,6 +1,6 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=cd70f1e911";
-import { FX } from "./fx.js?v=cd70f1e911";
-import { RoamUI } from "./roam-play.js?v=cd70f1e911";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=fe2f97a940";
+import { FX } from "./fx.js?v=fe2f97a940";
+import { RoamUI } from "./roam-play.js?v=fe2f97a940";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -8,6 +8,17 @@ try { if (localStorage.getItem("quiet")) sound.mute(true); } catch {}
 let live, S, key = "", me = { code: (new URLSearchParams(location.search).get("code") || "").replace(/\D/g, "").slice(0, 6), name: LS.get("name") || "", hero: HERO[LS.get("hero")] ? LS.get("hero") : "mage", pid: null };
 try { const o = JSON.parse(LS.get("room")); if (o && (!me.code || o.code === me.code) && Date.now() - o.at < 3 * 36e5) { me.code = o.code; me.pid = o.pid; } } catch {}
 
+// หน้าเปิดเกม: เห็นเฉพาะคนที่เข้าลิงก์หลัก สแกน QR จะไปหน้าใส่ชื่อเลย
+const TEAM = ["archer", "bard", "knight", "mage", "pirate", "fairy", "ninja", "healer"];
+function splash() {
+  sound.music(false); const crew = (a, k) => a.map((h, i) => `<i style="--n:${k ? i : a.length - 1 - i}">${heroImg(h, "bob")}</i>`).join("");
+  app.innerHTML = `<div class="scene bg-world splash"><h1><small>Teacher Athens</small>the Panda World</h1>
+    <div class="crew"><div>${crew(TEAM.slice(0, 4), 0)}</div>${panda("wave", "bob")}<div>${crew(TEAM.slice(4), 1)}</div></div>
+    <a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teach" href="./host.html">ครู: Host live</a></div>`;
+  $(".go").onclick = () => { sound.unlock(); sound.coin(); };
+}
+const front = () => (fromQR || location.hash === "#play" ? joinScreen() : splash());
+window.addEventListener("hashchange", () => { if (!live) front(); });
 function joinScreen(err = "") {
   world?.stop(); world = null;
   live?.stop(); live = null; key = ""; S = null; sound.music(false);
@@ -16,7 +27,7 @@ function joinScreen(err = "") {
     <label class="stack" style="gap:4px">รหัสห้อง<input class="field code-in" name="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(me.code)}"></label>
     <label class="stack" style="gap:4px">ชื่อที่ครูจำได้<input class="field" name="name" maxlength="18" autocomplete="nickname" style="text-align:center" value="${esc(me.name)}"></label>
     <div class="heroes" role="radiogroup" aria-label="เลือกฮีโร่">${Object.keys(HERO).map((h) => `<button type="button" role="radio" data-h="${h}" aria-checked="${h === me.hero}" aria-label="${HERO[h][0]}">${heroImg(h)}</button>`).join("")}</div>
-    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div></form>${fromQR ? "" : `<a class="btn plain teach" href="./host.html">ครู: Host live</a>`}</div>`;
+    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div></form>${fromQR ? "" : `<a class="btn plain teach back" href="#">หน้าแรก</a>`}</div>`;
   $(".p-wrap>img").style.cssText = "height:min(150px,20vh);margin-bottom:-26px;z-index:1";
   const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}`); perk();
   $$("[data-h]").forEach((b) => (b.onclick = () => { me.hero = b.dataset.h; $$("[data-h]").forEach((x) => x.setAttribute("aria-checked", x === b)); perk(); }));
@@ -73,5 +84,5 @@ function render(s) {
 }
 const notes = (r) => (r.notes?.length ? `<p>${r.notes.map(esc).join(", ")}</p>` : "");
 document.addEventListener("pointerdown", () => sound.unlock(), { once: true });
-me.pid ? connect() : joinScreen();
+me.pid ? connect() : front();
 if (me.pid) app.innerHTML = `<div class="scene bg-world">${mid('<div class="card"><h2>กำลังกลับเข้าห้องเดิม</h2></div>')}</div>`;

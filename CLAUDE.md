@@ -29,3 +29,5 @@
 - https://theptewand-lab.github.io/panda-world/ เสิร์ฟจากโฟลเดอร์ `docs/` ของ branch `main`
 - ไม่มีเซิร์ฟเวอร์: `pages/p2p.js` ให้เบราว์เซอร์ครูรันกติกาใน `lib/` แล้วนักเรียนต่อผ่าน WebRTC (PeerJS) ชุดคำถามเก็บใน IndexedDB ของเครื่องครู
 - แก้ใน `public/`, `lib/`, `pages/` เท่านั้น แล้วรัน `node dev/build-pages.mjs` ก่อน commit ห้ามแก้ `docs/` ตรง ๆ
+
+- หน้าแรก: ลิงก์หลักเห็นหน้าเปิดเกม (`splash()` ใน play.js) มีปุ่มเข้าเล่นกับปุ่มครูมุมขวาบน, `#play` คือหน้าใส่รหัส, `?code=` จาก QR ข้ามหน้าเปิดไปเลย
