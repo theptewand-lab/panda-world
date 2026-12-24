@@ -93,7 +93,7 @@ function connect(ws, store) {
       if (m.t === "lock") { room.s.locked = !!m.on; room.push(); }
       if (m.t === "auto") { room.s.opts.auto = !!m.on; if (m.on && !room.s.end && !["lobby", "final"].includes(room.s.phase)) room.s.end = Date.now() + 4000; room.arm(); room.push(); }
       if (m.t === "finish" && room.s.phase !== "lobby") room.finish ? room.finish() : room.set("final");
-      if (m.t === "more") room.more?.();
+      if (m.t === "more") room.more?.(); if (m.t === "power") room.power?.(m);
       if (m.t === "close") { rooms.delete(room.code); room.close(); await room.saving; await store.del("room/" + room.code); }
     } else { if (m.t === "answer") room.answer(pid, m.c); if (m.t === "pick") room.pick(pid, m.i); room.msg?.(pid, m); }
   };

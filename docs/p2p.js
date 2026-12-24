@@ -1,7 +1,7 @@
 // ห้องสดแบบไม่มีเซิร์ฟเวอร์: เบราว์เซอร์ของครูคุมเกม นักเรียนต่อตรงเข้ามาด้วย WebRTC
-import { makeRoom, restoreRoom } from "./roam.js?v=bbb2796466";
-import { cleanQuiz, problems, sampleQuiz } from "./quiz.js?v=bbb2796466";
-import { randomInt, randomBytes } from "./crypto.js?v=bbb2796466";
+import { makeRoom, restoreRoom } from "./roam.js?v=ee69d229e6";
+import { cleanQuiz, problems, sampleQuiz } from "./quiz.js?v=ee69d229e6";
+import { randomInt, randomBytes } from "./crypto.js?v=ee69d229e6";
 const ID = (code) => "panda-world-quest-" + code, HOUR = 36e5;
 
 // ---------- ที่เก็บในเครื่อง ----------
@@ -50,7 +50,7 @@ export class Live {
     this.out = (m) => {
       if (m.t === "next" && m.phase === room.s.phase && m.qi === (room.base().qi)) room.next(); if (m.t === "kick") room.kick(m.id); if (m.t === "lock") { room.s.locked = !!m.on; room.push(); }
       if (m.t === "auto") { room.s.opts.auto = !!m.on; if (m.on && !room.s.end && !["lobby", "final"].includes(room.s.phase)) room.s.end = Date.now() + 4000; room.arm(); room.push(); }
-      if (m.t === "finish" && room.s.phase !== "lobby") room.finish ? room.finish() : room.set("final"); if (m.t === "more") room.more?.(); if (m.t === "close") { del("room"); emit({ t: "closed", code: 4003 }); }
+      if (m.t === "finish" && room.s.phase !== "lobby") room.finish ? room.finish() : room.set("final"); if (m.t === "more") room.more?.(); if (m.t === "power") room.power?.(m); if (m.t === "close") { del("room"); emit({ t: "closed", code: 4003 }); }
     };
     room.addHost(me); save(room);
   }

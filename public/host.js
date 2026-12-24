@@ -1,7 +1,8 @@
 import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js";
 import { parseQuiz, toCSV } from "./parse.js";
+import { powerBar, drawHold, endHold } from "./hold-ui.js";
 import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js";
-let W0, endAt = 0, hiv;
+let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = localStorage.getItem("token"), live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
   const r = await fetch("/api" + path, { method, headers: { authorization: "Bearer " + token, ...(data ? { "content-type": "application/json" } : {}) }, body: data && JSON.stringify(data) });
@@ -106,6 +107,8 @@ const hp = (st, from) => `<div class="hp"><i style="transform:scaleX(${from / st
 
 // ---------- โลกเปิดบนจอครู ----------
 function roamMsg(m) {
+  if (m.t === "hold") { frozen = m.left; drawHold(m, (x) => live.send(x), [...W0.e.values()].filter((e) => e.n).map((e) => e.n)); return true; } if (m.t === "resume") { frozen = null; endAt = performance.now() + m.left; endHold(); return true; }
+  if (m.t === "bossn") { const e = $("#b-done"); if (e) e.textContent = `ตอบแล้ว ${m.done} จาก ${m.on}`; return true; } if (m.t === "claps") { const c = $("#sp-clap"); if (c) { $("span", c).textContent = m.n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } return true; }
   if (m.t === "world") { W0.load(m); endAt = performance.now() + m.left; if (m.event) roamEvent(m.event.k, m.event.left); return true; }
   if (m.t === "crown") { W0.crown = m.id; return true; } if (m.t === "mv") { W0.patch(m); return true; } if (m.t === "event") { roamEvent(m.k, m.left); return true; }
   if (m.t === "rank") { endAt = performance.now() + m.left; $("#top").innerHTML = m.top.map((p, i) => `<li><b>${i + 1}</b>${heroImg(p.hero)}<span>${esc(p.name)}</span><b>${p.score.toLocaleString()}</b></li>`).join(""); $("#stat").textContent = `${m.n} คน ตอบไป ${m.stats.asked} ครั้ง ถูก ${m.stats.correct}`; return true; }
@@ -114,9 +117,9 @@ function roamMsg(m) {
 function roamEvent(k, left) { const b = $("#hev"); if (!b) return; b.hidden = !k; if (k) { b.innerHTML = `${item(EVENT[k][2])}<span><b>${EVENT[k][0]}</b><br>${EVENT[k][1]}</span>`; sound.chest(); clearTimeout(b.t); b.t = setTimeout(() => (b.hidden = true), left); } }
 function drawRoam(s) {
   preload(); W0 = new World(); endAt = performance.now() + s.left; sound.music(true, true);
-  app.innerHTML = `<div class="scene live bg-world"><header class="h-top"><span class="grow">${esc(s.title)}</span><span>เข้าเพิ่มได้ รหัส ${s.code}</span><button class="btn plain small" id="mute">${sound.muted ? "เปิดเสียง" : "ปิดเสียง"}</button><button class="btn plain small" id="full">เต็มจอ</button><button class="btn plain small" id="more">เพิ่ม 1 นาที</button><button class="btn plain small" id="end">จบเกม</button></header><div class="h-event" id="hev" hidden></div><div class="h-roam"><div class="h-maps">${MAPS.map((m) => `<figure><canvas data-map="${m}"></canvas><figcaption>${PLACE[m]}</figcaption></figure>`).join("")}</div><aside class="h-side"><div class="big" id="clk"></div><small id="stat" style="text-align:center"></small><ol id="top"></ol><div class="h-feed" id="feed"></div></aside></div></div>`;
-  $$("[data-map]").forEach((c) => new View(c, W0, c.dataset.map, false)); wire(s); $("#more").onclick = () => live.send({ t: "more" });
-  clearInterval(hiv); let last; hiv = setInterval(() => { const e = $("#clk"); if (!e) return clearInterval(hiv); const l = endAt - performance.now(), t = clock(l); if (t === last) return; last = t; e.textContent = t; e.classList.toggle("low", l < 30000); if (l < 10500 && l > 0) sound.tick(); }, 200);
+  app.innerHTML = `<div class="scene live bg-world"><header class="h-top"><span class="grow">${esc(s.title)}</span><span>เข้าเพิ่มได้ รหัส ${s.code}</span><button class="btn plain small" id="mute">${sound.muted ? "เปิดเสียง" : "ปิดเสียง"}</button><button class="btn plain small" id="full">เต็มจอ</button><button class="btn plain small" id="more">เพิ่ม 1 นาที</button><button class="btn plain small" id="end">จบเกม</button></header><div class="h-event" id="hev" hidden></div><div class="h-roam"><div class="h-maps">${MAPS.map((m) => `<figure><canvas data-map="${m}"></canvas><figcaption>${PLACE[m]}</figcaption></figure>`).join("")}</div><aside class="h-side"><div class="big" id="clk"></div><small id="stat" style="text-align:center"></small><ol id="top"></ol><div class="h-feed" id="feed"></div></aside></div>${powerBar()}<div class="hold" id="hold" hidden></div></div>`; frozen = null;
+  $$("[data-map]").forEach((c) => new View(c, W0, c.dataset.map, false)); wire(s); $("#more").onclick = () => live.send({ t: "more" }); $$("[data-p]").forEach((b) => (b.onclick = () => live.send({ t: "power", k: b.dataset.p })));
+  clearInterval(hiv); let last; hiv = setInterval(() => { const e = $("#clk"); if (!e) return clearInterval(hiv); const l = frozen ?? endAt - performance.now(), t = clock(l); if (t === last) return; last = t; e.textContent = t; e.classList.toggle("low", l < 30000); if (frozen == null && l < 10500 && l > 0) sound.tick(); }, 200);
 }
 function render(s) {
   if (s.phase === "roam") { S = s; endAt = performance.now() + s.left; if (key !== "roam") { key = "roam"; drawRoam(s); } return; }
@@ -146,7 +149,7 @@ function draw(s, st, id, fresh) {
 }
 function wire(s) {
   const on = (i, f) => $(i) && ($(i).onclick = f); on("#next", next); on("#start", next); on("#lock", () => live.send({ t: "lock", on: !S.locked })); on("#auto", () => live.send({ t: "auto", on: !S.auto }));
-  on("#mute", (e) => { sound.unlock(); sound.mute(!sound.muted); e.target.textContent = sound.muted ? "เปิดเสียง" : "ปิดเสียง"; sound.music(["lobby", "question", "roam"].includes(S.phase), S.phase !== "lobby"); });
+  on("#mute", (e) => { sound.unlock(); sound.mute(!sound.muted); e.target.textContent = sound.muted ? "เปิดเสียง" : "ปิดเสียง"; sound.music(["lobby", "question", "roam"].includes(S.phase) && frozen == null, S.phase !== "lobby"); });
   on("#full", () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()));
   on("#end", () => s.phase === "final" ? ask("ปิดห้องนี้ใช่ไหม", "ดาวน์โหลดคะแนนก่อนปิด ปิดแล้วดูผลย้อนหลังไม่ได้", "ปิดห้อง", () => live.send({ t: "close" })) : s.phase === "lobby" ? ask("ยกเลิกห้องนี้ใช่ไหม", "นักเรียนที่รออยู่จะออกจากห้อง", "ยกเลิกห้อง", () => live.send({ t: "close" })) : ask("จบเกมตอนนี้ใช่ไหม", "ระบบจะสรุปคะแนนจากข้อที่เล่นไปแล้ว", "จบเกม", () => live.send({ t: "finish" })));
   on("#csv", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + toCSV(S)], { type: "text/csv;charset=utf-8" })); a.download = `คะแนน ${S.title.replace(/[\\/:*?"<>|]/g, "")} ${new Date().toLocaleDateString("sv")}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
