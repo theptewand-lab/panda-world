@@ -1,6 +1,6 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=77e4b9eb17";
-import { GOODS, order, talk } from "./shop.js?v=77e4b9eb17";
+import { randomInt } from "./crypto.js?v=b558e73728";
+import { GOODS, order, talk } from "./shop.js?v=b558e73728";
 const ROUNDS = 5, WARN = 4500, SHOW = 6000, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const Powers = {
   // ---------- หยุดโลก ----------
