@@ -1,5 +1,5 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=cf1778e888";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=48a4e4a156";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
 export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
 let lastWho = "", timers = [];

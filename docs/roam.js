@@ -1,11 +1,11 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=cf1778e888";
-import { Room, level } from "./game.js?v=cf1778e888";
-import { Powers } from "./powers.js?v=cf1778e888";
+import { randomInt } from "./crypto.js?v=48a4e4a156";
+import { Room, level } from "./game.js?v=48a4e4a156";
+import { Powers } from "./powers.js?v=48a4e4a156";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
-const GOOD = ["boots", "sword", "potion", "shield", "lens", "mirror", "key"], BAD = ["snail", "ice", "wind", "thief", "banana", "wand"], PRANK = { dark: 8000, slide: 8000, snow: 9000, ink: 8000 };
+const GOOD = ["boots", "sword", "potion", "shield", "lens", "mirror", "key", "peace"], BAD = ["snail", "ice", "wind", "thief", "banana", "wand"], PRANK = { dark: 8000, slide: 8000, snow: 9000, ink: 8000 };
 const NAME = { boots: "รองเท้าติดปีก", sword: "ดาบวิเศษ", potion: "ยาโชคดี", snail: "ทากหนืด", ice: "น้ำแข็ง", wind: "พายุหมุน", thief: "ถุงจอมโจร", dark: "ดับไฟ", slide: "จอเลื่อน", snow: "หิมะถล่ม", ink: "หมึกเลอะจอ", banana: "เปลือกกล้วย", wand: "คทาแปลงร่าง" };
 
 export class Roam extends Room {
@@ -39,7 +39,7 @@ export class Roam extends Room {
   speed(e, now = Date.now()) { if (this.s.hold) return 0; if (e.mon) return 55; if (e.box || e.trap || this.busy(e.pid)) return 0; if (e.ice > now || e.slip > now) return 0; return 230 * (this.s.players[e.pid]?.hero === "ninja" ? 1.2 : 1) * (e.boots > now ? 1.65 : 1) * (e.snail > now ? 0.4 : 1); }
   at(e, now = Date.now()) { const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy), k = d ? Math.min(1, ((now - e.t0) / 1000) * e.sp / d) : 1; return [e.x + dx * k, e.y + dy * k]; }
   rebase(e, tx = e.tx, ty = e.ty) { const now = Date.now();[e.x, e.y] = this.at(e, now); e.t0 = now; e.tx = clamp(tx, X0, X1); e.ty = clamp(ty, Y0, Y1); e.sp = this.speed(e, now); this.dirty.add(e); }
-  flags(e) { const n = Date.now(); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0); }
+  flags(e) { const n = Date.now(); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0) | (e.peace > n ? 256 : 0); }
   pack(e) { const [x, y] = this.at(e); return [e.id, Math.round(x), Math.round(y), Math.round(e.tx), Math.round(e.ty), Math.round(e.sp), e.pid ? this.flags(e) : 0]; }
   card(e) { const p = this.s.players[e.pid]; return e.trap ? { id: e.id, map: e.map, b: 1 } : e.box ? { id: e.id, map: e.map, c: 1 } : e.mon ? { id: e.id, map: e.map, m: 1 } : { id: e.id, map: e.map, n: p.name, h: p.hero }; }
   shown(map) { return [...this.ents.values()].filter((e) => (!map || e.map === map) && !e.hide); }
@@ -92,7 +92,7 @@ export class Roam extends Room {
   all(m) { const x = JSON.stringify(m); for (const w of [...this.socks.values(), ...this.hosts]) if (w.readyState === 1) w.send(x); }
   feed(text, k) { this.hostsSend({ t: "feed", text, k }); }
   ranking() { const r = this.ranks(); this.hostsSend({ t: "rank", left: this.remain(), n: r.filter((p) => p.on).length, top: r.slice(0, 8).map((p) => ({ name: p.name, hero: p.hero, score: score(p), lv: level(p.xp) })), stats: this.base().stats }); const top = r[0] && score(r[0]) > 0 ? "p" + r[0].id : null; if (top !== this.crown) { this.crown = top; this.all({ t: "crown", id: top }); } r.forEach((p, i) => { if (p.rank !== i + 1) { p.rank = i + 1; const pid = Object.keys(this.s.players).find((k) => this.s.players[k] === p); this.tell(pid, { t: "rk", rank: i + 1, of: r.length }); } }); }
-  me(pid) { const p = this.s.players[pid], e = this.ent(pid), n = Date.now(); if (!p) return; this.tell(pid, { t: "me", gold: p.gold, xp: p.xp, lv: level(p.xp), score: score(p), rank: p.rank ?? this.ranks().indexOf(p) + 1, of: this.list().length, shield: p.shield, edge: p.edge, luck: p.luck, bag: p.bag ?? [], streak: p.streak, lens: !!p.lens, mirror: !!p.mirror, key: !!p.key, fx: e ? { boots: Math.max(0, (e.boots || 0) - n), snail: Math.max(0, (e.snail || 0) - n), ice: Math.max(0, (e.ice || 0) - n) } : {} }); }
+  me(pid) { const p = this.s.players[pid], e = this.ent(pid), n = Date.now(); if (!p) return; this.tell(pid, { t: "me", gold: p.gold, xp: p.xp, lv: level(p.xp), score: score(p), rank: p.rank ?? this.ranks().indexOf(p) + 1, of: this.list().length, shield: p.shield, edge: p.edge, luck: p.luck, bag: p.bag ?? [], streak: p.streak, lens: !!p.lens, mirror: !!p.mirror, key: !!p.key, fx: e ? { boots: Math.max(0, (e.boots || 0) - n), snail: Math.max(0, (e.snail || 0) - n), ice: Math.max(0, (e.ice || 0) - n), peace: Math.max(0, (e.peace || 0) - n) } : {} }); }
 
   // ---------- คำถามและดวล ----------
   card4(q, pid) { const x = this.s.qs[q.qi]; return { t: "quest", kind: q.kind, intro: Math.max(0, q.start - Date.now()), first: q.pids[0] === pid, foe: q.kind === "duel" ? this.s.players[q.pids.find((i) => i !== pid)]?.name : null, foeHero: q.kind === "duel" ? this.s.players[q.pids.find((i) => i !== pid)]?.hero : null, map: this.ent(pid)?.map, boss: q.mult > 1, text: x.text, choices: x.choices, image: x.image, time: x.time, left: q.end - Date.now(), cut: q.cut, ans: q.ans[pid]?.c ?? null }; }
@@ -142,8 +142,9 @@ export class Roam extends Room {
     const e = this.ent(pid), f = this.ents.get(id), now = Date.now(); if (!e || !f?.pid || f === e || e.map !== f.map || this.busy(pid)) return;
     const say = (text) => this.tell(pid, { t: "say", text }), key = [pid, f.pid].sort().join(), [x, y] = this.at(e), [a, b] = this.at(f);
     if (Math.hypot(a - x, b - y) > 260) return say("ไกลเกินไป เดินเข้าไปใกล้อีกนิด"); if (this.busy(f.pid)) return say("เพื่อนกำลังตอบคำถามหรือเปิดหีบอยู่");
+    if (f.peace > now) return say(`${this.s.players[f.pid].name} อยู่ในบับเบิลสันติ ท้าดวลไม่ได้`);
     if (now < f.duelAt) return say("เพื่อนเพิ่งดวลเสร็จ ให้พักก่อน"); if (now < e.duelAt) return say("เพิ่งดวลเสร็จ พักสักครู่"); if (now < (this.pairs.get(key) || 0)) return say("เพิ่งดวลกับคนนี้ ลองท้าคนอื่น");
-    this.pairs.set(key, now + 75e3); e.duelAt = now + 15e3; f.duelAt = now + 30e3; this.quest([pid, f.pid], "duel", 1);
+    if (e.peace > now) { e.peace = 0; this.rebase(e); this.me(pid); say("ท้าดวลแล้ว บับเบิลสันติแตก"); } this.pairs.set(key, now + 75e3); e.duelAt = now + 15e3; f.duelAt = now + 30e3; this.quest([pid, f.pid], "duel", 1);
   }
 
   // ---------- หีบสมบัติ ----------
@@ -216,6 +217,7 @@ export class Roam extends Room {
     if (k === "boots") { e.boots = now + 25e3; this.rebase(e); spend(); return say("วิ่งเร็วขึ้น 25 วินาที"); }
     if (k === "sword") { if (p.edge) return say("ถือดาบอยู่แล้ว ไปท้าดวลก่อน"); p.edge = true; spend(); return say("ชนะดวลครั้งหน้า ได้รางวัลสองเท่า"); }
     if (k === "potion") { p.luck += p.hero === "alchemist" ? 3 : 2; spend(); return say(`ตอบถูก ${p.luck} ข้อถัดไป ได้เหรียญสองเท่า`); }
+    if (k === "peace") { if (e.peace > now) return say("อยู่ในบับเบิลสันติอยู่แล้ว"); e.peace = now + 60e3; this.rebase(e); spend(); return say("ไม่มีใครท้าดวลเราได้ 60 วินาที"); }
     if (k === "lens") { if (p.lens) return say("ใช้แว่นอยู่แล้ว ไปหามอนสเตอร์ก่อน"); p.lens = true; spend(); return say("ข้อถัดไป ตัดตัวเลือกผิดให้"); }
     if (k === "mirror") { if (p.mirror) return say("ถือกระจกอยู่แล้ว"); p.mirror = true; spend(); return say("ใครขโมยหรือแกล้ง จะสะท้อนกลับ"); }
     if (k === "key") { if (p.key) return say("มีกุญแจพร้อมใช้อยู่แล้ว"); p.key = true; spend(); return say("หีบใบถัดไปเป็นหีบทอง"); }

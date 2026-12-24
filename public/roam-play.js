@@ -23,7 +23,7 @@ export class RoamUI {
     $("#r-duel").onclick = () => this.near && this.send({ t: "duel", id: this.near });
   }
   // แตะเพื่อนหรือมอนสเตอร์: เดินตามไปเอง ถึงตัวเพื่อนแล้วเริ่มดวล
-  chase(e) { this.w.mark = e.id; this.ch = { id: e.id, until: performance.now() + 25000, at: 0 }; if (e.n) this.say({ k: "duel", text: `กำลังไปท้าดวล ${e.n}` }); this.track(); }
+  chase(e) { if (e.n && e.f & 256) return this.say({ k: "peace", text: `${e.n} อยู่ในบับเบิลสันติ ท้าดวลไม่ได้` }); this.w.mark = e.id; this.ch = { id: e.id, until: performance.now() + 25000, at: 0 }; if (e.n) this.say({ k: "duel", text: `กำลังไปท้าดวล ${e.n}` }); this.track(); }
   unchase() { this.ch = null; this.w.mark = null; }
   track() {
     const c = this.ch; if (!c) return; const e = this.w.e.get(c.id), me = this.w.e.get(this.w.you), now = performance.now(); if (this.busy || !me) return this.unchase();
@@ -32,21 +32,21 @@ export class RoamUI {
     if (e.n && d < 135 && !wait) { this.send({ t: "duel", id: e.id }); return this.unchase(); } if (wait && !c.told) { c.told = true; this.say({ text: `${e.n} ยังไม่ว่าง ไปรอใกล้ ๆ ก่อน` }); }
     if (e.n && d < 105) return; if (now - c.at < 190) return; c.at = now; const side = e.n ? (a > x ? -85 : 85) : 0, gx = Math.min(1500, Math.max(100, a + side)); this.view.dest = false; this.w.go(gx, b); this.send({ t: "go", x: Math.round(gx), y: Math.round(b) });
   }
-  beat() { this.track();
+  beat() { this.track(); if (this.calm && this.held == null && performance.now() > this.calm) { if (this.wasCalm) { this.wasCalm = false; this.say({ k: "peace", text: "บับเบิลสันติหมดฤทธิ์แล้ว" }); } this.calm = 0; this.hud(); } else if (this.calm > performance.now() + 300) this.wasCalm = true;
     const left = this.held ?? this.end - performance.now(); $("#r-clock").textContent = clock(left); $("#r-clock").classList.toggle("low", left < 30000);
-    const me = this.w.e.get(this.w.you), b = $("#r-duel"); let best = 200, near = null; if (me && !this.busy) { const [x, y] = this.w.pos(me); for (const e of this.w.e.values()) if (e.n && e !== me && !(e.f & 1)) { const [a, c] = this.w.pos(e), d = Math.hypot(a - x, (c - y) * 1.3); if (d < best) { best = d; near = e; } } }
+    const me = this.w.e.get(this.w.you), b = $("#r-duel"); let best = 200, near = null; if (me && !this.busy) { const [x, y] = this.w.pos(me); for (const e of this.w.e.values()) if (e.n && e !== me && !(e.f & 257)) { const [a, c] = this.w.pos(e), d = Math.hypot(a - x, (c - y) * 1.3); if (d < best) { best = d; near = e; } } }
     if (near?.id !== this.near) { this.near = near?.id; b.hidden = !near; if (near) b.innerHTML = `${item("duel")}<span>ท้าดวล ${esc(near.n)}</span>`; }
     if (this.ev && performance.now() > this.ev) { this.ev = 0; $("#r-event").hidden = true; }
   }
   hud() { const m = this.me; $("#r-score").textContent = `${m.score.toLocaleString()} คะแนน`; $("#r-rank").textContent = `เลเวล ${m.lv}, อันดับ ${m.rank}`;
-    const bag = m.bag || []; $("#r-bag").innerHTML = [0, 1, 2].map((i) => bag[i] ? `<button data-u="${i}" class="${ITEM[bag[i]][2] ? "good" : "bad"}">${item(bag[i])}<span>${ITEM[bag[i]][0]}</span></button>` : `<div class="none"><span>ช่องว่าง</span></div>`).join("") + `<div class="r-sh">${item("shield")}<b>${m.shield || 0}</b></div>`; const on = [["sword", m.edge], ["potion", m.luck], ["lens", m.lens], ["mirror", m.mirror], ["key", m.key]].filter((x) => x[1]); $("#r-fx").innerHTML = on.map(([k]) => `<span title="${ITEM[k][0]}">${item(k)}</span>`).join("");
+    const bag = m.bag || []; $("#r-bag").innerHTML = [0, 1, 2].map((i) => bag[i] ? `<button data-u="${i}" class="${ITEM[bag[i]][2] ? "good" : "bad"}">${item(bag[i])}<span>${ITEM[bag[i]][0]}</span></button>` : `<div class="none"><span>ช่องว่าง</span></div>`).join("") + `<div class="r-sh">${item("shield")}<b>${m.shield || 0}</b></div>`; const on = [["sword", m.edge], ["potion", m.luck], ["lens", m.lens], ["mirror", m.mirror], ["key", m.key], ["peace", this.calm > performance.now()]].filter((x) => x[1]); $("#r-fx").innerHTML = on.map(([k]) => `<span title="${ITEM[k][0]}">${item(k)}</span>`).join("");
     $$("[data-u]", $("#r-bag")).forEach((b) => (b.onclick = () => { this.send({ t: "use", i: +b.dataset.u }); })); }
   say(m) { const d = document.createElement("div"); d.className = "r-say pop"; d.innerHTML = `${m.k && m.k !== "gold" ? item(m.k) : ""}<span>${esc(m.text)}</span>`; const box = $("#r-says"); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), 4200); if (m.k === "thief") sound.bad(); }
   on(m) {
     if (m.t === "world") { if ($("#r-over .clash, #r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m], #r-over [data-g], #r-over [data-s], #r-over [data-k]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
     if (m.t === "where") { for (const k of MAPS) { const e = $(`#r-over [data-n="${k}"]`); if (e) e.textContent = `${m.n[k]} คน`; } return true; }
     if (m.t === "mv") { if (m.map === this.w.map) this.w.patch(m); return true; }
-    if (m.t === "me") { Object.assign(this.me, m); this.hud(); return true; } if (m.t === "rk") { this.me.rank = m.rank; this.hud(); return true; }
+    if (m.t === "me") { Object.assign(this.me, m); this.calm = performance.now() + (m.fx?.peace || 0); this.hud(); return true; } if (m.t === "rk") { this.me.rank = m.rank; this.hud(); return true; }
     if (m.t === "say") { this.say(m); return true; } if (m.t === "event") { this.event(m.k, m.left); return true; }
     if (m.t === "hold") { this.halt(m); return true; } if (m.t === "resume") { if (this.held == null) return true; this.held = null; this.busy = false; this.hk = ""; this.end = performance.now() + m.left; this.over(""); return true; }
     if (m.t === "shop") { this.shop(m); return true; } if (m.t === "order") { this.order(m); return true; } if (m.t === "bought") { this.bought(m); return true; } if (m.t === "shopshut") { this.busy = false; this.over(""); return true; }

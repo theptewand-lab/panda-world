@@ -1,6 +1,6 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=cf1778e888";
-import { GOODS, order, talk } from "./shop.js?v=cf1778e888";
+import { randomInt } from "./crypto.js?v=48a4e4a156";
+import { GOODS, order, talk } from "./shop.js?v=48a4e4a156";
 const ROUNDS = 5, WARN = 4500, SHOW = 6000, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const Powers = {
   // ---------- หยุดโลก ----------
@@ -12,7 +12,7 @@ export const Powers = {
   },
   resume() {
     const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); s.hold = null; s.end += dt; s.nextEvent += dt; if (s.event) s.event.end += dt;
-    for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "hide", "until", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
+    for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "peace", "hide", "until", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
     this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); this.ranking(); this.save?.(this);
   },
   remain() { return this.s.end - (this.s.hold?.at ?? Date.now()); },
