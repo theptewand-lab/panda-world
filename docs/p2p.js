@@ -1,7 +1,7 @@
 // ห้องสดแบบไม่มีเซิร์ฟเวอร์: เบราว์เซอร์ของครูคุมเกม นักเรียนต่อตรงเข้ามาด้วย WebRTC
-import { makeRoom, restoreRoom } from "./roam.js?v=5f83fb7255";
-import { cleanQuiz, problems, sampleQuiz } from "./quiz.js?v=5f83fb7255";
-import { randomInt, randomBytes } from "./crypto.js?v=5f83fb7255";
+import { makeRoom, restoreRoom } from "./roam.js?v=bbb2796466";
+import { cleanQuiz, problems, sampleQuiz } from "./quiz.js?v=bbb2796466";
+import { randomInt, randomBytes } from "./crypto.js?v=bbb2796466";
 const ID = (code) => "panda-world-quest-" + code, HOUR = 36e5;
 
 // ---------- ที่เก็บในเครื่อง ----------

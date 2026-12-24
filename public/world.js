@@ -2,9 +2,10 @@
 import { STAGE } from "./common.js";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร" };
+const BG = { sky: "world", sea: "reef" };
 const imgs = {}, img = (n) => (imgs[n] ??= Object.assign(new Image(), { src: `/img/${n}.webp` }));
 const ok = (i) => i.complete && i.naturalWidth;
-export const preload = () => { for (const m of MAPS) { img("bg-" + (m === "sky" ? "world" : m)); img("mon-" + STAGE[m][2]); } for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
+export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m)); img("mon-" + STAGE[m][2]); } for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
 
 export class World {
   constructor() { this.e = new Map(); }
@@ -26,7 +27,7 @@ export class View {
     const me = this.follow && world.e.get(world.you), vw = w / k;
     if (me) { const want = Math.min(W - vw, Math.max(0, world.pos(me, now)[0] - vw / 2)); this.cam = this.last === map ? this.cam + (want - this.cam) * 0.16 : want; } else this.cam = Math.max(0, (W - vw) / 2); this.last = map;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(k, 0, 0, k, -this.cam * k, this.top);
-    const bg = img("bg-" + (map === "sky" ? "world" : map)); if (ok(bg)) { const gap = Math.max(0, this.top / k); c.drawImage(bg, 0, -gap, W, H + gap); }
+    const bg = img("bg-" + (BG[map] ?? map)); if (ok(bg)) { const gap = Math.max(0, this.top / k); c.drawImage(bg, 0, -gap, W, H + gap); }
     const i = MAPS.indexOf(map); this.sign(24, PLACE[MAPS[(i + MAPS.length - 1) % MAPS.length]], -1); this.sign(W - 24, PLACE[MAPS[(i + 1) % MAPS.length]], 1);
     // ลูกศรกระพริบบอกว่าเดินทะลุขอบได้
     for (const d of [-1, 1]) for (let j = 0; j < 3; j++) { const x = (d < 0 ? 104 : W - 104) + d * j * 30, y = 700; c.globalAlpha = 0.35 + 0.6 * Math.max(0, Math.sin(now / 220 - j * 0.9)); c.strokeStyle = "#fff"; c.lineWidth = 12; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(x - d * 11, y - 28); c.lineTo(x + d * 11, y); c.lineTo(x - d * 11, y + 28); c.stroke(); } c.globalAlpha = 1; c.lineCap = "butt";

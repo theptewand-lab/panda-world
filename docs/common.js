@@ -1,4 +1,4 @@
-export { Live } from "./p2p.js?v=5f83fb7255";
+export { Live } from "./p2p.js?v=bbb2796466";
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const P = {
