@@ -1,6 +1,6 @@
 // เอฟเฟกต์พลังครู: เล่นทุกครั้งที่ครูกด ทั้งจอครูและจอนักเรียน (จอนักเรียนไม่เล่นทับคำถาม)
-import { FX } from "./fx.js?v=b3741aecd7";
-import { item, sound } from "./common.js?v=b3741aecd7";
+import { FX } from "./fx.js?v=f67c5c3d3a";
+import { item, sound } from "./common.js?v=f67c5c3d3a";
 const T = { rain: ["gold", "ฝนเหรียญ ×2!", "ตอบถูกและเปิดหีบ ได้เหรียญสองเท่า"], drop: ["chest", "หีบตกจากฟ้า!", "รีบเดินไปเก็บ ใครถึงก่อนได้เปิด"], help: ["gift", "ของขวัญจากครู!", ""] };
 // คำถามเด้งขึ้นมาระหว่างเอฟเฟกต์: เก็บเอฟเฟกต์ทันที ห้ามบังคำถาม
 export const powOff = () => { const d = document.querySelector(".pow"); if (d) { d.remove(); FX.clear(); } };

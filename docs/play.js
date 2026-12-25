@@ -1,7 +1,7 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=b3741aecd7";
-import { FX } from "./fx.js?v=b3741aecd7";
-import { SPELL, DESC } from "./spell.js?v=b3741aecd7";
-import { RoamUI } from "./roam-play.js?v=b3741aecd7";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=f67c5c3d3a";
+import { FX } from "./fx.js?v=f67c5c3d3a";
+import { SPELL, DESC } from "./spell.js?v=f67c5c3d3a";
+import { RoamUI } from "./roam-play.js?v=f67c5c3d3a";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -35,6 +35,7 @@ function joinScreen(err = "") {
   $("form").onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target), code = f.get("code").replace(/\D/g, ""); me.name = f.get("name").trim();
     if (code.length !== 6) return ($(".err").textContent = "ใส่รหัสห้องให้ครบ 6 หลัก"); if (!me.name) return ($(".err").textContent = "ใส่ชื่อก่อนเข้าห้อง");
+    if (!scan && code[0] === "9") { LS.set("camp.name", me.name); LS.set("camp.hero", me.hero); location.href = "./day/?code=" + code; return; } // ห้องติวทั้งวัน
     if (code !== me.code) me.pid = null; me.code = code; LS.set("name", me.name); LS.set("hero", me.hero); sound.unlock(); $("form .btn").disabled = true; $("form .btn").textContent = "กำลังเข้าห้อง"; connect();
   };
 }

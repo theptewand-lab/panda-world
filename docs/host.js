@@ -1,10 +1,10 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=b3741aecd7";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=b3741aecd7";
-import { parseQuiz, toCSV } from "./parse.js?v=b3741aecd7";
-import { FX } from "./fx.js?v=b3741aecd7";
-import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=b3741aecd7";
-import { pow } from "./pow.js?v=b3741aecd7";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=b3741aecd7";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=f67c5c3d3a";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=f67c5c3d3a";
+import { parseQuiz, toCSV } from "./parse.js?v=f67c5c3d3a";
+import { FX } from "./fx.js?v=f67c5c3d3a";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=f67c5c3d3a";
+import { pow } from "./pow.js?v=f67c5c3d3a";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=f67c5c3d3a";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = "local", live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -27,8 +27,8 @@ async function gate() {
 async function library() {
   live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
-  app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน b3741</small></div>
+  app.innerHTML = `<div class="scene bg-world"><div class="lib"><nav class="modes" aria-label="เลือกโหมด"><b aria-current="page">${item("sword")}<span>ผจญภัย<small>แพนด้าเวิลด์ เล่นจบในคาบ</small></span></b><a href="./day/host.html">${item("crown")}<span>ติวทั้งวัน<small>แคมป์แพนด้า 8 เกม คะแนนสะสม</small></span></a></nav><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน f67c5</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
