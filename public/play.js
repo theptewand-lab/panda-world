@@ -35,6 +35,7 @@ function joinScreen(err = "") {
   $("form").onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target), code = f.get("code").replace(/\D/g, ""); me.name = f.get("name").trim();
     if (code.length !== 6) return ($(".err").textContent = "ใส่รหัสห้องให้ครบ 6 หลัก"); if (!me.name) return ($(".err").textContent = "ใส่ชื่อก่อนเข้าห้อง");
+    if (!scan && code[0] === "9") { LS.set("camp.name", me.name); LS.set("camp.hero", me.hero); location.href = "./day/?code=" + code; return; } // ห้องติวทั้งวัน
     if (code !== me.code) me.pid = null; me.code = code; LS.set("name", me.name); LS.set("hero", me.hero); sound.unlock(); $("form .btn").disabled = true; $("form .btn").textContent = "กำลังเข้าห้อง"; connect();
   };
 }
