@@ -1,5 +1,5 @@
 // กติกาเกมทั้งหมดอยู่ฝั่งเซิร์ฟเวอร์ เฉลยจะถูกส่งถึงนักเรียนหลังหมดเวลาเท่านั้น
-import { randomBytes, randomInt } from "./crypto.js?v=45ad413a12";
+import { randomBytes, randomInt } from "./crypto.js?v=73e838018a";
 export const HEROES = ["knight", "mage", "archer", "healer", "hunter", "alchemist", "tamer", "bard", "ninja", "pirate", "inventor", "fairy", "samurai", "chrono", "chef", "frost"];
 const STAGES = ["forest", "cave", "sky", "castle"];
 const LAST = STAGES.length - 1, MAXHP = 5, READ_MS = 3500, GRACE = 700, LOOT_MS = 12000;
@@ -160,7 +160,7 @@ export class Room {
   }
   pushHosts(base = this.base(), ranks = this.ranks()) {
     if (!this.hosts.size) return; const f = this.s.phase === "final";
-    const msg = JSON.stringify({ ...base, role: "host", locked: this.s.locked, players: ranks.map((p) => ({ id: p.id, name: p.name, hero: p.hero, on: p.on, hp: p.hp, lv: level(p.xp), xp: p.xp, gold: p.gold, score: score(p), streak: p.streak, right: p.right, tries: p.tries, won: p.won, best: p.best, done: !!p.ans, picked: p.loot ? p.loot.pick != null : null, res: this.s.phase === "reveal" ? p.res : null, got: p.loot?.pick != null ? p.loot.box[p.loot.pick] : null, ...(f ? { log: p.log } : {}) })), ...(f ? { report: [...this.s.qs].sort((a, b) => a.n - b.n).map((q) => ({ n: q.n, text: q.text })) } : {}) });
+    const msg = JSON.stringify({ ...base, role: "host", locked: this.s.locked, players: ranks.map((p) => ({ id: p.id, name: p.name, hero: p.hero, on: p.on, hp: p.hp, lv: level(p.xp), xp: p.xp, gold: p.gold, score: score(p), streak: p.streak, right: p.right, tries: p.tries, won: p.won, best: p.best, ...(p.said ? { said: Object.values(p.said) } : {}), done: !!p.ans, picked: p.loot ? p.loot.pick != null : null, res: this.s.phase === "reveal" ? p.res : null, got: p.loot?.pick != null ? p.loot.box[p.loot.pick] : null, ...(f ? { log: p.log } : {}) })), ...(f ? { report: [...this.s.qs].sort((a, b) => a.n - b.n).map((q) => ({ n: q.n, text: q.text })) } : {}) });
     for (const h of this.hosts) if (h.readyState === 1) h.send(msg);
   }
   // รวมการแจ้งจอครูเป็นรอบ ห้องใหญ่จะได้ไม่ส่งซ้ำทุกคลิก

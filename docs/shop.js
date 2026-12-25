@@ -1,5 +1,5 @@
 // ร้านค้าภาษาอังกฤษ: เลือกประโยคสั่งซื้อที่ถูกต้องและสุภาพ {a} = ชื่อสินค้า
-import { randomInt } from "./crypto.js?v=45ad413a12";
+import { randomInt } from "./crypto.js?v=73e838018a";
 export const GOODS = { boots: [60, "a pair of winged boots"], sword: [80, "a magic sword"], potion: [80, "a lucky potion"], shield: [90, "a star shield"], lens: [100, "a magnifying glass"], mirror: [120, "a magic mirror"], key: [150, "a golden key"], peace: [90, "a peace bubble"], snail: [40, "a sleepy snail"], ice: [60, "an ice crystal"], wind: [60, "a little tornado"], banana: [40, "a banana peel"], wand: [60, "a magic wand"], drain: [80, "a level-down curse"], dark: [70, "a sleepy lantern"], slide: [70, "a dizzy phone"], snow: [70, "a snow cloud"], ink: [70, "an ink bottle"] };
 export const LINES = [
   ["Could I have {a}, please?", ["Could I has {a}, please?", "Could I having {a}, please?"], "หลัง could ใช้กริยาช่อง 1 ไม่เติมอะไร"],
@@ -17,10 +17,9 @@ export const LINES = [
 ];
 export function order(k, last) { let i; do i = randomInt(LINES.length); while (i === last); const [ok, bad, why] = LINES[i], put = (s) => s.replace("{a}", GOODS[k][1]), all = [ok, ...bad]; for (let j = 2; j > 0; j--) { const x = randomInt(j + 1); [all[j], all[x]] = [all[x], all[j]]; } return { i, choices: all.map(put), ok: all.indexOf(ok), right: put(ok), why }; }
 
-// ภารกิจพูด: ประโยคจากชุดคำถามของครู ผสมหัวข้อชวนคุย
-const TALK = ["Say hello and introduce yourself in one sentence.", "Tell us one thing you did yesterday.", "What is your favourite food, and why?", "Describe your best friend in one sentence.", "What will you do after you finish M.6?", "Give one piece of advice to a new student.", "Tell us about a place you want to visit.", "What makes you happy? Use “because”.", "Say one thing you can do well.", "Finish this sentence: If I were a teacher, I would …", "Finish this sentence: I have never …", "Finish this sentence: The best thing about our school is …", "Ask Teacher Athens one question in English.", "Say something nice to a classmate.", "Describe the weather today."];
-export function talk(qs, used) {
-  const lines = qs.map((q) => { const c = q.choices[q.correct[0]] ?? "", t = q.text.replace(/\s+/g, " ").trim(); if (/_{2,}/.test(t) && !/[ก-๙]/.test(t + c) && (t.match(/_{2,}/g) || []).length === 1) return t.replace(/_{2,}/, c).replace(/\s+([.,?!])/g, "$1"); return /^[A-Z][^ก-๙]*[.?!]$/.test(c) && c.split(" ").length > 3 ? c : null; }).filter((x) => x && x.length < 140);
-  const pool = [...lines.map((t) => ({ t, k: "read" })), ...TALK.map((t) => ({ t, k: "talk" }))].filter((x) => !used.includes(x.t)); if (!pool.length) return { t: TALK[randomInt(TALK.length)], k: "talk" };
-  const read = pool.filter((x) => x.k === "read"), chat = pool.filter((x) => x.k === "talk"), from = read.length && (!chat.length || randomInt(2)) ? read : chat; return from[randomInt(from.length)];
+// ภารกิจพูด: ประโยคสมบูรณ์จากชุดคำถามของครูก่อน ถ้าชุดนั้นไม่มีให้ใช้ประโยคสำรอง
+const SAY = ["Nice to meet you. How are you today?", "I usually get up early in the morning.", "Could you speak more slowly, please?", "My favourite subject at school is English.", "I am looking forward to seeing you again.", "What would you like to do after school?", "I have never been to another country.", "Thank you very much for your help.", "The weather is really nice today.", "I would like to order some food, please."];
+export function sayLine(qs, used) {
+  const lines = qs.map((q) => { const c = q.choices[q.correct[0]] ?? "", t = q.text.replace(/\s+/g, " ").trim(); if (/_{2,}/.test(t) && !/[ก-๙]/.test(t + c) && (t.match(/_{2,}/g) || []).length === 1) return t.replace(/_{2,}/, c).replace(/\s+([.,?!])/g, "$1").replace(/([.?!])\1$/, "$1"); return /^[A-Z][^ก-๙]*[.?!]$/.test(c) && c.split(" ").length > 3 ? c : null; }).filter((x) => x && x.length < 110 && x.split(" ").length > 2 && !/["“”:=]/.test(x));
+  const all = [...new Set(lines.length ? lines : SAY)]; let pool = all.filter((x) => !used.includes(x)); if (!pool.length) { const last = used.at(-1); used.length = 0; pool = all.length > 1 ? all.filter((x) => x !== last) : all; } const t = pool[randomInt(pool.length)]; used.push(t); return t;
 }

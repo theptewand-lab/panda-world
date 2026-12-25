@@ -21,6 +21,6 @@ export function parseQuiz(raw) {
 }
 export function toCSV(s) {
   const c = (v) => { v = String(v ?? ""); if (typeof v === "string" && /^[=+\-@\t]/.test(v) && isNaN(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
-  const head = ["อันดับ", "ชื่อ", "ตอบถูก", s.mode === "roam" ? "จำนวนครั้งที่ตอบ" : "จำนวนข้อ", "คะแนนเกม", "เลเวล", "ถูกติดกันสูงสุด", ...(s.mode === "roam" ? ["ชนะดวล"] : []), ...s.report.map((q) => `ข้อ ${q.n + 1}${s.mode === "roam" ? " (ครั้งแรก)" : ""}`)];
-  return [head, ...s.players.map((p, i) => [i + 1, p.name, p.right, s.mode === "roam" ? p.tries ?? 0 : s.total, p.score, p.lv, p.best, ...(s.mode === "roam" ? [p.won ?? 0] : []), ...s.report.map((q) => ({ 1: "1", 0: "0", "-1": "ไม่ตอบ" })[p.log[q.n]] ?? "")])].map((r) => r.map(c).join(",")).join("\r\n");
+  const head = ["อันดับ", "ชื่อ", "ตอบถูก", s.mode === "roam" ? "จำนวนครั้งที่ตอบ" : "จำนวนข้อ", "คะแนนเกม", "เลเวล", "ถูกติดกันสูงสุด", ...(s.mode === "roam" ? ["ชนะดวล", "พูดเฉลี่ย (%)"] : []), ...s.report.map((q) => `ข้อ ${q.n + 1}${s.mode === "roam" ? " (ครั้งแรก)" : ""}`)];
+  return [head, ...s.players.map((p, i) => [i + 1, p.name, p.right, s.mode === "roam" ? p.tries ?? 0 : s.total, p.score, p.lv, p.best, ...(s.mode === "roam" ? [p.won ?? 0, p.said?.length ? Math.round(p.said.reduce((a, b) => a + b, 0) / p.said.length) : ""] : []), ...s.report.map((q) => ({ 1: "1", 0: "0", "-1": "ไม่ตอบ" })[p.log[q.n]] ?? "")])].map((r) => r.map(c).join(",")).join("\r\n");
 }

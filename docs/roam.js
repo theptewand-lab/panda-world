@@ -1,9 +1,10 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=45ad413a12";
-import { Room } from "./game.js?v=45ad413a12";
-import { Powers } from "./powers.js?v=45ad413a12";
-import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=45ad413a12";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=45ad413a12";
+import { randomInt } from "./crypto.js?v=73e838018a";
+import { Room } from "./game.js?v=73e838018a";
+import { Powers } from "./powers.js?v=73e838018a";
+import { Speak } from "./speak.js?v=73e838018a";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=73e838018a";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=73e838018a";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -62,7 +63,7 @@ export class Roam extends Room {
     for (const [pid, c] of this.shops) if (Date.now() > c.until) { this.shopClose(pid); this.tell(pid, { t: "shopshut" }); }
     const now = Date.now(), s = this.s, free = [], mons = {}, drops = [], traps = [...this.ents.values()].filter((e) => e.trap && now <= e.until);
     for (const e of this.ents.values()) {
-      if (e.box) { drops.push(e); continue; }
+      if (e.box) { if (now > e.until) { this.ents.delete(e.id); this.gone.push([e.id, e.map]); } else drops.push(e); continue; }
       if (e.trap) { if (now > e.until) { this.ents.delete(e.id); this.gone.push([e.id, e.map]); } continue; }
       if (e.mon) {
         if (e.hide) { if (now > e.hide) { const [x, y] = this.spot(e.map); e.hide = 0; e.x = e.tx = x; e.y = e.ty = y; e.t0 = now; (this.fresh ??= new Set()).add(e); this.dirty.add(e); } continue; }
@@ -85,8 +86,8 @@ export class Roam extends Room {
     for (const e of this.ents.values()) if (e.pid) { const p = s.players[e.pid]; [p.x, p.y] = this.at(e, now); p.map = e.map; }
     if (!s.fever && s.end - now <= this.feverMs()) { s.fever = true; this.all({ t: "fever", on: true, ms: s.end - now }); }
     // เหตุการณ์สุ่มทั้งโลก
-    if (s.event && now > s.event.end) { if (s.event.k === "drop") for (const d of drops) if (this.ents.delete(d.id)) this.gone.push([d.id, d.map]); s.event = null; this.all({ t: "event", k: null }); }
-    if (!s.event && now > s.nextEvent && s.end - now > 25e3) { const k = pickOne(["drop", "rain", ...(s.steal ? ["steal"] : [])].filter((x) => x !== s.lastEvent)); s.lastEvent = k; if (k === "drop") this.dropChests(); s.event = { k, end: now + 25e3 }; s.nextEvent = now + 25e3 + rnd(55e3, 80e3); this.all({ t: "event", k, left: 25e3 }); }
+    if (s.event && now > s.event.end) { s.event = null; this.all({ t: "event", k: null }); }
+    if (!s.event && now > s.nextEvent && s.end - now > 25e3) { const k = pickOne(["drop", "rain", ...(s.steal ? ["steal"] : [])].filter((x) => x !== s.lastEvent)); s.lastEvent = k; if (k === "drop") this.dropChests(); s.event = { k, end: now + 25e3 }; s.nextEvent = now + 25e3 + rnd(55e3, 80e3); this.all({ t: "event", k, left: 25e3 }); if (k !== "steal") this.all({ t: "pow", k }); }
     this.flush();
     if (now - this.lastRank > 1000) { this.lastRank = now; this.ranking(); this.herd(); }
     if (now - this.lastSave > 15000) { this.lastSave = now; this.save?.(this); }
@@ -168,7 +169,7 @@ export class Roam extends Room {
   }
 
   // ---------- หีบสมบัติ ----------
-  dropChests() { let n = 0; for (const map of MAPS) for (let i = 0; i < 3; i++) { const id = "c" + Date.now().toString(36) + n++, e = { id, box: true, map, x: rnd(160, 1440), y: rnd(Y0 + 10, Y1), t0: Date.now(), sp: 0, land: Date.now() + 1500 + i * 650 + rnd(0, 350) }; e.tx = e.x; e.ty = e.y; this.ents.set(id, e); (this.fresh ??= new Set()).add(e); this.dirty.add(e); } }
+  dropChests() { for (const map of MAPS) for (let i = 0; i < 3; i++) { const id = "c" + Date.now().toString(36) + (this.boxN = (this.boxN || 0) + 1), e = { id, box: true, map, x: rnd(160, 1440), y: rnd(Y0 + 10, Y1), t0: Date.now(), sp: 0, until: Date.now() + 27e3, land: Date.now() + 1500 + i * 650 + rnd(0, 350) }; e.tx = e.x; e.ty = e.y; this.ents.set(id, e); (this.fresh ??= new Set()).add(e); this.dirty.add(e); } }
   rollBox(gold, again = true, luck = false) {
     const steal = this.s.steal, T = gold ? [["coin", 26], ["big", 14], ["double", 12], ["item", 16], ["xp", 9], ["share", 6], ["guess", 9], ...(again ? [["again", 6]] : []), ...(steal ? [["steal", 13], ["swap", 4], ["tax", 7]] : [])] : [["coin", 27], ["big", 6], ["double", 7], ["item", 21], ["xp", 7], ["share", 6], ["guess", 8], ...(again ? [["again", 5]] : []), ...(luck ? [] : [["lose", 7], ["empty", 6]]), ...(steal ? [["steal", 9], ["swap", 3], ["tax", 5]] : [])];
     let r = randomInt(T.reduce((a, t) => a + t[1], 0)); const k = T.find((t) => (r -= t[1]) < 0)[0];
@@ -257,7 +258,7 @@ export class Roam extends Room {
   // ---------- เชื่อมต่อกับห้อง ----------
   msg(pid, m) {
     if (!this.playing) return; const e = this.ent(pid);
-    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "cast") return this.cast(pid); if (m.t === "clap") return this.clap();
+    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "cast") return this.cast(pid); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
     if (m.t === "emo" && e && !this.s.hold && Number.isInteger(m.i) && m.i >= 0 && m.i < 6 && Date.now() > (e.emoAt || 0)) { e.emoAt = Date.now() + 1500; this.near2(e.map, { t: "emo", id: e.id, i: m.i }); }
     if (m.t === "shop") this.shopOpen(pid); if (m.t === "buy" && typeof m.k === "string") this.shopPick(pid, m.k); if (m.t === "say") this.shopSay(pid, m.i); if (m.t === "leave") this.shopClose(pid);
     if (m.t === "go" && e && Number.isFinite(m.x) && Number.isFinite(m.y) && (!this.busy(pid) || this.chaseSpeed(e))) this.rebase(e, m.x, m.y);
@@ -274,6 +275,6 @@ export class Roam extends Room {
   checkDone() {}
   push() { if (this.playing) { this.pushHosts(); if (!this.began || this.endSeen !== this.s.end) { this.endSeen = this.s.end; for (const pid of this.socks.keys()) this.toPlayer(pid); } if (!this.began) { this.began = true; for (const [pid, ws] of this.socks) { const e = this.ent(pid); if (e) { this.world(ws, e.map, pid); this.me(pid); } } for (const h of this.hosts) this.world(h, null); } } else super.push(); }
 }
-Object.assign(Roam.prototype, Powers, Magic); Object.defineProperties(Roam.prototype, Object.getOwnPropertyDescriptors(Chase));
+Object.assign(Roam.prototype, Powers, Magic, Speak); Object.defineProperties(Roam.prototype, Object.getOwnPropertyDescriptors(Chase));
 export const makeRoom = (code, quiz, opts, save) => new (opts?.mode === "roam" ? Roam : Room)(code, quiz, opts || {}, save);
 export const restoreRoom = (code, s, save) => (s.mode === "roam" ? Roam : Room).restore(code, s, save);

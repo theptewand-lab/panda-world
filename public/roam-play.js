@@ -1,7 +1,10 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
 import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js";
 import { FX } from "./fx.js";
-import { robotImg, ZC } from "./robot.js";
+import { robotImg } from "./robot.js";
+import { askMic, listen, WHY } from "./mic.js";
+import { pow, powOff } from "./pow.js";
+import { say } from "./hold-ui.js";
 import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js";
 import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js";
 export class RoamUI {
@@ -13,7 +16,7 @@ export class RoamUI {
     setTimeout(() => $("#r-tip")?.remove(), 12000); const snd = () => ($("#r-snd").textContent = sound.muted ? "🔇" : "🔊"); snd(); $("#r-snd").onclick = () => { sound.unlock(); sound.mute(!sound.muted); try { localStorage.setItem("quiet", sound.muted ? 1 : ""); } catch {} snd(); }; $("#r-wave").onclick = () => { if (!this.busy) $("#r-emo").hidden = !$("#r-emo").hidden; }; $$("[data-emo]").forEach((b) => (b.onclick = () => { this.send({ t: "emo", i: +b.dataset.emo }); $("#r-emo").hidden = true; })); $("#r-cast").onclick = () => this.busy || this.send({ t: "cast" }); $("#r-shop").onclick = () => this.busy || this.send({ t: "shop" }); $("#r-map").onclick = () => this.busy || this.map();
   }
   sync(s) { this.end = performance.now() + s.left; }
-  stop() { this.off = true; clearInterval(this.cd); clearTimeout(this.it); clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
+  stop() { this.off = true; this.mute?.(true); clearInterval(this.cd); clearTimeout(this.it); clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
   controls() {
     const c = $("canvas", this.app); let p = null, sent = [0, 0], at = 0;
     const push = (force) => { if (!p || this.busy) return; let [x, y] = this.view.toWorld(...p); const n = performance.now(), sign = y > 380 && y < 470; if (!this.chasing) { if (x < (sign ? 270 : 130)) x = 0; if (x > W - (sign ? 270 : 130)) x = W; } this.w.held = true; this.w.go(x, y); if (force || (n - at > 190 && Math.hypot(x - sent[0], y - sent[1]) > 14)) { at = n; sent = [x, y]; this.send({ t: "go", x: Math.round(x), y: Math.round(y) }); } };
@@ -58,8 +61,8 @@ export class RoamUI {
     if (m.t === "mv") { if (m.map === this.w.map) this.w.patch(m); return true; }
     if (m.t === "me") { if (this.lv && m.lv > this.lv) this.lvl = { lv: m.lv, r: m.sr, up: m.sr > (this.lvl?.r0 ?? this.me.sr ?? 1), r0: this.lvl?.r0 ?? this.me.sr ?? 1 }; this.lv = m.lv; Object.assign(this.me, m); this.calm = performance.now() + (m.fx?.peace || 0); this.hud(); return true; } if (m.t === "rk") { this.me.rank = m.rank; this.hud(); return true; }
     if (m.t === "zn") { if (this.w.run) this.w.run.n = m.n; if ("me" in m) this.zone(m.me); return true; }
-    if (m.t === "say") { this.say(m); return true; } if (m.t === "event") { this.event(m.k, m.left); if (m.k === "drop") { sound.fall(); navigator.vibrate?.([60, 60, 60]); if (!this.busy) FX.rain(46); } return true; }
-    if (m.t === "hold") { this.halt(m); return true; } if (m.t === "resume") { if (this.held == null) return true; this.held = null; this.busy = false; this.hk = ""; this.lab(null); this.end = performance.now() + m.left; this.over(""); return true; }
+    if (m.t === "say") { this.say(m); return true; } if (m.t === "event") { this.event(m.k, m.left); this.w.rainFor(m.k === "rain" ? m.left : 0); return true; } if (m.t === "pow") { navigator.vibrate?.([60, 60, 60]); if (!this.busy) pow(m.k, { n: m.n, root: $(".roam") }); return true; } if (m.t === "spoken") { this.spoken(m); return true; }
+    if (m.t === "hold") { this.halt(m); return true; } if (m.t === "resume") { if (this.held == null) return true; this.held = null; this.busy = false; this.hk = ""; this.mute?.(true); this.mute = this.sp = null; try { speechSynthesis.cancel(); } catch {} this.lab(null); this.end = performance.now() + m.left; this.over(""); return true; }
     if (m.t === "shop") { this.shop(m); return true; } if (m.t === "order") { this.order(m); return true; } if (m.t === "bought") { this.bought(m); return true; } if (m.t === "shopshut") { this.busy = false; this.over(""); return true; }
     if (m.t === "quest") { this.quest(m); return true; } if (m.t === "sent") { const h = $("#hint"); if (h) h.textContent = "ส่งแล้ว รอคู่ดวลตอบ"; return true; } if (m.t === "result") { this.result(m); return true; }
     if (m.t === "prank") { this.prank(m.k, m.ms); return true; }
@@ -80,6 +83,7 @@ export class RoamUI {
   }
   over(h, force) { const o = $("#r-over"); if (this.off || !o || (this.held != null && !force)) return; o.hidden = !h; o.innerHTML = h || ""; o.scrollTop = 0; }
   quest(m) {
+    powOff();
     clearTimeout(this.rt); clearTimeout(this.it); this.unchase(); this.busy = true; $("#r-says").textContent = ""; this.w.held = false; const duel = m.kind === "duel";
     if (duel && m.intro > 400) { sound.clash(); navigator.vibrate?.([80, 60, 120]); this.over(`<div class="clash"><div class="cl-a">${heroImg(this.hero)}<b>${esc(this.name)}</b></div><div class="cl-x">${item("duel")}</div><div class="cl-b">${heroImg(m.foeHero)}<b>${esc(m.foe)}</b></div><p>${m.first ? `ท้าดวล ${esc(m.foe)}!` : `${esc(m.foe)} มาท้าดวล!`}<br><small>ใครตอบถูกก่อนชนะ</small></p></div>`); this.it = setTimeout(() => this.busy && this.held == null && this.quest({ ...m, left: m.left - m.intro, intro: 0 }), m.intro); return; }
     sound.join();
@@ -94,14 +98,11 @@ export class RoamUI {
   }
   // ---------- ครูหยุดโลก: บอส ภารกิจพูด อธิบาย ----------
   halt(m) {
+    powOff();
     clearTimeout(this.rt); clearTimeout(this.it); this.unchase(); this.busy = true; this.w.held = false; this.held = m.left; const big = "min(230px,30vh)", put = (img, h, p, extra = "") => { this.over(`<div class="p-wrap">${img}<div class="card"><h2>${h}</h2>${p}</div>${extra}</div>`, true); const i = $("#r-over .p-wrap>img"); if (i) i.style.height = big; }, boss = (ko, c) => `<img class="sprite ${c}" src="/img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
     if (m.k === "run") return this.robot(m, put); this.lab(null);
     if (m.k === "pause") return put(panda("point"), "ครูขอเวลาสักครู่", "<p>มองจอหน้าห้อง เวลาในเกมหยุดไว้แล้ว</p>");
-    if (m.k === "speak") {
-      if (m.done) { const y = m.you; if (this.hk !== "sd") y ? sound.win() : sound.join(); this.hk = "sd"; return put(panda("cheer", "pop"), y ? "พูดได้เยี่ยมมาก!" : `${esc(m.name)} ทำสำเร็จ!`, `<p>${y ? `ได้ ${m.done.v} เหรียญ และช่วยให้เพื่อนทุกคนได้คนละ 20` : "ทุกคนได้ 20 เหรียญ"}</p>`); }
-      const k = "s" + m.you + m.name + m.text; if (this.hk === k) return; this.hk = k; if (m.you) { sound.chest(); navigator.vibrate?.(200); return put(panda("mic", "bob"), "ถึงตาคุณแล้ว!", `<p>${m.kind === "read" ? "พูดประโยคนี้ให้เพื่อนฟัง" : "ตอบเป็นภาษาอังกฤษ"}</p><p class="sp-mine" lang="en">${esc(m.text)}</p>`); }
-      put(heroImg(m.hero, "bob"), `ถึงตา ${esc(m.name)}`, `<p lang="en">${esc(m.text)}</p>`, `<button class="btn big" id="r-clap">${icon("heart")} ส่งกำลังใจ</button>`); let at = 0; $("#r-clap").onclick = () => { if (performance.now() - at > 180) { at = performance.now(); this.send({ t: "clap" }); sound.tick(); } }; return;
-    }
+    if (m.k === "speak") return this.speak(m, put);
     const hp = `<div class="hp"><i style="transform:scaleX(${m.hp / m.max})"></i><b>พลังบอส</b></div>`;
     if (m.step === "warn") { sound.siren(); FX.shake($(".roam"), true); navigator.vibrate?.([200, 100, 200]); return put(boss(false, "stomp"), "บอสบุกโลก!", "<p>มองจอหน้าห้อง เตรียมตอบพร้อมกันทั้งห้อง</p>"); }
     if (m.step === "end") { m.win ? (sound.win(), FX.confetti()) : sound.bad(); return put(boss(m.win, "pop"), m.win ? "ปราบบอสสำเร็จ!" : "บอสหนีไปได้!", `<p>${m.win ? `ได้ 100 เหรียญ${m.right ? " และหีบทอง" : ""}` : m.right ? "เราช่วยเต็มที่แล้ว ไม่เสียเหรียญ" : "เสียเหรียญไปนิดหน่อย"}</p><p>ตอบถูก ${m.right} รอบ</p>`); }
@@ -110,6 +111,25 @@ export class RoamUI {
     this.over(`<div class="p-play"><div class="r-vs"><b>บอส รอบ ${m.round} จาก ${m.rounds}</b></div>${hp}<div class="timer"><i></i></div><div class="p-q ${m.q.image ? "has-img" : ""}">${m.q.image ? `<img src="${esc(m.q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(m.q.text)}</div><div class="p-ans">${m.q.choices.map((c, i) => `<button class="ans a${i} ${a ? (a.c === i ? "mine" : "dim") : ""}" data-b="${i}" ${a ? "disabled" : ""}>${icon(MARK[i])}<span>${esc(c)}</span></button>`).join("")}</div><p class="r-hint">${a ? "โจมตีแล้ว รอเพื่อนทั้งห้อง" : "ตอบถูกและไว บอสยิ่งเจ็บ"}</p></div>`, true);
     $$("#r-over [data-b]").forEach((b) => (b.onclick = () => { this.send({ t: "boss", c: +b.dataset.b }); $$("#r-over [data-b]").forEach((x) => { x.disabled = true; x.classList.toggle("dim", x !== b); }); })); runTimer($("#r-over .timer i"), m.ms, m.q.time < 10 ? 10000 : Math.min(45, m.q.time) * 1000);
   }
+  // ---------- ภารกิจพูด ----------
+  speak(m, put) {
+    const k = `sp${m.n}${m.solo?.id ?? ""}`; if (this.hk === k) return; this.hk = k; this.mute?.(true); this.mute = null; navigator.vibrate?.(120);
+    if (!m.you) { put(heroImg(m.solo.hero, "bob"), `ถึงตา ${esc(m.solo.name)}`, `<p lang="en">${esc(m.text)}</p>`, `<button class="btn big" id="r-clap">${icon("heart")} ส่งกำลังใจ</button>`); let at = 0; $("#r-clap").onclick = () => { if (performance.now() - at > 180) { at = performance.now(); this.send({ t: "clap" }); sound.tick(); } }; return; }
+    this.sp = { m, st: this.micOn ? "on" : "ask", why: "", live: "", res: null, done: !!m.mine?.done, best: m.mine?.best ?? null, left: m.mine?.left ?? m.tries }; sound.chest(); if (this.micOn) this.send({ t: "mic", v: "on" }); this.speakUI();
+  }
+  speakUI() {
+    const s = this.sp; if (!s || this.held == null) return; const { m, res } = s, T = `<p class="sp-mine" lang="en">${res?.words ? res.words.map(([w, v]) => `<span class="w${v === 1 ? 2 : v ? 1 : 0}">${esc(w)}</span>`).join(" ") : esc(m.text)}</p>`, out = !s.left, rec = s.st === "rec";
+    const head = res ? (res.man ? "ครูให้ผ่านแล้ว!" : res.pc >= 90 ? "เยี่ยมมาก!" : res.ok ? "ผ่านแล้ว!" : "เกือบได้แล้ว") : m.solo ? "ถึงตาคุณแล้ว!" : "ภารกิจพูด";
+    const main = s.st === "ask" ? `<button class="btn big" id="sp-ask">${icon("mic")} กดเปิดไมค์</button><p class="sp-note">กดแล้วเลือก “อนุญาต” (Allow)<br>เสียงถูกส่งให้ระบบแปลงเสียงของเบราว์เซอร์ เกมไม่เก็บไฟล์เสียง</p>` : out || res?.man ? `<p class="sp-note">${s.done ? "รอเพื่อน ๆ สักครู่" : "ครบ 3 ครั้งแล้ว รอประโยคถัดไป"}</p>` : `<button class="sp-mic ${rec ? "rec" : ""}" id="sp-go" aria-label="${rec ? "หยุด" : "แตะแล้วพูด"}">${icon("mic")}</button><p class="sp-note"><b>${rec ? "กำลังฟัง… พูดเลย" : s.st === "wait" ? "กำลังตรวจ…" : res ? "แตะไมค์เพื่อพูดอีกครั้ง" : "แตะไมค์ แล้วพูดประโยคนี้"}</b><br>เหลือ ${s.left} ครั้ง ผ่านที่ ${m.pass}%</p>`;
+    this.over(`<div class="p-wrap sp-wrap"><div class="card"><h2>${head}</h2>${res && !res.man ? `<div class="sp-pc ${res.ok ? "ok" : ""}"><b>${res.pc}%</b><span class="tr"><i style="width:${res.pc}%"></i><u style="left:${m.pass}%"></u></span></div>` : ""}${T}${rec ? `<p class="sp-live" lang="en">${esc(s.live) || "…"}</p>` : res?.heard ? `<p class="sp-heard">ระบบได้ยินว่า <span lang="en">“${esc(res.heard)}”</span></p>` : ""}${res?.words && !res.ok ? "<p class=\"sp-heard\">คำสีแดงคือคำที่ยังไม่ชัด</p>" : ""}${res?.v ? `<p><b>ได้ ${res.v} เหรียญ</b></p>` : ""}${s.why ? `<p class="sp-why">${WHY[s.why]}</p>` : ""}</div>${main}<button class="btn plain small" id="sp-hear" ${rec ? "disabled" : ""}>ฟังตัวอย่าง</button></div>`, true);
+    const on = (i, f) => $(i) && ($(i).onclick = f); on("#sp-hear", () => say(m.text)); on("#sp-ask", () => this.openMic()); on("#sp-go", () => (rec ? this.mute?.() : s.st === "on" && this.talk()));
+  }
+  async openMic() { const s = this.sp; sound.unlock(); $("#sp-ask").disabled = true; const w = await askMic(); if (this.sp !== s) { if (!w) this.micOn = true; return; } s.why = w; if (!w) { this.micOn = true; s.st = "on"; sound.good(); } this.send({ t: "mic", v: w ? "no" : "on" }); this.speakUI(); }
+  talk() {
+    const s = this.sp; try { speechSynthesis.cancel(); } catch {} s.st = "rec"; s.live = ""; s.why = ""; s.res = null; navigator.vibrate?.(40); this.send({ t: "mic", v: "rec" }); this.speakUI();
+    this.mute = listen((t) => { s.live = t; const e = $(".sp-live"); if (e && this.sp === s) e.textContent = t; }, (alts, why) => { if (this.sp !== s || this.off) return; this.mute = null; if (!alts.length) { s.st = why === "deny" ? "ask" : "on"; if (why === "deny") this.micOn = false; s.why = why; sound.thud(); this.send({ t: "mic", v: ["quiet", "net"].includes(why) ? "on" : "no" }); return this.speakUI(); } s.st = "wait"; this.send({ t: "spoke", alts: alts.slice(0, 5) }); this.speakUI(); clearTimeout(s.t); s.t = setTimeout(() => { if (this.sp === s && s.st === "wait") { s.st = "on"; s.why = "net"; this.speakUI(); } }, 6000); });
+  }
+  spoken(r) { const s = this.sp; if (!s || this.held == null) return; clearTimeout(s.t); if (s.st === "rec") this.mute?.(true); this.mute = null; if (s.st !== "ask") s.st = "on"; Object.assign(s, { res: r, why: "", left: r.left, best: r.best, done: r.done }); this.speakUI(); if (r.ok) { sound.win(); FX.burst($(".sp-pc") || $(".sp-wrap h2"), r.pc >= 90 ? "mix" : "star", r.pc >= 90 ? 60 : 34); if (r.pc >= 90) FX.confetti(90); navigator.vibrate?.([60, 40, 120]); } else { sound.thud(); FX.shake($(".sp-wrap .card")); } }
   // ---------- หนีหุ่นยนต์ ----------
   lab(m) { this.chasing = !!m; $(".roam").classList.toggle("running", !!m); clearInterval(this.cd); if (!m) { this.w.run = null; $("#r-run")?.remove(); return null; } let b = $("#r-run"); if (!b) { b = document.createElement("div"); b.id = "r-run"; b.innerHTML = '<p class="rn-say" lang="en"></p><b class="rn-cd"></b><p class="rn-me"></p>'; $(".roam").append(b); } return b; }
   zone(v) { const e = $("#r-run .rn-me"); if (!e || this.dead) return; const was = this.zv; this.zv = v; e.className = "rn-me z" + v; e.textContent = v === 1 ? "อยู่ในโซนแล้ว อย่าออกไป!" : v === 2 ? "โซนนี้เต็มแล้ว ไปโซนอื่น!" : "วิ่งเข้าโซนเร็ว!"; if (v !== was) v === 1 ? sound.good() : v === 2 && sound.thud(); }
