@@ -1,10 +1,10 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=73e838018a";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=73e838018a";
-import { parseQuiz, toCSV } from "./parse.js?v=73e838018a";
-import { FX } from "./fx.js?v=73e838018a";
-import { powerBar, drawHold, endHold, drawSpk } from "./hold-ui.js?v=73e838018a";
-import { pow } from "./pow.js?v=73e838018a";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=73e838018a";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=957cb10e80";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=957cb10e80";
+import { parseQuiz, toCSV } from "./parse.js?v=957cb10e80";
+import { FX } from "./fx.js?v=957cb10e80";
+import { powerBar, drawHold, endHold, drawSpk } from "./hold-ui.js?v=957cb10e80";
+import { pow } from "./pow.js?v=957cb10e80";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=957cb10e80";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = "local", live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -28,7 +28,7 @@ async function library() {
   live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 73e83</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 957cb</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
@@ -157,7 +157,7 @@ function render(s) {
 function draw(s, st, id, fresh) {
   const wrap = (bg, h) => (app.innerHTML = `<div class="scene live bg-${bg}">${top(s)}<div class="stagearea">${h}</div></div>`);
   sound.music(["lobby", "question"].includes(s.phase), s.phase === "question");
-  if (s.phase === "lobby") { const url = new URL("./?code=" + s.code, location.href).href, qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  if (s.phase === "lobby") { const url = new URL("./?code=" + s.code, location.href).href + "&openExternalBrowser=1", qr = qrcode(0, "M"); qr.addData(url); qr.make();
     wrap("world", `<div class="lobby"><section class="join"><b>สแกนเพื่อเข้าห้อง</b>${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}<span>หรือเปิด <b>${new URL("./", location.href).href.replace(/^https?:\/\/|\/$/g, "")}</b><br>แล้วใส่รหัส</span><div class="code">${s.code}</div></section><section class="party"><div class="say" style="justify-content:flex-start">${panda("wave", "bob")}<div class="bubble"><h1 style="font-size:clamp(26px,3vw,46px)">Teacher Athens the Panda World</h1><span id="n"></span></div></div><div class="crowd"></div><div class="row" style="justify-content:center"><button class="btn big" id="start">ออกผจญภัย</button><button class="btn plain" id="lock"></button></div></section></div>`); }
   if (s.phase === "stage") wrap(id, `<div class="map">${s.stages.map((x) => `<div class="${x.state}">${monster(x.id, x.state === "now" ? "bob" : "")}<span>${x.state === "todo" ? "?" : STAGE[x.id][0]}</span></div>`).join("")}</div><div class="say">${panda("point")}<div class="bubble">${STAGE[id][1]}อยู่ที่${STAGE[id][0]} ตอบให้ถูกและไวเพื่อโจมตี!</div></div>`);
   if (s.phase === "question" || s.phase === "reveal") { const r = s.phase === "reveal", q = s.q, hits = s.players.filter((p) => p.res?.dmg).sort((a, b) => b.res.dmg - a.res.dmg).slice(0, 4);
