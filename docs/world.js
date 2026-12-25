@@ -1,8 +1,8 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=0a820ca0d0";
-import { piece, calm } from "./fx.js?v=0a820ca0d0";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=0a820ca0d0";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=0a820ca0d0";
+import { STAGE } from "./common.js?v=ba68f9d31f";
+import { piece, calm } from "./fx.js?v=ba68f9d31f";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=ba68f9d31f";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=ba68f9d31f";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
