@@ -1,0 +1,2 @@
+export const randomInt = (a, b) => { if (b === undefined) { b = a; a = 0; } const n = b - a, lim = Math.floor(2 ** 32 / n) * n, u = new Uint32Array(1); do crypto.getRandomValues(u); while (u[0] >= lim); return a + (u[0] % n); };
+export const randomBytes = (n) => { const u = crypto.getRandomValues(new Uint8Array(n)); return { toString: () => [...u].map((x) => x.toString(16).padStart(2, "0")).join("") }; };
