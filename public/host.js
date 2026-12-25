@@ -19,7 +19,7 @@ async function gate() {
   app.innerHTML = `<div class="scene bg-world"><form class="p-wrap">${panda("wave", "bob")}<div class="card stack"><h1 class="p-title">ห้องครู</h1><p>${ready ? "ใส่รหัสผ่านครูเพื่อจัดการคำถามและเปิดห้อง" : "ใช้ครั้งแรก ตั้งรหัสผ่านครูก่อน (อย่างน้อย 6 ตัว) แล้วจดไว้"}</p><input class="field" type="password" name="pin" minlength="6" required aria-label="รหัสผ่านครู" autocomplete="${ready ? "current" : "new"}-password">${ready ? "" : '<input class="field" type="password" name="pin2" required placeholder="พิมพ์รหัสผ่านอีกครั้ง" aria-label="พิมพ์รหัสผ่านอีกครั้ง" autocomplete="new-password">'}<p class="err" role="alert"></p><button class="btn big">${ready ? "เข้าสู่ระบบ" : "ตั้งรหัสผ่าน"}</button><a href="/">ฉันเป็นนักเรียน</a></div></form></div>`;
   $(".p-wrap>img").style.cssText = "height:170px;margin-bottom:-26px;z-index:1";
   $("form").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target); if (!ready && f.get("pin") !== f.get("pin2")) return ($(".err").textContent = "รหัสผ่านสองช่องไม่ตรงกัน");
-    try { token = (await api(ready ? "/login" : "/setup", "POST", { pin: f.get("pin") })).token; localStorage.setItem("token", token); library(); } catch (x) { if ($(".err")) $(".err").textContent = x.message; } };
+    try { token = (await api(ready ? "/login" : "/setup", "POST", { pin: f.get("pin") })).token; localStorage.setItem("token", token); enter(); } catch (x) { if ($(".err")) $(".err").textContent = x.message; } };
 }
 
 // ---------- คลังคำถาม ----------
@@ -180,4 +180,4 @@ function wire(s) {
 }
 document.addEventListener("keydown", (e) => { if (S && live && !$("dialog") && (e.code === "ArrowRight" || (e.code === "Space" && e.target === document.body)) && !["final", "roam"].includes(S.phase)) { e.preventDefault(); next(); } });
 document.addEventListener("pointerdown", () => sound.unlock());
-const room = new URLSearchParams(location.search).get("room"); !token ? gate() : room ? host(null, null, room) : library();
+const enter = () => { const room = new URLSearchParams(location.search).get("room"); room ? host(null, null, room) : library(); }; token ? enter() : gate();
