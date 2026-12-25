@@ -1,27 +1,29 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=8257414384";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=8257414384";
-import { parseQuiz, toCSV } from "./parse.js?v=8257414384";
-import { FX } from "./fx.js?v=8257414384";
-import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=8257414384";
-import { pow } from "./pow.js?v=8257414384";
-import { campHost, campClose, pickGame } from "./camp-host.js?v=8257414384";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=8257414384";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=c9843e8940";
+import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=c9843e8940";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js?v=c9843e8940";
+import { parseQuiz, toCSV } from "./parse.js?v=c9843e8940";
+import { FX } from "./fx.js?v=c9843e8940";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=c9843e8940";
+import { pow } from "./pow.js?v=c9843e8940";
+import { campHost, campClose, pickGame } from "./camp-host.js?v=c9843e8940";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=c9843e8940";
 let W0, endAt = 0, hiv, frozen = null;
-const app = $("#app"); let token = "local", live, S, key = "", seen = 0;
+const app = $("#app"); let token = pinOpen() ? "local" : null, live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
+  if (path === "/login") return pinCheck(data.pin);
   return localApi(path, method, data);
   const r = await fetch("/api" + path, { method, headers: { authorization: "Bearer " + token, ...(data ? { "content-type": "application/json" } : {}) }, body: data && JSON.stringify(data) });
   const j = await r.json().catch(() => ({ error: "ระบบขัดข้อง ลองใหม่อีกครั้ง" })); if (r.status === 401 && !["/login"].includes(path)) { signOut(); throw new Error(j.error); } if (!r.ok) throw new Error(j.error); return j;
 }
-const signOut = () => { token = null; localStorage.removeItem("token"); gate(); };
+const signOut = () => { pinLock(); token = null; localStorage.removeItem("token"); gate(); };
 
 // ---------- เข้าสู่ระบบ ----------
 async function gate() {
-  let ready = true; try { ready = (await (await fetch("/api/status")).json()).ready; } catch {}
-  app.innerHTML = `<div class="scene bg-world"><form class="p-wrap">${panda("wave", "bob")}<div class="card stack"><h1 class="p-title">ห้องครู</h1><p>${ready ? "ใส่รหัสผ่านครูเพื่อจัดการคำถามและเปิดห้อง" : "ใช้ครั้งแรก ตั้งรหัสผ่านครูก่อน (อย่างน้อย 6 ตัว) แล้วจดไว้"}</p><input class="field" type="password" name="pin" minlength="6" required aria-label="รหัสผ่านครู" autocomplete="${ready ? "current" : "new"}-password">${ready ? "" : '<input class="field" type="password" name="pin2" required placeholder="พิมพ์รหัสผ่านอีกครั้ง" aria-label="พิมพ์รหัสผ่านอีกครั้ง" autocomplete="new-password">'}<p class="err" role="alert"></p><button class="btn big">${ready ? "เข้าสู่ระบบ" : "ตั้งรหัสผ่าน"}</button><a href="/">ฉันเป็นนักเรียน</a></div></form></div>`;
+  let ready = true; try {  } catch {}
+  app.innerHTML = `<div class="scene bg-world"><form class="p-wrap">${panda("wave", "bob")}<div class="card stack"><h1 class="p-title">ห้องครู</h1><p>${ready ? "ใส่รหัสผ่านครูเพื่อจัดการคำถามและเปิดห้อง" : "ใช้ครั้งแรก ตั้งรหัสผ่านครูก่อน (อย่างน้อย 6 ตัว) แล้วจดไว้"}</p><input class="field" type="password" name="pin" minlength="6" required aria-label="รหัสผ่านครู" autocomplete="${ready ? "current" : "new"}-password">${ready ? "" : '<input class="field" type="password" name="pin2" required placeholder="พิมพ์รหัสผ่านอีกครั้ง" aria-label="พิมพ์รหัสผ่านอีกครั้ง" autocomplete="new-password">'}<p class="err" role="alert"></p><button class="btn big">${ready ? "เข้าสู่ระบบ" : "ตั้งรหัสผ่าน"}</button><a href="./">ฉันเป็นนักเรียน</a></div></form></div>`;
   $(".p-wrap>img").style.cssText = "height:170px;margin-bottom:-26px;z-index:1";
   $("form").onsubmit = async (e) => { e.preventDefault(); const f = new FormData(e.target); if (!ready && f.get("pin") !== f.get("pin2")) return ($(".err").textContent = "รหัสผ่านสองช่องไม่ตรงกัน");
-    try { token = (await api(ready ? "/login" : "/setup", "POST", { pin: f.get("pin") })).token; localStorage.setItem("token", token); library(); } catch (x) { if ($(".err")) $(".err").textContent = x.message; } };
+    try { token = (await api(ready ? "/login" : "/setup", "POST", { pin: f.get("pin") })).token; localStorage.setItem("token", token); enter(); } catch (x) { if ($(".err")) $(".err").textContent = x.message; } };
 }
 
 // ---------- คลังคำถาม ----------
@@ -29,12 +31,12 @@ async function library() {
   campClose(); live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span><button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 82574</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน c9843</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
   $("#imp").onclick = () => importer(async (qs) => edit(await api("/quizzes", "POST", { title: "ชุดคำถามที่นำเข้า", questions: qs })));
-  $("#out").onclick = () => { const d = dialog(`<div class="stack"><h2>สำรองชุดคำถาม</h2><p>ชุดคำถามเก็บอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น บันทึกไฟล์ไว้เผื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p><button class="btn" id="bk">บันทึกเป็นไฟล์</button><label class="btn plain">เปิดจากไฟล์<input type="file" accept=".json" hidden id="rs"></label><button class="btn plain" data-x>ปิด</button></div>`); $("#bk", d).onclick = saveBackup; $("#rs", d).onchange = async (e) => { try { const n = await loadBackup(e.target.files[0]); d.close(); toast(`เพิ่มแล้ว ${n} ชุด`); library(); } catch { toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม"); } }; };
+  if ($("#lock")) $("#lock").onclick = signOut; $("#out").onclick = () => { const d = dialog(`<div class="stack"><h2>สำรองชุดคำถาม</h2><p>ชุดคำถามเก็บอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น บันทึกไฟล์ไว้เผื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p><button class="btn" id="bk">บันทึกเป็นไฟล์</button><label class="btn plain">เปิดจากไฟล์<input type="file" accept=".json" hidden id="rs"></label><button class="btn plain" data-x>ปิด</button></div>`); $("#bk", d).onclick = saveBackup; $("#rs", d).onchange = async (e) => { try { const n = await loadBackup(e.target.files[0]); d.close(); toast(`เพิ่มแล้ว ${n} ชุด`); library(); } catch { toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม"); } }; };
   $$("[data-a]").forEach((b) => (b.onclick = async () => { const id = b.closest("[data-id]").dataset.id, a = b.dataset.a, title = list.find((x) => x.id === id).title;
     try { if (a === "edit") return edit(await api("/quizzes/" + id)); if (a === "play") return launch(id, title); if (a === "copy") { const q = await api("/quizzes/" + id); await api("/quizzes", "POST", { ...q, title: q.title + " (สำเนา)" }); return library(); } if (a === "del") return ask(`ลบ “${title}” ใช่ไหม`, "ลบแล้วกู้คืนไม่ได้", "ลบชุดนี้", async () => { await api("/quizzes/" + id, "DELETE"); library(); }); } catch (e) { toast(e.message); } }));
 }
@@ -183,4 +185,4 @@ function wire(s) {
 }
 document.addEventListener("keydown", (e) => { if (S && live && !$("dialog") && (e.code === "ArrowRight" || (e.code === "Space" && e.target === document.body)) && !["final", "roam"].includes(S.phase)) { e.preventDefault(); next(); } });
 document.addEventListener("pointerdown", () => sound.unlock());
-const room = new URLSearchParams(location.search).get("room"); !token ? gate() : room ? host(null, null, room) : library();
+const enter = () => { const room = new URLSearchParams(location.search).get("room"); room ? host(null, null, room) : library(); }; token ? enter() : gate();

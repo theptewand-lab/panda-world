@@ -1,15 +1,15 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=8257414384";
-import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=8257414384";
-import { FX } from "./fx.js?v=8257414384";
-import { robotImg } from "./robot.js?v=8257414384";
-import { askMic, listen, WHY } from "./mic.js?v=8257414384";
-import { pow, powOff } from "./pow.js?v=8257414384";
-import { say } from "./hold-ui.js?v=8257414384";
-import { campPlay, campOff } from "./camp-play.js?v=8257414384";
-import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=8257414384";
+import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=c9843e8940";
+import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=c9843e8940";
+import { FX } from "./fx.js?v=c9843e8940";
+import { robotImg } from "./robot.js?v=c9843e8940";
+import { askMic, listen, WHY } from "./mic.js?v=c9843e8940";
+import { pow, powOff } from "./pow.js?v=c9843e8940";
+import { say } from "./hold-ui.js?v=c9843e8940";
+import { campPlay, campOff } from "./camp-play.js?v=c9843e8940";
+import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=c9843e8940";
 const npcImg = (n, c = "") => `<img class="sprite ${c}" src="./img/npc-${n}.webp" alt="">`;
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=8257414384";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=c9843e8940";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
