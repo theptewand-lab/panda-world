@@ -33,7 +33,7 @@ export class Live {
     const emit = (m) => setTimeout(() => this.dead || this.on(m)), me = { readyState: 1, send: (s) => emit(JSON.parse(s)), close: () => {} }, conns = new Map();
     let code = h.code, room; const save = (r) => { r.saving = (r.saving || Promise.resolve()).then(() => set("room", { code: r.code, at: Date.now(), s: r.s })).catch((e) => console.warn("save", e)); };
     if (code) { const x = await get("room").catch(() => null); if (!x || x.code !== code || Date.now() - x.at > 3 * HOUR) return emit({ t: "error", gone: true, error: "ห้องนี้ปิดไปแล้ว" }); room = restoreRoom(code, x.s, save); }
-    else { const quiz = await get("quiz/" + h.quiz), bad = quiz ? problems(quiz) : "ไม่พบชุดคำถามนี้"; if (bad) return emit({ t: "error", gone: true, error: bad }); code = String(randomInt(100000, 1000000)); room = makeRoom(code, quiz, h.opts, save); }
+    else { const quiz = await get("quiz/" + h.quiz), bad = quiz ? problems(quiz) : "ไม่พบชุดคำถามนี้"; if (bad) return emit({ t: "error", gone: true, error: bad }); code = String(randomInt(100000, 900000)); room = makeRoom(code, quiz, h.opts, save); }
     if (this.dead) return room.close();
     const accept = (c) => {
       const link = { get readyState() { return c.open ? 1 : 3; }, send: (s) => { try { c.send(s); } catch {} }, close: (n) => { link.send(JSON.stringify({ t: "bye", code: n })); setTimeout(() => c.close(), 400); } }; let pid = null, n = 0, win = Date.now(); const st = { seen: Date.now(), end: () => { if (conns.delete(c)) { room.leave(link); c.close(); } } }; conns.set(c, st);
