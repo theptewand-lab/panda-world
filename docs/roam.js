@@ -1,10 +1,10 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=ba68f9d31f";
-import { Room } from "./game.js?v=ba68f9d31f";
-import { Powers } from "./powers.js?v=ba68f9d31f";
-import { Speak } from "./speak.js?v=ba68f9d31f";
-import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=ba68f9d31f";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=ba68f9d31f";
+import { randomInt } from "./crypto.js?v=733233c635";
+import { Room } from "./game.js?v=733233c635";
+import { Powers } from "./powers.js?v=733233c635";
+import { Speak } from "./speak.js?v=733233c635";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=733233c635";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=733233c635";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -265,7 +265,7 @@ export class Roam extends Room {
   // ---------- เชื่อมต่อกับห้อง ----------
   msg(pid, m) {
     if (!this.playing) return; const e = this.ent(pid);
-    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "cast") return this.cast(pid); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
+    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "tap") return this.bossTap(pid, m.n); if (m.t === "cast") return this.cast(pid); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
     if (m.t === "emo" && e && !this.s.hold && Number.isInteger(m.i) && m.i >= 0 && m.i < 6 && Date.now() > (e.emoAt || 0)) { e.emoAt = Date.now() + 1500; this.near2(e.map, { t: "emo", id: e.id, i: m.i }); }
     if (m.t === "shop") this.shopOpen(pid); if (m.t === "buy" && typeof m.k === "string") this.shopPick(pid, m.k); if (m.t === "say") this.shopSay(pid, m.i); if (m.t === "leave") this.shopClose(pid);
     if (m.t === "go" && e && Number.isFinite(m.x) && Number.isFinite(m.y) && (!this.busy(pid) || this.chaseSpeed(e))) this.rebase(e, m.x, m.y);

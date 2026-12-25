@@ -1,5 +1,5 @@
 // ภาพเวทของฮีโร่แต่ละตัว: วงเวทตอนร่าย แล้วตามด้วยเอฟเฟกต์เฉพาะตัว (กติกาอยู่ใน lib/magic.mjs)
-import { piece } from "./fx.js?v=ba68f9d31f";
+import { piece } from "./fx.js?v=733233c635";
 export const SPELL = { // ชื่อเวท, ผล, สีหลัก, สีรอง
   knight: ["Holy Shield", "ได้โล่ และมอบโล่ให้เพื่อนใกล้ตัว", "#ffd45c", "#fff6cf"], mage: ["Meteor Storm", "ดาวตกใส่เพื่อนใกล้ตัว 3 คน เก็บเหรียญที่ร่วง", "#b06bff", "#ff8fe0"],
   archer: ["Arrow Rain", "ข้อถัดไปตัดตัวเลือกผิด และเหรียญสองเท่า", "#54e08a", "#e8ffb0"], healer: ["Healing Light", "แก้ของแกล้งและแจกเหรียญทั้งแมพ", "#ff9dc4", "#fff"],

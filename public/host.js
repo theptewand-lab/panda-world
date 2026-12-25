@@ -1,7 +1,7 @@
 import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast } from "./common.js";
 import { parseQuiz, toCSV } from "./parse.js";
 import { FX } from "./fx.js";
-import { powerBar, drawHold, endHold, drawSpk, runSwitch } from "./hold-ui.js";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js";
 import { pow } from "./pow.js";
 import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js";
 let W0, endAt = 0, hiv, frozen = null;
@@ -117,7 +117,7 @@ const hp = (st, from) => `<div class="hp"><i style="transform:scaleX(${from / st
 // ---------- โลกเปิดบนจอครู ----------
 function roamMsg(m) {
   if (m.t === "hold") { frozen = m.left; drawHold(m, (x) => live.send(x), [...W0.e.values()].filter((e) => e.n).map((e) => e.n), W0); return true; } if (m.t === "caps") { W0.caps(m); runSwitch(); return true; } if (m.t === "zn") { if (W0.run) W0.run.n = m.n; return true; } if (m.t === "resume") { W0.chase(null); frozen = null; endAt = performance.now() + m.left; endHold(); return true; }
-  if (m.t === "bossn") { const e = $("#b-done"); if (e) e.textContent = `ตอบแล้ว ${m.done} จาก ${m.on}`; return true; } if (m.t === "claps") { const c = $("#sp-clap"); if (c) { $("span", c).textContent = m.n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } return true; }
+  if (m.t === "bossn") { bossCount(m); return true; } if (m.t === "claps") { const c = $("#sp-clap"); if (c) { $("span", c).textContent = m.n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } return true; }
   if (m.t === "cast") { W0.cast(m); return true; } if (m.t === "boom") { W0.boom(m); if (performance.now() > (W0.quiet || 0)) { W0.quiet = performance.now() + 900; sound.spell(m.h); } return true; } if (m.t === "fx") { W0.pop(m.id, m.k, m.v); return true; } if (m.t === "emo") { W0.pop(m.id, "emo", m.i); return true; } if (m.t === "shout") { shout(m); return true; } if (m.t === "fever") { fever(m.on, true); return true; }
   if (m.t === "world") { W0.load(m); fever(!!m.fever); endAt = performance.now() + m.left; if (m.event) roamEvent(m.event.k, m.event.left); return true; }
   if (m.t === "crown") { W0.crown = m.id; return true; } if (m.t === "mv") { W0.patch(m); return true; } if (m.t === "event") { W0.rainFor(m.k === "rain" ? m.left : 0); roamEvent(m.k, m.left); return true; } if (m.t === "pow") { pow(m.k, { n: m.n, big: true, root: $(".h-roam") }); return true; } if (m.t === "spk") { drawSpk(m.list); return true; }

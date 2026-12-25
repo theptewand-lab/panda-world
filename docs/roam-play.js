@@ -1,12 +1,13 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=ba68f9d31f";
-import { FX } from "./fx.js?v=ba68f9d31f";
-import { robotImg } from "./robot.js?v=ba68f9d31f";
-import { askMic, listen, WHY } from "./mic.js?v=ba68f9d31f";
-import { pow, powOff } from "./pow.js?v=ba68f9d31f";
-import { say } from "./hold-ui.js?v=ba68f9d31f";
-import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js?v=ba68f9d31f";
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=ba68f9d31f";
+import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=733233c635";
+import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=733233c635";
+import { FX } from "./fx.js?v=733233c635";
+import { robotImg } from "./robot.js?v=733233c635";
+import { askMic, listen, WHY } from "./mic.js?v=733233c635";
+import { pow, powOff } from "./pow.js?v=733233c635";
+import { say } from "./hold-ui.js?v=733233c635";
+import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js?v=733233c635";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=733233c635";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
@@ -108,10 +109,10 @@ export class RoamUI {
     if (m.k === "speak") return this.speak(m, put);
     const hp = `<div class="hp"><i style="transform:scaleX(${m.hp / m.max})"></i><b>พลังบอส</b></div>`;
     if (m.step === "warn") { sound.siren(); FX.shake($(".roam"), true); navigator.vibrate?.([200, 100, 200]); return put(boss(false, "stomp"), "บอสบุกโลก!", "<p>มองจอหน้าห้อง เตรียมตอบพร้อมกันทั้งห้อง</p>"); }
-    if (m.step === "end") { m.win ? (sound.win(), FX.confetti()) : sound.bad(); return put(boss(m.win, "pop"), m.win ? "ปราบบอสสำเร็จ!" : "บอสหนีไปได้!", `<p>${m.win ? `ได้ 100 เหรียญ${m.right ? " และหีบทอง" : ""}` : m.right ? "เราช่วยเต็มที่แล้ว ไม่เสียเหรียญ" : "เสียเหรียญไปนิดหน่อย"}</p><p>ตอบถูก ${m.right} รอบ</p>`); }
-    if (m.step === "show") { const a = m.mine; a?.ok ? (sound.hit(), sound.combo(m.right || 1), FX.burst(null, "star", 34)) : (sound.thud(), FX.shake($(".roam"))); return put(panda(a?.ok ? "cheer" : "comfort", "pop"), a?.ok ? `โจมตีบอส ${a.dmg}!` : a ? "ยังไม่ใช่" : "หมดเวลาแล้ว", `${a?.ok ? "" : `<p>คำตอบคือ <b>${esc(m.q.correct.map((i) => m.q.choices[i]).join(" หรือ "))}</b></p>`}${m.q.explain ? `<p>${esc(m.q.explain)}</p>` : ""}${hp}`); }
+    if (m.step === "end") { const tm = setTimeout.bind(window); put(boss(), m.win ? "ปราบบอสสำเร็จ!" : "บอสหนีไปได้!", `<p>${m.win ? `ได้ 100 เหรียญ${m.right ? " และหีบทอง" : ""}` : m.right ? "เราช่วยเต็มที่แล้ว ไม่เสียเหรียญ" : "เสียเหรียญไปนิดหน่อย"}</p><p>ตอบถูก ${m.right} รอบ</p>`); return finale($("#r-over"), m.win, tm); }
+    if (m.step === "show") { const a = m.mine; put(duel(this.hero, m, boss(false, `rg${m.round}`)), a?.ok ? `โจมตีบอส ${a.dmg}!` : a ? "ยังไม่ใช่" : "หมดเวลาแล้ว", `${a?.ok ? perks(m) : `<p>คำตอบคือ <b>${esc(m.q.correct.map((i) => m.q.choices[i]).join(" หรือ "))}</b></p>`}${m.q.explain ? `<p>${esc(m.q.explain)}</p>` : ""}${room(m)}${hp}`); return hitMe($("#r-over"), m); }
     const a = m.mine, k = "b" + m.round + (a ? "a" : ""); if (this.hk === k) return; this.hk = k;
-    this.over(`<div class="p-play"><div class="r-vs"><b>บอส ข้อ ${m.round} จาก ${m.rounds} ${"★".repeat(m.round)}</b></div>${hp}<div class="timer"><i></i></div><div class="p-q ${m.q.image ? "has-img" : ""}">${m.q.image ? `<img src="${esc(m.q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(m.q.text)}</div><div class="p-ans">${m.q.choices.map((c, i) => `<button class="ans a${i} ${a ? (a.c === i ? "mine" : "dim") : ""}" data-b="${i}" ${a ? "disabled" : ""}>${icon(MARK[i])}<span>${esc(c)}</span></button>`).join("")}</div><p class="r-hint">${a ? "โจมตีแล้ว รอเพื่อนทั้งห้อง" : "ข้อหลัง ๆ ยากกว่า และโจมตีแรงกว่า"}</p></div>`, true);
+    this.over(`<div class="p-play"><div class="r-vs"><b>บอส ข้อ ${m.round} จาก ${m.rounds} ${"★".repeat(m.round)}</b></div>${hp}<div class="timer"><i></i></div><div class="p-q ${m.q.image ? "has-img" : ""}">${m.q.image ? `<img src="${esc(m.q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(m.q.text)}</div><div class="p-ans ${a ? "one" : ""}">${m.q.choices.map((c, i) => a && a.c !== i ? "" : `<button class="ans a${i} ${a ? (a.c === i ? "mine" : "dim") : ""}" data-b="${i}" ${a ? "disabled" : ""}>${icon(MARK[i])}<span>${esc(c)}</span></button>`).join("")}</div>${a ? charger(this.hero) : trick(m) || '<p class="r-hint">ข้อหลัง ๆ ยากกว่า และโจมตีแรงกว่า</p>'}</div>`, true); if (a) charge($("#r-over"), (n) => this.send({ t: "tap", n }));
     $$("#r-over [data-b]").forEach((b) => (b.onclick = () => { this.send({ t: "boss", c: +b.dataset.b }); $$("#r-over [data-b]").forEach((x) => { x.disabled = true; x.classList.toggle("dim", x !== b); }); })); runTimer($("#r-over .timer i"), m.ms, m.q.time < 10 ? 10000 : Math.min(45, m.q.time) * 1000);
   }
   // ---------- ภารกิจพูด ----------
