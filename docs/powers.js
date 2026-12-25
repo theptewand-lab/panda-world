@@ -1,6 +1,6 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=c2c324d0db";
-import { GOODS, order, talk } from "./shop.js?v=c2c324d0db";
+import { randomInt } from "./crypto.js?v=62adc2c15c";
+import { GOODS, order, talk } from "./shop.js?v=62adc2c15c";
 const ROUNDS = 5, WARN = 4500, SHOW = 6000, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const Powers = {
   // ---------- หยุดโลก ----------
@@ -11,13 +11,13 @@ export const Powers = {
     this.chests.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
   },
   resume() {
-    const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); s.hold = null; s.end += dt; s.nextEvent += dt; if (s.event) s.event.end += dt;
+    const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.event) s.event.end += dt;
     for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "nap", "peace", "hide", "until", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
     this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); this.ranking(); this.save?.(this);
   },
   remain() { return this.s.end - (this.s.hold?.at ?? Date.now()); },
   holdFor(pid) { // ข้อความสำหรับแต่ละคน pid = null คือจอครู
-    const h = this.s.hold; if (!h) return null; const left = this.remain();
+    const h = this.s.hold; if (!h) return null; const left = this.remain(); if (h.k === "run") return this.chaseFor(pid, left);
     if (h.k === "pause") return { t: "hold", k: "pause", left, ...(pid ? {} : { list: this.hard() }) };
     if (h.k === "speak") return { t: "hold", k: "speak", left, name: h.name, hero: h.hero, text: h.text, kind: h.kind, you: pid != null && this.s.players[pid]?.id === h.id, claps: h.claps, done: h.done ?? null };
     const x = this.s.qs[h.qi], a = pid && h.ans?.[pid], show = h.step === "show" || h.step === "end";
@@ -63,7 +63,7 @@ export const Powers = {
   // ---------- คำสั่งจากจอครู ----------
   power(m) {
     if (!this.playing) return; const s = this.s, h = s.hold, now = Date.now(); this.touched = now;
-    if (m.k === "pause" && this.hold("pause")) this.castHold(); if (m.k === "resume" && h && h.k !== "boss") this.resume(); if (m.k === "bossstop" && h?.k === "boss") this.resume();
+    if (m.k === "pause" && this.hold("pause")) this.castHold(); if (m.k === "resume" && h && !["boss", "run"].includes(h.k)) this.resume(); if (m.k === "runstop" && h?.k === "run") this.resume(); if (m.k === "run") this.chase(); if (m.k === "bossstop" && h?.k === "boss") this.resume();
     if (m.k === "boss") this.boss(); if (m.k === "speak") this.speak(); if (m.k === "who") this.nextSpeaker(true); if (m.k === "line") this.nextLine(typeof m.text === "string" ? m.text : null); if (m.k === "pass") this.speakDone(m.lv === 2 ? 2 : 1); if (m.k === "more") this.nextSpeaker();
     if (h) return; if ((m.k === "rain" || m.k === "drop") && !s.event) { if (m.k === "drop") this.dropChests(); s.event = { k: m.k, end: now + 25e3 }; s.lastEvent = m.k; s.nextEvent = Math.max(s.nextEvent, now + 80e3); this.all({ t: "event", k: m.k, left: 25e3 }); }
     if (m.k === "help") { const r = this.ranks().filter((p) => p.on), n = clamp(Math.ceil(r.length / 5), 1, 8); let k = 0; if (now < (this.helpAt || 0)) return this.hostsSend({ t: "feed", text: "เพิ่งส่งหีบไป รอ 30 วินาที", k: "chest" }); this.helpAt = now + 30e3; for (const p of r.slice(-n)) { const pid = this.pidOf(p); if (this.busy(pid)) { p.key = true; this.me(pid); this.tell(pid, { t: "say", k: "key", text: "ครูส่งกุญแจทองให้ หีบใบถัดไปเป็นหีบทอง" }); } else { this.giveChest(pid, true, 1); this.tell(pid, { t: "chest", gold: true, help: true }); this.rebase(this.ent(pid)); } k++; } this.feed(`ครูส่งหีบทองให้กำลังใจ ${k} คน`, "chest"); }

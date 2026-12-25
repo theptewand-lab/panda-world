@@ -1,16 +1,21 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { FX } from "./fx.js?v=c2c324d0db";
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=c2c324d0db";
+import { FX } from "./fx.js?v=62adc2c15c";
+import { View } from "./world.js?v=62adc2c15c";
+import { robotImg } from "./robot.js?v=62adc2c15c";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=62adc2c15c";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
-export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
+export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : k === "run" ? robotImg() : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
 let lastWho = "", timers = [];
 const later = (f, ms) => timers.push(setTimeout(f, ms));
 export function say(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/_{2,}/g, "blank").replace(/[“”…]/g, "")); u.lang = "en-US"; u.rate = 0.88; const v = speechSynthesis.getVoices().find((x) => /^en[-_](US|GB)/.test(x.lang) && x.localService) || speechSynthesis.getVoices().find((x) => x.lang.startsWith("en")); if (v) u.voice = v; speechSynthesis.speak(u); } catch { toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้"); } }
 
-export function drawHold(m, send, names) {
+const NUM = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+// เสียงพูดนับถอยหลัง ปิดพร้อมปุ่มปิดเสียง
+function voice(text, rate = 1) { if (sound.muted) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = rate; u.pitch = 1.05; const v = speechSynthesis.getVoices(), b = v.find((x) => /^en[-_](US|GB)/.test(x.lang) && x.localService) || v.find((x) => x.lang.startsWith("en")); if (b) u.voice = b; speechSynthesis.speak(u); } catch {} }
+export function drawHold(m, send, names, W0) {
   const o = $("#hold"); if (!o) return; const p = (k, x) => send({ t: "power", k, ...x }); timers.forEach(clearTimeout); timers = []; o.hidden = false; $$("[data-p]").forEach((b) => (b.disabled = true));
   const on = (s, f) => $(s, o) && ($(s, o).onclick = f);
-  if (m.k === "boss") return drawBoss(o, m, p, on);
+  if (m.k === "boss") return drawBoss(o, m, p, on); if (m.k === "run") return drawRun(o, m, p, on, W0);
   sound.music(false);
   if (m.k === "pause") {
     let i = 0, open = false; const L = m.list || [];
@@ -24,6 +29,16 @@ export function drawHold(m, send, names) {
   on("#x-pass", () => p("pass", { lv: 1 })); on("#x-great", () => p("pass", { lv: 2 })); on("#x-say", () => say($("#sp-line").textContent)); on("#x-line", () => p("line")); on("#x-who", () => p("who")); on("#x-more", () => p("more")); on("#x-go", () => { speechSynthesis?.cancel?.(); p("resume"); });
   const l = $("#sp-line", o); if (!m.done) { l.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); l.blur(); } }; l.onblur = () => { const t = l.textContent.trim(); if (t && t !== m.text) p("line", { text: t }); }; }
   if (m.done) { sound.win(); sound.cheer(); FX.confetti(140); } else if (fresh && names.length > 2) { const el = $("#sp-name", o), n = 14; for (let k = 0; k < n; k++) later(() => { el.textContent = names[(Math.random() * names.length) | 0]; sound.tick(); }, k * k * 7); later(() => { el.textContent = m.name; sound.chest(); }, n * n * 7); }
+}
+function drawRun(o, m, p, on, W0) {
+  const stop = '<button class="btn plain small" id="x-stop">กลับโหมดผจญภัย</button>', bye = () => on("#x-stop", () => p("runstop")); W0.chase(m);
+  if (m.step === "end") { o.className = "hold lab"; sound.music(false); m.win.length ? (sound.win(), sound.cheer(), FX.confetti(240)) : sound.bad(); o.innerHTML = `<div class="hold-in alarm">${m.win.length ? panda("cheer", "pop") : robotImg(true, "pop")}<h1>${m.win.length ? `ผู้รอดชีวิต ${m.win.length} คน!` : "หุ่นยนต์ชนะรอบนี้!"}</h1><div class="feed">${m.win.slice(0, 18).map((w) => `<div class="chip">${heroImg(w.hero)}<span>${esc(w.name)}</span></div>`).join("")}${m.win.length > 18 ? `<div class="chip" style="padding:8px 16px">และอีก ${m.win.length - 18} คน</div>` : ""}</div><p>ผู้รอดได้ 100 เหรียญและหีบทอง คนอื่นได้ 20 เหรียญ</p></div>`; return; }
+  // สนามวิ่ง: ใช้ผืนเดิมตลอดเตรียมตัว วิ่ง และช็อต
+  if (!$("#x-lab", o)) { o.className = "hold lab arena"; o.innerHTML = `<canvas id="x-lab" aria-label="สนามหนีหุ่นยนต์"></canvas><div class="rn-top"><span class="count" id="x-round"></span><p class="rn-say" lang="en"></p><span class="count" id="x-alive"></span>${stop}</div><b class="rn-cd" id="x-cd" aria-live="off"></b>`; new View($("#x-lab", o), W0, "run", false); bye(); }
+  $(".rn-say", o).textContent = m.say; $("#x-alive").textContent = `รอดอยู่ ${m.alive} คน`; $("#x-round").textContent = `รอบ ${m.round} จาก ${m.rounds}`; const cd = $("#x-cd"), beat = (t) => { cd.textContent = t; cd.classList.toggle("txt", typeof t !== "number"); cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop"); };
+  if (m.step === "ready") { if (m.round === 1) sound.siren(); sound.music(true, "boss"); beat("Ready…"); for (let n = 3; n > 0; n--) later(() => { beat(n); sound.beep(1); voice(NUM[n], 1.1); }, m.ms - n * 1000); return; }
+  if (m.step === "run") { const from = m.round > 1 ? 6 : 9; beat("GO!"); sound.whoosh(); voice(m.round > 1 ? "Go! " + m.say : "Go!", 1.05); for (let n = Math.min(9, Math.round(m.ms / 1000)); n > 0; n--) later(() => { beat(n); sound.beep(n); if (n <= from) voice(NUM[n], 1.15); cd.classList.toggle("low", n <= 3); }, m.ms - n * 1000); return; }
+  cd.classList.remove("low"); beat("Time's up!"); voice("Time's up!", 1.1); later(() => { sound.zap(); FX.shake(o, true); }, 350); later(() => { const n = m.hit.length; beat(n ? `โดนช็อต ${n} คน!` : "รอดทุกคน!"); $("#x-alive").textContent = `รอดอยู่ ${m.alive - n} คน`; n ? sound.thud() : (sound.cheer(), FX.confetti(120)); }, 2300);
 }
 function drawBoss(o, m, p, on) {
   const hp = (v) => `<div class="hp"><i style="transform:scaleX(${v / m.max})"></i><b>พลังบอส ${m.hp.toLocaleString()}</b></div>`, stop = '<button class="btn plain small" id="x-stop">ยกเลิกบอส</button>'; o.className = "hold bg-castle night";

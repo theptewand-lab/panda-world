@@ -1,5 +1,5 @@
 // ร้านค้าภาษาอังกฤษ: เลือกประโยคสั่งซื้อที่ถูกต้องและสุภาพ {a} = ชื่อสินค้า
-import { randomInt } from "./crypto.js?v=c2c324d0db";
+import { randomInt } from "./crypto.js?v=62adc2c15c";
 export const GOODS = { boots: [60, "a pair of winged boots"], sword: [80, "a magic sword"], potion: [80, "a lucky potion"], shield: [90, "a star shield"], lens: [100, "a magnifying glass"], mirror: [120, "a magic mirror"], key: [150, "a golden key"], peace: [90, "a peace bubble"], snail: [40, "a sleepy snail"], ice: [60, "an ice crystal"], wind: [60, "a little tornado"], banana: [40, "a banana peel"], wand: [60, "a magic wand"], drain: [80, "a level-down curse"], dark: [70, "a sleepy lantern"], slide: [70, "a dizzy phone"], snow: [70, "a snow cloud"], ink: [70, "an ink bottle"] };
 export const LINES = [
   ["Could I have {a}, please?", ["Could I has {a}, please?", "Could I having {a}, please?"], "หลัง could ใช้กริยาช่อง 1 ไม่เติมอะไร"],

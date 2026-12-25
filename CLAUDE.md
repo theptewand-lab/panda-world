@@ -37,3 +37,4 @@
 - เพิ่มฮีโร่ใหม่: `HEROES` (game.mjs), `HERO` และเสียง (common.js), `SPELLS`+`case` (magic.mjs), `SPELL`+`UP`+ภาพ (spell.js), `img/hero-<id>.webp` 360px, `HS` ใน dev/items.mjs
 - คำสาปลดเลเวล (`drain`): `p.curse {n,left}` ใน `lib/magic.mjs` ลดเฉพาะเลเวลที่ใช้จริง (`lvOf`) คะแนนและ xp ไม่หาย ตอบถูก 3 ข้อหาย, เวททุกตัวตั้งแต่ 3 ดาวใช้ได้ (`levelDown`: เพื่อนเลเวลสูงสุดในแมพ, 5 ดาวลด 2 ขั้น, Meteor Storm โดนทุกคนที่ดาวตกใส่)
 - เช็กจอมือถือ: ทดสอบทั้ง Chromium และ WebKit (Safari จัด aspect-ratio ใน grid ต่างกัน), หน้านักเรียนใช้ safe-area (`--sl --sr --sb`), หน้าครูไม่ใช้ viewport-fit=cover
+- โหมดหนีหุ่นยนต์ (ปุ่มพลังครู `run`): กติกา `lib/chase.mjs` (hold k=run, แมพชั่วคราว "run", ขั้น ready/run/shock/end ไม่มีคำถาม ครูสั่งไว้ว่ากดแล้วนับ 3 วิแล้ววิ่งเลย), ภาพวาดด้วยโค้ดใน `public/robot.js`, จอครู `drawRun` ใน hold-ui.js (เสียงนับใช้ speechSynthesis), มือถือ `robot()` ใน roam-play.js ตำแหน่งเดิมคืนด้วย `runHome()`
