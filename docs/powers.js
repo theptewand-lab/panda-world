@@ -1,6 +1,6 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=c984a7b8b4";
-import { GOODS, order } from "./shop.js?v=c984a7b8b4";
+import { randomInt } from "./crypto.js?v=5f8d0c7666";
+import { GOODS, order } from "./shop.js?v=5f8d0c7666";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 const ROUNDS = 5, WARN = 4500, SHOW = 6000, clamp = (v, a, b) => Math.min(b, Math.max(a, v));

@@ -1,8 +1,8 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { FX } from "./fx.js?v=c984a7b8b4";
-import { View } from "./world.js?v=c984a7b8b4";
-import { robotImg } from "./robot.js?v=c984a7b8b4";
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=c984a7b8b4";
+import { FX } from "./fx.js?v=5f8d0c7666";
+import { View } from "./world.js?v=5f8d0c7666";
+import { robotImg } from "./robot.js?v=5f8d0c7666";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=5f8d0c7666";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
 export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : k === "run" ? robotImg() : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
 let timers = [];
@@ -45,12 +45,12 @@ export function drawSpk(list) {
   $$(".spk-t", g).forEach((b) => (b.onclick = () => { spk.pick = spk.pick === b.dataset.id ? null : b.dataset.id; detail(); })); detail();
 }
 // จำนวนที่ในวงสลับกลางทาง
-export function runSwitch() { const o = $("#hold"), c = $("#x-lab", o); if (!c) return; sound.siren1(); voice("Switch!", 1.1); $("#x-sw")?.remove(); const b = document.createElement("div"); b.id = "x-sw"; b.className = "x-sw"; b.innerHTML = '<b lang="en">SWITCH!</b><span>จำนวนที่เปลี่ยน ใครเกินต้องย้ายวง</span>'; o.append(b); setTimeout(() => b.remove(), 1900); }
+export function runSwitch() { const o = $("#hold"), c = $("#x-lab", o); if (!c) return; sound.siren1(); voice("Switch!", 1.1); $("#x-sw")?.remove(); const b = document.createElement("div"); b.id = "x-sw"; b.className = "x-sw"; b.innerHTML = '<b lang="en">SWITCH!</b><span>จำนวนที่เปลี่ยน วงไหนคนเกินต้องรีบแยก</span>'; o.append(b); setTimeout(() => b.remove(), 1900); }
 function drawRun(o, m, p, on, W0) {
   const stop = '<button class="btn plain small" id="x-stop">กลับโหมดผจญภัย</button>', bye = () => on("#x-stop", () => p("runstop")); W0.chase(m);
   if (m.step === "end") { o.className = "hold lab"; sound.music(false); m.win.length ? (sound.win(), sound.cheer(), FX.confetti(240)) : sound.bad(); o.innerHTML = `<div class="hold-in alarm">${m.win.length ? panda("cheer", "pop") : robotImg(true, "pop")}<h1>${m.win.length ? `ผู้รอดชีวิต ${m.win.length} คน!` : "หุ่นยนต์ชนะรอบนี้!"}</h1><div class="feed">${m.win.slice(0, 18).map((w) => `<div class="chip">${heroImg(w.hero)}<span>${esc(w.name)}</span></div>`).join("")}${m.win.length > 18 ? `<div class="chip" style="padding:8px 16px">และอีก ${m.win.length - 18} คน</div>` : ""}</div><p>ผู้รอดได้ 100 เหรียญและหีบทอง คนอื่นได้ 20 เหรียญ</p></div>`; return; }
   // สนามวิ่ง: ใช้ผืนเดิมตลอดเตรียมตัว วิ่ง และช็อต
-  if (!$("#x-lab", o)) { o.className = "hold lab arena"; o.innerHTML = `<canvas id="x-lab" aria-label="สนามหนีหุ่นยนต์"></canvas><div class="rn-top"><span class="count" id="x-round"></span><p class="rn-say" lang="en"></p><span class="count" id="x-alive"></span>${stop}</div><b class="rn-cd" id="x-cd" aria-live="off"></b>`; new View($("#x-lab", o), W0, "run", false); bye(); }
+  if (!$("#x-lab", o)) { o.className = "hold lab arena"; o.innerHTML = `<canvas id="x-lab" aria-label="สนามหนีหุ่นยนต์"></canvas><div class="rn-top"><span class="count" id="x-round"></span><p class="rn-say" lang="en"></p><span class="count" id="x-alive"></span>${stop}</div><b class="rn-cd" id="x-cd" aria-live="off"></b><p class="rn-rule">วงไหนคนเกินจำนวน โดนช็อตทั้งวง!</p>`; new View($("#x-lab", o), W0, "run", false); bye(); }
   $(".rn-say", o).textContent = m.say; $("#x-alive").textContent = `รอดอยู่ ${m.alive} คน`; $("#x-round").textContent = `รอบ ${m.round} จาก ${m.rounds} ${"★".repeat(m.round)}`; const cd = $("#x-cd"), beat = (t) => { cd.textContent = t; cd.classList.toggle("txt", String(t).length > 3); cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop"); };
   if (m.step === "ready") { if (m.round === 1) sound.siren(); sound.music(true, "boss"); beat("Ready…"); for (let n = 3; n > 0; n--) later(() => { beat(n); sound.beep(1); voice(NUM[n], 1.1); }, m.ms - n * 1000); return; }
   if (m.step === "run") { const from = m.round > 1 ? 6 : 9; beat("GO!"); sound.whoosh(); voice(m.round > 1 ? "Go! " + m.say : "Go!", 1.05); for (let n = Math.min(9, Math.ceil(m.ms / 1000) - 1); n > 0; n--) later(() => { beat(n); sound.beep(n); if (n <= from) voice(NUM[n], 1.15); cd.classList.toggle("low", n <= 3); }, m.ms - n * 1000); return; }

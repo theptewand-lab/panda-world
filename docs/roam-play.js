@@ -1,12 +1,12 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=c984a7b8b4";
-import { FX } from "./fx.js?v=c984a7b8b4";
-import { robotImg } from "./robot.js?v=c984a7b8b4";
-import { askMic, listen, WHY } from "./mic.js?v=c984a7b8b4";
-import { pow, powOff } from "./pow.js?v=c984a7b8b4";
-import { say } from "./hold-ui.js?v=c984a7b8b4";
-import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js?v=c984a7b8b4";
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=c984a7b8b4";
+import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=5f8d0c7666";
+import { FX } from "./fx.js?v=5f8d0c7666";
+import { robotImg } from "./robot.js?v=5f8d0c7666";
+import { askMic, listen, WHY } from "./mic.js?v=5f8d0c7666";
+import { pow, powOff } from "./pow.js?v=5f8d0c7666";
+import { say } from "./hold-ui.js?v=5f8d0c7666";
+import { SPELL, UP, DOWN, STEPS, stars } from "./spell.js?v=5f8d0c7666";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=5f8d0c7666";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
@@ -133,17 +133,17 @@ export class RoamUI {
   spoken(r) { const s = this.sp; if (!s || this.held == null) return; clearTimeout(s.t); if (s.st === "rec") this.mute?.(true); this.mute = null; if (s.st !== "ask") s.st = "on"; Object.assign(s, { res: r, why: "", left: r.left, best: r.best, done: r.done }); this.speakUI(); if (r.ok) { sound.win(); FX.burst($(".sp-pc") || $(".sp-wrap h2"), r.pc >= 90 ? "mix" : "star", r.pc >= 90 ? 60 : 34); if (r.pc >= 90) FX.confetti(90); navigator.vibrate?.([60, 40, 120]); } else { sound.thud(); FX.shake($(".sp-wrap .card")); } }
   // ---------- หนีหุ่นยนต์ ----------
   lab(m) { this.chasing = !!m; $(".roam").classList.toggle("running", !!m); clearInterval(this.cd); if (!m) { this.w.run = null; $("#r-run")?.remove(); return null; } let b = $("#r-run"); if (!b) { b = document.createElement("div"); b.id = "r-run"; b.innerHTML = '<p class="rn-say" lang="en"></p><b class="rn-cd"></b><p class="rn-me"></p><p class="rn-sw" hidden><b lang="en">SWITCH!</b> จำนวนที่เปลี่ยนแล้ว</p>'; $(".roam").append(b); } return b; }
-  zone(v) { const e = $("#r-run .rn-me"); if (!e || this.dead) return; const was = this.zv; this.zv = v; if (was === 1 && v === 2) navigator.vibrate?.([140, 60, 140]); e.className = "rn-me z" + v; e.textContent = v === 1 ? "ได้ที่แล้ว! ระวังจำนวนที่เปลี่ยน" : v === 2 ? "วงเต็ม! เรามาทีหลัง รีบย้ายวง" : "วิ่งเข้าโซนเร็ว!"; if (v !== was) v === 1 ? sound.good() : v === 2 && sound.thud(); }
+  zone(v) { const e = $("#r-run .rn-me"); if (!e || this.dead) return; const was = this.zv; this.zv = v; if (was === 1 && v === 2) navigator.vibrate?.([140, 60, 140]); e.className = "rn-me z" + v; e.textContent = v === 1 ? "ปลอดภัยอยู่ ระวังคนเข้ามาเกิน!" : v === 2 ? "คนเกิน! ใครสักคนต้องออก ไม่งั้นโดนทั้งวง" : "วิ่งเข้าโซนเร็ว!"; if (v !== was) v === 1 ? sound.good() : v === 2 && sound.thud(); }
   robot(m, put) {
     const box = this.lab(m), say = $(".rn-say", box), cd = $(".rn-cd", box), me = $(".rn-me", box); this.dead = m.out; this.w.chase(m); cd.textContent = ""; box.hidden = !m.zones; clearInterval(this.cd);
     if (m.step === "end") { m.win ? (sound.win(), FX.confetti()) : sound.join(); return put(m.win ? panda("cheer", "pop") : robotImg(true, "pop"), m.win ? "รอดแล้ว!" : "โดนช็อตไปก่อน", `<p>${m.win ? "ได้ 100 เหรียญ และหีบทอง" : "ได้ 20 เหรียญ คราวหน้าเอาใหม่"}</p><p>เข้าโซนทัน ${m.got} รอบ</p>`); }
     // เห็นสนาม: เตรียมตัว วิ่ง และโดนช็อต
     this.over("", true); this.hk = ""; say.textContent = m.say; me.className = "rn-me"; this.zv = null;
     const count = (ms, on) => { const end = performance.now() + ms; let last = 99; const f = () => { const n = Math.max(0, Math.ceil((end - performance.now()) / 1000)); if (n === last) return; last = n; cd.textContent = on(n); cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop"); }; f(); this.cd = setInterval(f, 80); };
-    if (m.step === "ready") { this.busy = true; if (m.round === 1) { sound.siren(); navigator.vibrate?.([200, 100, 200]); } me.textContent = m.out ? "โดนช็อตไปแล้ว ดูเพื่อนวิ่ง" : m.round === 1 ? "หุ่นยนต์มาแล้ว! เตรียมวิ่งเข้าโซน" : m.back ? "ทุกคนฟื้นแล้ว สู้ต่อ!" : `รอบ ${m.round} จาก ${m.rounds} ยากขึ้น อ่านคำสั่งให้ดี`; return count(m.ms, (n) => { if (n && n < 4) sound.beep(1); return n > 3 ? "" : n || ""; }); }
+    if (m.step === "ready") { this.busy = true; if (m.round === 1) { sound.siren(); navigator.vibrate?.([200, 100, 200]); } me.textContent = m.out ? "โดนช็อตไปแล้ว ดูเพื่อนวิ่ง" : m.round === 1 ? "วงไหนคนเกินจำนวน โดนช็อตทั้งวง!" : m.back ? "ทุกคนฟื้นแล้ว สู้ต่อ!" : `รอบ ${m.round} จาก ${m.rounds} ยากขึ้น อ่านคำสั่งให้ดี`; return count(m.ms, (n) => { if (n && n < 4) sound.beep(1); return n > 3 ? "" : n || ""; }); }
     if (m.step === "run") { this.busy = m.out; this.view.dest = !m.out; if (m.out) me.textContent = "โดนช็อตไปแล้ว ดูเพื่อนวิ่ง"; else this.zone(0); return count(m.ms, (n) => { if (n * 1000 > m.ms - 1000 || n > 9) { if (n * 1000 > m.ms - 1000) sound.whoosh(); return "GO!"; } if (n) { sound.beep(n); if (n <= 3) navigator.vibrate?.(60); } return n || ""; }); }
     this.busy = true; const dead = m.why; me.textContent = ""; setTimeout(() => { if (this.off || !this.chasing) return; sound.zap(); if (dead) { FX.shake($(".roam"), true); navigator.vibrate?.([300, 60, 300]); const z = document.createElement("div"); z.className = "zapped"; $(".roam").append(z); setTimeout(() => z.remove(), 900); this.w.pop(this.w.you, "ouch", 0); } }, 350);
-    setTimeout(() => { if (this.off || !this.chasing || !me.isConnected) return; this.dead = !!dead; me.className = `rn-me ${dead ? "z2" : m.out ? "" : "z1"}`; me.textContent = dead ? { bad: "โดนช็อต! โซนนั้นไม่ปลอดภัย อ่านคำสั่งอีกที", full: "โดนช็อต! โซนเต็มก่อนเราเข้า", late: "โดนช็อต! เข้าโซนไม่ทัน" }[dead] : m.saved ? "โล่ช่วยกันช็อตไว้ได้!" : m.out ? "โดนช็อตไปแล้ว ดูเพื่อนวิ่ง" : "รอด! ได้ 25 เหรียญ"; if (!dead && !m.out) { sound.coin(3); FX.burst(null, "coin", 22); } }, 1500);
+    setTimeout(() => { if (this.off || !this.chasing || !me.isConnected) return; this.dead = !!dead; me.className = `rn-me ${dead ? "z2" : m.out ? "" : "z1"}`; me.textContent = dead ? { bad: "โดนช็อต! โซนนั้นไม่ปลอดภัย อ่านคำสั่งอีกที", full: "โดนช็อตทั้งวง! คนในวงเกินจำนวน", late: "โดนช็อต! เข้าโซนไม่ทัน" }[dead] : m.saved ? "โล่ช่วยกันช็อตไว้ได้!" : m.out ? "โดนช็อตไปแล้ว ดูเพื่อนวิ่ง" : "รอด! ได้ 25 เหรียญ"; if (!dead && !m.out) { sound.coin(3); FX.burst(null, "coin", 22); } }, 1500);
   }
   // ---------- ร้านค้าภาษาอังกฤษ ----------
   shop(m) {
