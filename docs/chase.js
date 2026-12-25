@@ -1,16 +1,14 @@
 // โหมดหนีหุ่นยนต์: อ่านคำสั่งอังกฤษแล้ววิ่งเข้า safe zone ก่อนนับถึงศูนย์ ใครไม่ทันโดนช็อต และดูเพื่อนจนจบ ไม่มีคำถามในโหมดนี้
-import { randomInt } from "./crypto.js?v=5f8d0c7666";
+import { randomInt } from "./crypto.js?v=759312c865";
 const ROUNDS = 5, READY = 3400, SHOCK = 4600, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[randomInt(a.length)];
 export const COLORS = ["blue", "red", "yellow", "purple", "green", "orange", "pink", "brown", "black", "white"];
-// จำนวนวงทั้งหมดตามคนที่ยังรอด: คนน้อย 3 วง ห้อง 28 คนขึ้นไปครบ 10 วง
-export const ringsFor = (n) => (n < 4 ? 3 : clamp(3 + Math.ceil(n / 4), 4, 10));
+// ครูเลือกแล้วว่าสี่วงกำลังพอดี ไม่ว่าคนมากหรือน้อย
+export const RINGS = 4;
 // สนามแนวตั้ง กว้าง 2200 ลึก 3000 (y น้อย = ไกล): เริ่มด้านล่าง วิ่งขึ้นไปหาวง แต่ละวงเว้นห่างกันอย่างน้อยราวหนึ่งวง
 export const FX0 = 60, FX1 = 2140, FY0 = 60, FY1 = 2940;
-const row = (y, ...xs) => xs.map((x) => [x, y]);
-const SPOTS = { 2: [...row(500, 600), ...row(1200, 1600)], 3: [...row(420, 1100), ...row(1250, 450, 1750)], 4: [...row(420, 550, 1650), ...row(1350, 550, 1650)],
-  5: [...row(420, 380, 1100, 1820), ...row(1350, 740, 1460)], 6: [...row(420, 380, 1100, 1820), ...row(1350, 380, 1100, 1820)], 7: [...row(270, 640, 1560), ...row(960, 330, 1100, 1870), ...row(1650, 640, 1560)],
-  8: [...row(270, 330, 1100, 1870), ...row(960, 715, 1485), ...row(1650, 330, 1100, 1870)], 9: [...row(270, 300, 1000, 1700), ...row(960, 500, 1200, 1900), ...row(1650, 300, 1000, 1700)], 10: [...row(270, 550, 1100, 1650), ...row(960, 275, 825, 1375, 1925), ...row(1650, 550, 1100, 1650)] };
-const SIZE = (k) => (k < 5 ? 200 : k < 7 ? 175 : 145); // วงเยอะ วงเล็กลง
+// ผังสี่วง สลับแบบกันทุกรอบ วงห่างกันอย่างน้อยหนึ่งช่วงวง
+const SPOTS = [[[560, 420], [1640, 420], [560, 1380], [1640, 1380]], [[1100, 340], [420, 900], [1780, 900], [1100, 1470]], [[420, 420], [940, 1400], [1290, 420], [1810, 1400]]];
+const SIZE = 270;
 // ห้ารอบ ยากขึ้นทุกรอบ: เวลาอ่าน เวลาวิ่ง สัดส่วนที่นั่ง และจำนวนวงอันตราย (รอบ 5 บอกเฉพาะวงที่ปลอดภัย)
 // ที่รวมต้องไม่น้อยกว่าคนเสมอ เพราะวงที่คนเกินโดนช็อตทั้งวง ถ้าแบ่งกันดี ๆ ต้องรอดได้ทุกคน
 // ช่องท้าย: เหลือกี่มิลลิวินาทีแล้วสลับจำนวนที่ในวง วงที่คนเกินต้องมีคนยอมย้าย (วงข้าง ๆ วิ่งถึงใน 2 วินาที)
@@ -39,9 +37,9 @@ export const Chase = {
   step(k, ms, next) { const h = this.chasing; if (!h) return; clearTimeout(this.raidT); h.step = k; h.until = Date.now() + ms; for (const e of this.runners()) this.rebase(e); this.flush(); this.castHold(); this.raidT = setTimeout(() => this.chasing === h && next(), ms); },
   alive() { const h = this.chasing; return this.runners().filter((e) => !h.out[e.pid]); },
   runReady() {
-    const h = this.chasing; if (!h) return; const n = this.alive().length; if (!n) return this.runEnd(); h.round++; this.runners().forEach((e, i) => this.toLine(e, i)); const [ready, run, room, nb, swaps] = HARD[h.round - 1], total = ringsFor(n), use = nb < 0 ? clamp(Math.round(total * 0.4), 1, 4) : total - nb;
+    const h = this.chasing; if (!h) return; const n = this.alive().length; if (!n) return this.runEnd(); h.round++; this.runners().forEach((e, i) => this.toLine(e, i)); const [ready, run, room, nb, swaps] = HARD[h.round - 1], total = RINGS, use = nb < 0 ? 2 : total - nb;
     const seats = Math.max(use, Math.ceil(n * room)), caps = split(seats, use);
-    const all = caps.map((cap) => ({ cap })); while (all.length < total) all.push({ cap: pick(caps), bad: true }); shuffle(all); const cs = shuffle([...COLORS]), rx = SIZE(all.length), ry = rx; SPOTS[all.length].forEach(([x, y], i) => Object.assign(all[i], { x, y, rx, ry, c: cs[i] })); h.zones = all; h.swaps = [...swaps]; const by = (v) => all.filter((z) => !!z.bad === v).map((z) => z.c);
+    const all = caps.map((cap) => ({ cap })); while (all.length < total) all.push({ cap: pick(caps), bad: true }); shuffle(all); const cs = shuffle([...COLORS]), rx = SIZE, ry = rx; SPOTS[(h.lay = (h.lay ?? randomInt(3)) + 1) % 3].forEach(([x, y], i) => Object.assign(all[i], { x, y, rx, ry, c: cs[i] })); h.zones = all; h.swaps = [...swaps]; const by = (v) => all.filter((z) => !!z.bad === v).map((z) => z.c);
     h.say = h.round > 1 ? pick(LINES[h.round])(by(true), by(false)) : "Run to a safe zone!"; h.zn = ""; for (const e of this.runners()) e.in = null; this.step("ready", ready, () => this.step("run", run, () => this.runShock()));
   },
   // สลับจำนวนที่กลางทาง: วงใหญ่สุดกลายเป็นวงเล็ก วงเล็กสุดกลายเป็นวงใหญ่ ที่นั่งรวมเท่าเดิม วงหลอกเปลี่ยนด้วยจะได้ไม่เผยเฉลย
