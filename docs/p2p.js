@@ -1,7 +1,7 @@
 // ห้องสดแบบไม่มีเซิร์ฟเวอร์: เบราว์เซอร์ของครูคุมเกม นักเรียนต่อตรงเข้ามาด้วย WebRTC
-import { makeRoom, restoreRoom } from "./roam.js?v=f67c5c3d3a";
-import { cleanQuiz, problems, sampleQuiz } from "./quiz.js?v=f67c5c3d3a";
-import { randomInt, randomBytes } from "./crypto.js?v=f67c5c3d3a";
+import { makeRoom, restoreRoom } from "./roam.js?v=8257414384";
+import { cleanQuiz, problems, sampleQuiz } from "./quiz.js?v=8257414384";
+import { randomInt, randomBytes } from "./crypto.js?v=8257414384";
 const ID = (code) => "panda-world-quest-" + code, HOUR = 36e5;
 
 // ---------- ที่เก็บในเครื่อง ----------
@@ -32,8 +32,8 @@ export class Live {
   async host(h) {
     const emit = (m) => setTimeout(() => this.dead || this.on(m)), me = { readyState: 1, send: (s) => emit(JSON.parse(s)), close: () => {} }, conns = new Map();
     let code = h.code, room; const save = (r) => { r.saving = (r.saving || Promise.resolve()).then(() => set("room", { code: r.code, at: Date.now(), s: r.s })).catch((e) => console.warn("save", e)); };
-    if (code) { const x = await get("room").catch(() => null); if (!x || x.code !== code || Date.now() - x.at > 3 * HOUR) return emit({ t: "error", gone: true, error: "ห้องนี้ปิดไปแล้ว" }); room = restoreRoom(code, x.s, save); }
-    else { const quiz = await get("quiz/" + h.quiz), bad = quiz ? problems(quiz) : "ไม่พบชุดคำถามนี้"; if (bad) return emit({ t: "error", gone: true, error: bad }); code = String(randomInt(100000, 900000)); room = makeRoom(code, quiz, h.opts, save); }
+    if (code) { const x = await get("room").catch(() => null); if (!x || x.code !== code || Date.now() - x.at > 14 * HOUR) return emit({ t: "error", gone: true, error: "ห้องนี้ปิดไปแล้ว" }); room = restoreRoom(code, x.s, save); }
+    else { const quiz = await get("quiz/" + h.quiz), bad = quiz ? problems(quiz) : "ไม่พบชุดคำถามนี้"; if (bad) return emit({ t: "error", gone: true, error: bad }); code = String(randomInt(100000, 1000000)); room = makeRoom(code, quiz, h.opts, save); }
     if (this.dead) return room.close();
     const accept = (c) => {
       const link = { get readyState() { return c.open ? 1 : 3; }, send: (s) => { try { c.send(s); } catch {} }, close: (n) => { link.send(JSON.stringify({ t: "bye", code: n })); setTimeout(() => c.close(), 400); } }; let pid = null, n = 0, win = Date.now(); const st = { seen: Date.now(), end: () => { if (conns.delete(c)) { room.leave(link); c.close(); } } }; conns.set(c, st);
@@ -58,7 +58,7 @@ export class Live {
   // ---------- เครื่องนักเรียน ----------
   play() {
     let peer, conn, joined = false, seen = 0, tries = 0; const fail = (error, gone) => { if (this.dead) return; this.on({ t: "error", error, gone }); };
-    const again = (ms = 1200) => { clearTimeout(this.re); if (this.dead) return; if (joined && tries === 0) this.on({ t: "offline" }); if (++tries > (joined ? 40 : 2)) return fail("ต่อห้องไม่ได้ ลองใช้ Wi-Fi เดียวกับครู หรือสลับไปใช้เน็ตมือถือ", true); this.re = setTimeout(link, ms); };
+    const again = (ms = 1200) => { clearTimeout(this.re); if (this.dead) return; if (joined && tries === 0) this.on({ t: "offline" }); if (++tries > (joined ? 400 : 2)) return fail("ต่อห้องไม่ได้ ลองใช้ Wi-Fi เดียวกับครู หรือสลับไปใช้เน็ตมือถือ", true); this.re = setTimeout(link, tries > 20 ? 6000 : ms); };
     const link = () => {
       if (this.dead) return; clearTimeout(this.wait); try { conn?.close(); } catch {} if (!peer || peer.destroyed || peer.disconnected) return start();
       const h = this.hello(), c = (conn = peer.connect(ID(h.code), { reliable: true, serialization: "raw" })); this.wait = setTimeout(() => c === conn && !c.open && again(200), 14000);
@@ -68,6 +68,7 @@ export class Live {
     };
     const start = () => { peer?.destroy(); const p = (peer = new Peer({ debug: 0 })); let up = false; p.on("open", () => { up = true; link(); }); p.on("error", (e) => { if (p !== peer || this.dead) return; if (e.type === "peer-unavailable") return joined || this.hello().pid ? again(2500) : fail("ไม่พบห้องนี้ ตรวจรหัส 6 หลักอีกครั้ง", true); if (e.type === "browser-incompatible") return fail("เบราว์เซอร์นี้เล่นไม่ได้ เปิดด้วย Chrome หรือ Safari"); if (!up || !conn?.open) { p.destroy(); again(2000); } }); };
     this.out = (m) => conn?.open && conn.send(JSON.stringify(m)); this.beat = setInterval(() => { if (!conn?.open) return; if (Date.now() - seen > 15000) { conn.close(); return; } this.out({ t: "ping" }); }, 5000);
-    this.closing = () => peer?.destroy(); this.bye = () => peer?.destroy(); addEventListener("pagehide", this.bye); start();
+    const wake = () => { if (!document.hidden && joined && !conn?.open) { tries = 1; again(100); } }; document.addEventListener("visibilitychange", wake); // จอดับระหว่างครูสอน ตื่นมาแล้วต่อใหม่ทันที
+    this.closing = () => { document.removeEventListener("visibilitychange", wake); peer?.destroy(); }; this.bye = () => peer?.destroy(); addEventListener("pagehide", this.bye); start();
   }
 }

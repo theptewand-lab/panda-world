@@ -1,11 +1,12 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=f67c5c3d3a";
-import { Room } from "./game.js?v=f67c5c3d3a";
-import { Powers } from "./powers.js?v=f67c5c3d3a";
-import { Speak } from "./speak.js?v=f67c5c3d3a";
-import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=f67c5c3d3a";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=f67c5c3d3a";
-import { Npc, NPCS, has } from "./npc.js?v=f67c5c3d3a";
+import { randomInt } from "./crypto.js?v=8257414384";
+import { Room } from "./game.js?v=8257414384";
+import { Powers } from "./powers.js?v=8257414384";
+import { Speak } from "./speak.js?v=8257414384";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=8257414384";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=8257414384";
+import { Npc, NPCS, has } from "./npc.js?v=8257414384";
+import { Camp } from "./camp.js?v=8257414384";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -15,9 +16,9 @@ const NAME = { boots: "รองเท้าติดปีก", sword: "ดา�
 export class Roam extends Room {
   constructor(code, quiz, opts, save) {
     super(code, quiz, opts, save); this.ents = new Map(); this.dirty = new Set(); this.gone = []; this.quests = new Map(); this.chests = new Map(); this.shops = new Map(); this.pairs = new Map(); this.casts = new Map(); this.talks = new Map();
-    if (quiz) Object.assign(this.s, { mode: "roam", mix: opts.shuffleC !== false, stages: [], mins: [5, 8, 10, 15, 30, 35, 40].includes(opts.mins) ? opts.mins : 8, steal: opts.steal !== false, prank: opts.prank !== false, event: null, asked: 0, correct: 0, duels: 0, stolen: 0 });
+    if (quiz) Object.assign(this.s, { mode: "roam", mix: opts.shuffleC !== false, stages: [], mins: [5, 8, 10, 15, 30, 35, 40, 60, 90].includes(opts.mins) ? opts.mins : 8, steal: opts.steal !== false, prank: opts.prank !== false, event: null, asked: 0, correct: 0, duels: 0, stolen: 0 });
   }
-  static restore(code, s, save) { const r = new Roam(code, null, null, save); r.s = s; if (s.hold) { const dt = Date.now() - s.hold.at; s.end += dt; s.nextEvent += dt; s.hold = null; } for (const p of Object.values(s.players)) { p.on = false; } if (s.phase === "roam") r.startWorld(); return r; }
+  static restore(code, s, save) { const r = new Roam(code, null, null, save); r.s = s; if (s.hold) { const dt = Date.now() - s.hold.at; s.end += dt; s.nextEvent += dt; s.hold = null; } if (s.camp) { s.camp.phase = "hub"; s.camp.g = s.camp.res = null; } for (const p of Object.values(s.players)) { p.on = false; } if (s.phase === "roam") r.startWorld(); return r; }
   busy(pid) { return !!this.s.hold || this.quests.has(pid) || this.chests.has(pid) || this.shops.has(pid) || this.casts.has(pid) || this.talks.has(pid); }
   get playing() { return this.s.phase === "roam"; }
   base() { const s = this.s; return { t: "state", mode: "roam", code: this.code, title: s.title, phase: s.phase, qi: -1, si: 0, total: s.qs.length, stages: [], left: s.end ? this.remain() : 0, mins: s.mins, steal: s.steal, stats: { asked: s.asked, correct: s.correct, duels: s.duels, stolen: s.stolen } }; }
@@ -45,7 +46,7 @@ export class Roam extends Room {
       for (; more > 0; more--) { const id = "m" + ++this.monN, [x, y] = this.spot(map), e = { id, mon: true, map, x, y, tx: x, ty: y, t0: Date.now(), sp: 55, think: 0, hide: 0 }; this.ents.set(id, e); if (!all) { (this.fresh ??= new Set()).add(e); this.dirty.add(e); } }
       if (N[map][1] > want + 2) for (const e of this.ents.values()) if (e.mon && e.hide && e.map === map) { this.ents.delete(e.id); break; } }
   }
-  stopWorld() { clearInterval(this.ticker); clearTimeout(this.raidT); this.quests.clear(); this.chests.clear(); this.shops.clear(); this.casts.clear(); this.talks.clear(); }
+  stopWorld() { this.campReset(); clearInterval(this.ticker); clearTimeout(this.raidT); this.quests.clear(); this.chests.clear(); this.shops.clear(); this.casts.clear(); this.talks.clear(); }
   spawn(pid, p) { this.outfit(p); const e = { id: "p" + p.id, pid, map: p.map, x: p.x, y: p.y, tx: p.x, ty: p.y, t0: Date.now(), sp: 0, calm: Date.now() + 2500, duelAt: 0, robbed: 0 }; e.sp = this.speed(e); this.ents.set(e.id, e); this.dirty.add(e); return e; }
   ent(pid) { const p = this.s.players[pid]; return p && this.ents.get("p" + p.id); }
   speed(e, now = Date.now()) { if (this.s.hold) return this.chaseSpeed(e); if (e.mon) return 55; if (e.box || e.trap || e.npc || this.busy(e.pid)) return 0; if (e.ice > now || e.slip > now || e.nap > now) return 0; return 230 * (has(this.s.players[e.pid], "tao") ? 1.15 : 1) * (this.s.players[e.pid]?.hero === "ninja" ? 1.2 : 1) * (e.boots > now ? 1.65 : 1) * (e.snail > now ? 0.4 : 1); }
@@ -270,7 +271,7 @@ export class Roam extends Room {
   // ---------- เชื่อมต่อกับห้อง ----------
   msg(pid, m) {
     if (!this.playing) return; const e = this.ent(pid);
-    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "tap") return this.bossTap(pid, m.n); if (m.t === "cast") return this.cast(pid, m.k); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
+    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "camp") { if (this.s.hold?.k === "camp") this.camp.msg(pid, m.m); return; } if (m.t === "tap") return this.bossTap(pid, m.n); if (m.t === "cast") return this.cast(pid, m.k); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
     if (m.t === "emo" && e && !this.s.hold && Number.isInteger(m.i) && m.i >= 0 && m.i < 6 && Date.now() > (e.emoAt || 0)) { e.emoAt = Date.now() + 1500; this.near2(e.map, { t: "emo", id: e.id, i: m.i }); if (this.near(pid).length || this.socks.size < 2) this.job(pid, "wave"); }
     if (m.t === "shop") this.shopOpen(pid); if (m.t === "buy" && typeof m.k === "string") this.shopPick(pid, m.k); if (m.t === "say") this.shopSay(pid, m.i); if (m.t === "leave") this.shopClose(pid);
     if (m.t === "go" && e && Number.isFinite(m.x) && Number.isFinite(m.y) && (!this.busy(pid) || this.chaseSpeed(e))) this.rebase(e, m.x, m.y);
@@ -279,14 +280,14 @@ export class Roam extends Room {
   }
   join(ws, m) {
     const j = super.join(ws, m); if (j.error || !this.playing) return j; const p = this.s.players[j.pid]; this.outfit(p); this.talks.delete(j.pid); const old = this.ent(j.pid);
-    const e = old || this.spawn(j.pid, p); if (!old) (this.fresh ??= new Set()).add(e); if (this.chasing && e.map !== "run") this.toArena(e); this.toPlayer(j.pid); if (!this.s.hold) this.tell(j.pid, { t: "resume", left: this.remain() }); this.world(ws, e.map, j.pid); this.me(j.pid); const q = this.quests.get(j.pid); if (q) this.tell(j.pid, this.card4(q, j.pid)); const c = this.chests.get(j.pid); if (c) this.tell(j.pid, c.need ? { t: "opened", ...c.shown, foes: c.foes } : { t: "chest", gold: c.gold }); if (this.s.hold) this.tell(j.pid, this.holdFor(j.pid)); return j;
+    const e = old || this.spawn(j.pid, p); if (!old) (this.fresh ??= new Set()).add(e); if (this.chasing && e.map !== "run") this.toArena(e); this.toPlayer(j.pid); if (!this.s.hold) this.tell(j.pid, { t: "resume", left: this.remain() }); this.world(ws, e.map, j.pid); this.me(j.pid); const q = this.quests.get(j.pid); if (q) this.tell(j.pid, this.card4(q, j.pid)); const c = this.chests.get(j.pid); if (c) this.tell(j.pid, c.need ? { t: "opened", ...c.shown, foes: c.foes } : { t: "chest", gold: c.gold }); if (this.s.hold) { this.tell(j.pid, this.holdFor(j.pid)); if (this.s.hold.k === "camp") this.campSeat(j.pid); } return j;
   }
-  addHost(ws) { super.addHost(ws); if (this.playing) { this.world(ws, null); if (this.s.hold && ws.readyState === 1) ws.send(JSON.stringify(this.holdFor(null))); } }
-  leave(ws) { let gone; for (const [pid, w] of this.socks) if (w === ws) gone = pid; const e = gone && this.ent(gone); super.leave(ws); if (e && this.playing) { this.gone.push([e.id, e.map]); this.ents.delete(e.id); this.casts.delete(gone); this.talks.delete(gone); this.chests.delete(gone); this.shops.delete(gone); const q = this.quests.get(gone); if (q && q.pids.every((i) => q.ans[i] || !this.s.players[i]?.on)) this.settle(q); } }
-  kick(id) { const e = this.ents.get("p" + id); if (e) { this.gone.push([e.id, e.map]); this.ents.delete(e.id); this.casts.delete(e.pid); this.talks.delete(e.pid); this.chests.delete(e.pid); const q = this.quests.get(e.pid); if (q) { q.pids = q.pids.filter((x) => x !== e.pid); q.kind = "mon"; this.quests.delete(e.pid); } } super.kick(id); }
+  addHost(ws) { super.addHost(ws); if (this.playing) { this.world(ws, null); if (this.s.hold && ws.readyState === 1) { ws.send(JSON.stringify(this.holdFor(null))); if (this.s.hold.k === "camp") this.campHost(ws); } } }
+  leave(ws) { let gone; for (const [pid, w] of this.socks) if (w === ws) gone = pid; const e = gone && this.ent(gone); super.leave(ws); if (gone) this.campGone(gone); if (e && this.playing) { this.gone.push([e.id, e.map]); this.ents.delete(e.id); this.casts.delete(gone); this.talks.delete(gone); this.chests.delete(gone); this.shops.delete(gone); const q = this.quests.get(gone); if (q && q.pids.every((i) => q.ans[i] || !this.s.players[i]?.on)) this.settle(q); } }
+  kick(id) { const who = Object.keys(this.s.players).find((k) => this.s.players[k].id === id); if (who) this.campGone(who, true); const e = this.ents.get("p" + id); if (e) { this.gone.push([e.id, e.map]); this.ents.delete(e.id); this.casts.delete(e.pid); this.talks.delete(e.pid); this.chests.delete(e.pid); const q = this.quests.get(e.pid); if (q) { q.pids = q.pids.filter((x) => x !== e.pid); q.kind = "mon"; this.quests.delete(e.pid); } } super.kick(id); }
   checkDone() {}
   push() { if (this.playing) { this.pushHosts(); if (!this.began || this.endSeen !== this.s.end) { this.endSeen = this.s.end; for (const pid of this.socks.keys()) this.toPlayer(pid); } if (!this.began) { this.began = true; for (const [pid, ws] of this.socks) { const e = this.ent(pid); if (e) { this.world(ws, e.map, pid); this.me(pid); } } for (const h of this.hosts) this.world(h, null); } } else super.push(); }
 }
-Object.assign(Roam.prototype, Powers, Magic, Speak, Npc); Object.defineProperties(Roam.prototype, Object.getOwnPropertyDescriptors(Chase));
+Object.assign(Roam.prototype, Powers, Magic, Speak, Npc, Camp); Object.defineProperties(Roam.prototype, Object.getOwnPropertyDescriptors(Chase));
 export const makeRoom = (code, quiz, opts, save) => new (opts?.mode === "roam" ? Roam : Room)(code, quiz, opts || {}, save);
 export const restoreRoom = (code, s, save) => (s.mode === "roam" ? Roam : Room).restore(code, s, save);

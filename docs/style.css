@@ -339,8 +339,5 @@ dialog.wide{width:min(1180px,96vw);max-width:none}.gr-top{display:flex;flex-wrap
 .np-perk img.sprite{margin:0}.np-ans{display:grid;gap:10px;width:100%}
 @media(max-height:480px) and (orientation:landscape){.np.p-wrap{gap:4px;padding-top:2px}.np>img{height:52px!important;margin-bottom:-12px}.np .card{padding:6px 16px}.np .card>*{margin-top:2px;margin-bottom:2px}.np-hear{min-height:28px;padding:0 12px;font-size:13px}.np-th{font-size:14px;line-height:1.35}.np-perk span,.np-perk small{font-size:13px;line-height:1.25}.np-ans{grid-auto-flow:column;grid-auto-columns:1fr}.np-ans .btn{min-height:46px;font-size:16px;padding:4px 10px}}
 .running .r-job{display:none!important}
-/* แถบเลือกโหมด ใช้ทั้งแพนด้าเวิลด์และแคมป์แพนด้า */
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(980px,100%);margin:0 auto}.scene>.modes{padding:22px 18px 0}
-.modes>*{display:flex;align-items:center;gap:12px;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:8px 16px;font-weight:700;font-size:22px;line-height:1.3;color:var(--ink);text-decoration:none;box-shadow:0 5px 0 var(--ink)}
-.modes>[aria-current]{background:var(--butter);transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.modes img{width:52px;height:52px;object-fit:contain;flex:none}.modes small{display:block;font-size:15px;font-weight:400}
-@media(max-width:640px){.modes{gap:8px}.modes>*{padding:6px 10px;font-size:18px;gap:8px}.modes img{width:36px;height:36px}.modes small{display:none}}
+/* แถบพลังครูมี 8 ปุ่ม จอไม่กว้างให้ไอคอนอยู่บนชื่อ */
+@media(min-width:901px) and (max-width:1500px){.powers{gap:6px}.powers>b{display:none}.powers button{flex-direction:column;gap:0;padding:2px 4px 6px;font-size:14px;min-height:62px;justify-content:space-between}.powers button img{height:32px;flex:none}}
