@@ -1,6 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=26ca4ca5e8";
-import { GOODS, order } from "./shop.js?v=26ca4ca5e8";
+import { randomInt } from "./crypto.js?v=b3741aecd7";
+import { GOODS, order } from "./shop.js?v=b3741aecd7";
+import { has } from "./npc.js?v=b3741aecd7";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -10,7 +11,7 @@ export const Powers = {
   // ---------- หยุดโลก ----------
   hold(k, extra = {}) {
     if (!this.playing || this.s.hold) return false; const now = Date.now();
-    for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear();
+    for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear(); this.talks.clear();
     for (const [pid, c] of [...this.chests]) { if (!c.need) this.openChest(pid, randomInt(3), true); for (let i = 0; i < 3 && this.chests.has(pid); i++) { const d = this.chests.get(pid); d.need ? this.target(pid, null) : this.openChest(pid, randomInt(3), true); } }
     this.chests.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
   },
@@ -65,7 +66,7 @@ export const Powers = {
   // ---------- ร้านค้า ----------
   shopOpen(pid) { const p = this.s.players[pid], now = Date.now(), e = this.ent(pid); if (!p || !e || this.busy(pid)) return; if (now < (p.shopAt || 0)) return this.tell(pid, { t: "say", k: "stall", text: `ร้านกำลังจัดของ อีก ${Math.ceil((p.shopAt - now) / 1000)} วินาทีค่อยมาใหม่` }); this.shops.set(pid, { until: now + 60e3 }); this.rebase(e); this.tell(pid, { t: "shop", gold: p.gold, full: p.bag.length >= 3, shield: p.shield, goods: Object.entries(GOODS).filter(([k]) => this.s.prank !== false || !["dark", "slide", "blur", "flip", "snow", "ink"].includes(k)).map(([k, v]) => ({ k, price: v[0], en: v[1] })) }); },
   shopPick(pid, k) { const p = this.s.players[pid], c = this.shops.get(pid); if (!c || c.k || !Object.hasOwn(GOODS, k)) return; if (p.gold < GOODS[k][0] || (k === "shield" ? p.shield >= 3 : p.bag.length >= 3)) return; const o = order(k, p.lastLine); p.lastLine = o.i; Object.assign(c, { k, ...o, until: Date.now() + 45e3 }); this.tell(pid, { t: "order", k, price: GOODS[k][0], en: GOODS[k][1], choices: o.choices }); },
-  shopSay(pid, i) { const p = this.s.players[pid], c = this.shops.get(pid); if (!c?.k || ![0, 1, 2].includes(i)) return; const ok = i === c.ok, price = ok ? Math.round(GOODS[c.k][0] * 0.8) : 0; if (ok) { p.gold = Math.max(0, p.gold - price); p.xp += 20; if (c.k === "shield") p.shield++; else p.bag.push(c.k); } this.shopClose(pid, ok ? 12e3 : 20e3); this.me(pid); this.tell(pid, { t: "bought", ok, k: c.k, price, right: c.right, why: c.why }); },
+  shopSay(pid, i) { const p = this.s.players[pid], c = this.shops.get(pid); if (!c?.k || ![0, 1, 2].includes(i)) return; const ok = i === c.ok, price = ok ? Math.round(GOODS[c.k][0] * (has(p, "biscuit") ? 0.5 : 0.8)) : 0; if (ok) { this.job(pid, "buy"); p.gold = Math.max(0, p.gold - price); p.xp += 20; if (c.k === "shield") p.shield++; else p.bag.push(c.k); } this.shopClose(pid, ok ? 12e3 : 20e3); this.me(pid); this.tell(pid, { t: "bought", ok, k: c.k, price, right: c.right, why: c.why }); },
   shopClose(pid, wait = 5000) { if (!this.shops.delete(pid)) return; const p = this.s.players[pid], e = this.ent(pid); if (p) p.shopAt = Date.now() + wait; if (e) { e.calm = Date.now() + 4000; e.t0 = Date.now(); e.sp = 0; this.rebase(e); } },
 
   // ---------- คำสั่งจากจอครู ----------

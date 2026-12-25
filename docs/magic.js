@@ -1,5 +1,6 @@
 // เวทประจำตัวฮีโร่: ตอบถูก 3 ข้อมานาเต็ม แล้วร่ายได้หนึ่งครั้ง กติกาตัดสินที่นี่ ภาพอยู่ใน public/spell.js
-import { level } from "./game.js?v=26ca4ca5e8";
+import { level } from "./game.js?v=b3741aecd7";
+import { has } from "./npc.js?v=b3741aecd7";
 export const MANA = 3, CAST_MS = 1400, STEPS = [1, 3, 5, 7, 10];
 // ขั้นของเวท 1-5 ดาว ตามเลเวล
 // คำสาปลดเลเวล: เลเวลที่ใช้จริงต่ำลงชั่วคราว พลังสะสมและคะแนนไม่หาย
@@ -47,7 +48,7 @@ export const Magic = {
     const p = this.s.players[pid], e = this.ent(pid); const now = Date.now(); if (!p || !e || this.casts.has(pid)) return;
     const why = this.busy(pid) ? "ตอนนี้ยังร่ายเวทไม่ได้ รอสักครู่" : e.ice > now ? "โดนแช่แข็งอยู่ ละลายแล้วค่อยร่ายเวท" : e.nap > now ? "หลับอยู่ ตื่นแล้วค่อยร่ายเวท" : e.slip > now ? "ลื่นล้มอยู่ ลุกแล้วค่อยร่ายเวท" : ""; if (why) return this.tell(pid, { t: "say", k: "star", text: why });
     if ((p.mana || 0) < MANA) return this.tell(pid, { t: "say", text: `ตอบถูกอีก ${MANA - (p.mana || 0)} ข้อ จะร่ายเวทได้` });
-    p.mana = 0; this.rebase(e); this.casts.set(pid, { h: p.hero, k, at: Date.now() + CAST_MS }); this.rebase(e, e.x, e.y); this.me(pid); this.near2(e.map, { t: "cast", id: e.id, h: p.hero, k, r: rankOf(p), ms: CAST_MS });
+    p.mana = has(p, "sky") ? 1 : 0; this.job(pid, "cast"); this.rebase(e); this.casts.set(pid, { h: p.hero, k, at: Date.now() + CAST_MS }); this.rebase(e, e.x, e.y); this.me(pid); this.near2(e.map, { t: "cast", id: e.id, h: p.hero, k, r: rankOf(p), ms: CAST_MS });
   },
   // ครูหยุดเกมกลางคัน: คืนมานาให้
   castStop() { for (const pid of this.casts.keys()) { const p = this.s.players[pid]; if (p) p.mana = MANA; } this.casts.clear(); },
@@ -89,7 +90,7 @@ export const Magic = {
   },
   // เวทป้องกัน: ทุกตัวได้เกราะเวท (กันขโมยและของแกล้งทุกอย่างจนหมดเวลา) บวกความสามารถเฉพาะตัว
   defend(x) {
-    const { pid, p, e, now, R, far, pay } = x, sec = WARD(R), pals = (r, n) => { const l = this.around(e, r, n); x.pts = l.map(x.xy); return l; }, shield = (n) => (p.shield = Math.min(3, p.shield + n)), fast = (o, s) => (o.boots = Math.max(o.boots || 0, now + s * 1000)), cover = (o, s) => (o.ward = Math.max(o.ward || 0, now + s * 1000)), free = (o) => (o.ice = o.snail = o.slip = o.wand = o.nap = 0), gift = (o, k, t) => { this.rebase(o); this.me(o.pid); this.tell(o.pid, { t: "say", k, text: `${p.name} ร่าย ${x.name} ${t}` }); };
+    const { pid, p, e, now, R, far, pay } = x, sec = WARD(R) + (has(p, "coco") ? 4 : 0), pals = (r, n) => { const l = this.around(e, r, n); x.pts = l.map(x.xy); return l; }, shield = (n) => (p.shield = Math.min(3, p.shield + n)), fast = (o, s) => (o.boots = Math.max(o.boots || 0, now + s * 1000)), cover = (o, s) => (o.ward = Math.max(o.ward || 0, now + s * 1000)), free = (o) => (o.ice = o.snail = o.slip = o.wand = o.nap = 0), gift = (o, k, t) => { this.rebase(o); this.me(o.pid); this.tell(o.pid, { t: "say", k, text: `${p.name} ร่าย ${x.name} ${t}` }); };
     cover(e, sec); let t = "";
     switch (p.hero) {
       case "knight": { const own = R >= 3 ? 2 : 1, l = pals(far); shield(own); if (R >= 5) p.mirror = true; let n = 0; for (const o of l) { const v = this.s.players[o.pid]; if (v.shield < 1) { v.shield = 1; n++; gift(o, "shield", "มอบโล่ให้เรา"); } } t = `ได้โล่ ${own} อัน${R >= 5 ? " กับกระจกสะท้อน" : ""}${n ? ` มอบโล่ให้เพื่อน ${n} คน` : ""}`; break; }
@@ -104,7 +105,7 @@ export const Magic = {
       case "pirate": shield(1); fast(e, sec); if (R >= 4) p.mirror = true; t = `ได้โล่ วิ่งเร็ว${R >= 4 ? " กับกระจกสะท้อน" : ""}`; break;
       case "inventor": { let n = 0; const G = ["boots", "sword", "potion", "lens", "mirror", "key", "peace"]; if (R >= 5) p.key = true; for (let i = 0; i < (R >= 3 ? 3 : 2) && p.bag.length < 3; i++, n++) p.bag.push(G[Math.floor(Math.random() * G.length)]); t = n ? `ได้ไอเทม ${n} ชิ้น` : `กระเป๋าเต็ม ได้ ${pay(60 + 10 * R)} เหรียญแทน`; break; }
       case "samurai": p.mirror = true; if (R >= 3) shield(1); if (R >= 5) p.lens = true; t = `ได้กระจกสะท้อน${R >= 3 ? " กับโล่" : ""} และ ${pay(15 + 5 * R)} เหรียญ`; break;
-      case "chrono": { const back = R >= 3 ? 2 : 1; free(e); p.curse = null; p.mana = back; p.xp += 40 + 20 * R; e.duelAt = 0; p.shopAt = 0; if (R >= 4) fast(e, 15); t = `แก้ของแกล้ง ได้มานาคืน ${back} ดวง และ ${40 + 20 * R} พลัง`; break; }
+      case "chrono": { const back = R >= 3 ? 2 : 1; free(e); p.curse = null; p.mana = Math.min(MANA, (has(p, "sky") ? 1 : 0) + back); p.xp += 40 + 20 * R; e.duelAt = 0; p.shopAt = 0; if (R >= 4) fast(e, 15); t = `แก้ของแกล้ง ได้มานาคืน ${back} ดวง และ ${40 + 20 * R} พลัง`; break; }
       case "chef": { const l = pals(far), s = 8 + 2 * R; free(e); fast(e, s); if (R >= 3) p.luck += 1; if (R >= 5) p.key = true; for (const o of l) { free(o); fast(o, s); this.s.players[o.pid].gold += 10; gift(o, "gift", `เลี้ยงขนม ได้ 10 เหรียญ วิ่งเร็ว ${s} วินาที`); } t = `วิ่งเร็ว ${s} วินาที ได้ ${pay(25 + 10 * R)} เหรียญ${l.length ? ` เลี้ยงเพื่อน ${l.length} คน` : ""}`; break; }
       case "frost": { const n = R >= 4 ? 2 : 1; free(e); shield(n); if (R >= 5) p.mirror = true; t = `ได้โล่น้ำแข็ง ${n} อัน และ ${pay(20 + 10 * R)} เหรียญ`; break; }
       default: p.key = true; p.xp += 40 + 20 * R; if (R >= 3) p.luck += 1; if (R >= 5) p.lens = true; t = `หีบใบถัดไปเป็นหีบทอง ได้ ${40 + 20 * R} พลัง${R >= 3 ? " กับยาโชคดี" : ""}${R >= 5 ? " กับแว่นขยาย" : ""}`; // fairy
