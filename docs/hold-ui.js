@@ -1,8 +1,8 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { FX } from "./fx.js?v=957cb10e80";
-import { View } from "./world.js?v=957cb10e80";
-import { robotImg } from "./robot.js?v=957cb10e80";
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=957cb10e80";
+import { FX } from "./fx.js?v=c984a7b8b4";
+import { View } from "./world.js?v=c984a7b8b4";
+import { robotImg } from "./robot.js?v=c984a7b8b4";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=c984a7b8b4";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
 export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : k === "run" ? robotImg() : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
 let timers = [];
@@ -44,6 +44,8 @@ export function drawSpk(list) {
   const detail = () => { const x = list.find((v) => v.id === (spk.pick ?? spk.who)), d = $("#spk-pick"); d.hidden = !x || (!x.n && !spk.pick && !spk.who); if (!x) return; d.innerHTML = `<b>${esc(x.name)}</b><span>${x.n ? `ระบบได้ยินว่า “<span lang="en">${esc(x.heard)}</span>”` : MIC[x.mic]}</span>${x.ok ? "" : '<button class="btn small" id="spk-ok">ให้ผ่าน</button>'}`; const b = $("#spk-ok"); if (b) b.onclick = () => spk.p("pass", { id: x.id }); };
   $$(".spk-t", g).forEach((b) => (b.onclick = () => { spk.pick = spk.pick === b.dataset.id ? null : b.dataset.id; detail(); })); detail();
 }
+// จำนวนที่ในวงสลับกลางทาง
+export function runSwitch() { const o = $("#hold"), c = $("#x-lab", o); if (!c) return; sound.siren1(); voice("Switch!", 1.1); $("#x-sw")?.remove(); const b = document.createElement("div"); b.id = "x-sw"; b.className = "x-sw"; b.innerHTML = '<b lang="en">SWITCH!</b><span>จำนวนที่เปลี่ยน ใครเกินต้องย้ายวง</span>'; o.append(b); setTimeout(() => b.remove(), 1900); }
 function drawRun(o, m, p, on, W0) {
   const stop = '<button class="btn plain small" id="x-stop">กลับโหมดผจญภัย</button>', bye = () => on("#x-stop", () => p("runstop")); W0.chase(m);
   if (m.step === "end") { o.className = "hold lab"; sound.music(false); m.win.length ? (sound.win(), sound.cheer(), FX.confetti(240)) : sound.bad(); o.innerHTML = `<div class="hold-in alarm">${m.win.length ? panda("cheer", "pop") : robotImg(true, "pop")}<h1>${m.win.length ? `ผู้รอดชีวิต ${m.win.length} คน!` : "หุ่นยนต์ชนะรอบนี้!"}</h1><div class="feed">${m.win.slice(0, 18).map((w) => `<div class="chip">${heroImg(w.hero)}<span>${esc(w.name)}</span></div>`).join("")}${m.win.length > 18 ? `<div class="chip" style="padding:8px 16px">และอีก ${m.win.length - 18} คน</div>` : ""}</div><p>ผู้รอดได้ 100 เหรียญและหีบทอง คนอื่นได้ 20 เหรียญ</p></div>`; return; }

@@ -1,8 +1,8 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=957cb10e80";
-import { piece, calm } from "./fx.js?v=957cb10e80";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=957cb10e80";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=957cb10e80";
+import { STAGE } from "./common.js?v=c984a7b8b4";
+import { piece, calm } from "./fx.js?v=c984a7b8b4";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=c984a7b8b4";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=c984a7b8b4";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
@@ -15,6 +15,8 @@ export class World {
   constructor() { this.e = new Map(); this.fx = []; this.sp = []; }
   // หนีหุ่นยนต์: สถานะรอบจากเซิร์ฟเวอร์
   chase(m) { if (!m || !m.zones) { this.run = null; return; } const now = performance.now(), key = m.round, same = this.run?.key === key; this.run = { key, step: m.step, ms: m.ms, t0: now, t0z: same ? this.run.t0z : now, zones: m.zones, hit: m.hit, n: same ? this.run.n : null }; }
+  // จำนวนที่ในวงเปลี่ยนกลางทาง
+  caps(m) { if (!this.run) return; this.run.zones = this.run.zones.map((z, i) => ({ ...z, cap: m.caps[i] ?? z.cap })); this.run.sw = { t: performance.now(), d: m.d }; }
   // ฝนเหรียญบนแมพ ตกจนหมดเวลาเหตุการณ์
   rainFor(ms) { this.wet = ms ? performance.now() + ms : 0; }
   // เวท: เริ่มร่าย แล้วปล่อยพลัง
@@ -73,9 +75,9 @@ export class View {
     if (this.dest && me && me.walk) { const [x, y] = P(me.tx, me.ty); c.strokeStyle = "#fff"; c.lineWidth = 6; c.beginPath(); c.ellipse(x, y, 30 + Math.sin(now / 130) * 5, 18, 0, 0, 7); c.stroke(); }
     this.lift = new Map(); const list = [...world.e.values()].filter((e) => e.map === "run" && e.t != null && e.n).map((e) => [e, ...world.pos(e, now)]).sort((a, b) => a[2] - b[2]); if (me) { const i = list.findIndex(([e]) => e === me); if (i >= 0) list.push(list.splice(i, 1)[0]); }
     for (const [e, x, y] of list) { const [a, b, p] = P(x, y), z = p * (follow ? 1 : 1.22); c.save(); c.translate(a, b); c.scale(z, z); this.body(e, 0, 0, now, "run"); c.restore(); }
-    if (mp) this.label(me, ...P(...mp).slice(0, 2)); if (rn) { drawSigns(c, rn, P, fs); drawThreat(c, rn, now, (id) => { const e = world.e.get(id); return e && e.t != null ? world.pos(e, now) : null; }, P, follow); }
+    if (mp) this.label(me, ...P(...mp).slice(0, 2)); if (rn) { drawSigns(c, rn, P, fs, now); drawThreat(c, rn, now, (id) => { const e = world.e.get(id); return e && e.t != null ? world.pos(e, now) : null; }, P, follow); }
     if (mp) { const [x, y] = P(...mp), z = Math.max(1, (0.42 * this.d) / k), q = y - 140 + Math.sin(now / 150) * 9 * z; c.fillStyle = "#ffd45c"; c.strokeStyle = "#47285c"; c.lineWidth = 7 * z; c.lineJoin = "round"; c.beginPath(); c.moveTo(x - 27 * z, q - 34 * z); c.lineTo(x + 27 * z, q - 34 * z); c.lineTo(x, q); c.closePath(); c.stroke(); c.fill(); }
-    this.effects(world, "run", now, P); if (mp && rn && rn.step === "run") { c.setTransform(1, 0, 0, 1, 0, 0); const m = Math.min(h > w ? 92 : 66, w / this.d / 4) * this.d; drawMini(c, rn, w - m - 10 * this.d, h - m * (L / FW) - 14 * this.d, m, mp); } this.seen = "run"; this.last = "run";
+    this.effects(world, "run", now, P); if (mp && rn && rn.step === "run" && !(me.f & 32768)) { c.setTransform(1, 0, 0, 1, 0, 0); const m = Math.min(h > w ? 92 : 66, w / this.d / 4) * this.d; drawMini(c, rn, w - m - 10 * this.d, h - m * (L / FW) - 14 * this.d, m, mp); } this.seen = "run"; this.last = "run";
   }
   effects(world, map, now, P) {
     const { c } = this, big = this.follow ? 1 : 1.5;

@@ -1,5 +1,5 @@
 // โหมดหนีหุ่นยนต์: อ่านคำสั่งอังกฤษแล้ววิ่งเข้า safe zone ก่อนนับถึงศูนย์ ใครไม่ทันโดนช็อต และดูเพื่อนจนจบ ไม่มีคำถามในโหมดนี้
-import { randomInt } from "./crypto.js?v=957cb10e80";
+import { randomInt } from "./crypto.js?v=c984a7b8b4";
 const ROUNDS = 5, READY = 3400, SHOCK = 4600, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[randomInt(a.length)];
 export const COLORS = ["blue", "red", "yellow", "purple", "green", "orange", "pink", "brown", "black", "white"];
 // จำนวนวงทั้งหมดตามคนที่ยังรอด: คนน้อย 3 วง ห้อง 28 คนขึ้นไปครบ 10 วง
@@ -12,7 +12,11 @@ const SPOTS = { 2: [...row(500, 600), ...row(1200, 1600)], 3: [...row(420, 1100)
   8: [...row(270, 330, 1100, 1870), ...row(960, 715, 1485), ...row(1650, 330, 1100, 1870)], 9: [...row(270, 300, 1000, 1700), ...row(960, 500, 1200, 1900), ...row(1650, 300, 1000, 1700)], 10: [...row(270, 550, 1100, 1650), ...row(960, 275, 825, 1375, 1925), ...row(1650, 550, 1100, 1650)] };
 const SIZE = (k) => (k < 5 ? 200 : k < 7 ? 175 : 145); // วงเยอะ วงเล็กลง
 // ห้ารอบ ยากขึ้นทุกรอบ: เวลาอ่าน เวลาวิ่ง สัดส่วนที่นั่ง และจำนวนวงอันตราย (รอบ 5 บอกเฉพาะวงที่ปลอดภัย)
-const HARD = [[READY, 12000, 1.25, 0], [READY, 11000, 1, 1], [4000, 10500, 0.95, 1], [4600, 10000, 0.9, 2], [5200, 9500, 0.8, -1]];
+// ช่องท้าย: เหลือกี่มิลลิวินาทีแล้วสลับจำนวนที่ในวง คนที่เกินต้องย้าย (วงข้าง ๆ วิ่งถึงใน 2 วินาที)
+const HARD = [[READY, 14000, 1.1, 0, [6500]], [READY, 13500, 1, 1, [6500]], [4000, 13000, 0.92, 1, [7500, 4200]], [4600, 12500, 0.86, 2, [7500, 4000]], [5200, 12000, 0.78, -1, [7500, 4000]]];
+// แบ่งที่ไม่เท่ากันตั้งใจ: มีวงใหญ่ วงกลาง และวงจิ๋ว รวมแล้วเท่ากับ seats
+export function split(seats, k) { const W = Array.from({ length: k }, (_, i) => (i + 1) ** 1.7), sum = W.reduce((a, b) => a + b, 0), rest = seats - k, caps = W.map((w) => 1 + Math.floor((rest * w) / sum)); for (let d = seats - caps.reduce((a, b) => a + b, 0), i = k - 1; d > 0; d--, i = i ? i - 1 : k - 1) caps[i]++; return shuffle(caps); }
+
 const list = (a) => (a.length < 2 ? a[0] : a.slice(0, -1).join(", ") + " and " + a.at(-1)), Z = (a) => `the ${list(a)} zone${a.length > 1 ? "s" : ""}`;
 const LINES = { 2: [([c]) => `Stay away from the ${c} zone!`, ([c]) => `Don't go into the ${c} zone!`, ([c]) => `The ${c} zone is dangerous. Run somewhere else!`],
   3: [([c]) => `If you go into the ${c} zone, you will get shocked!`, ([c]) => `You can go anywhere except the ${c} zone!`, ([c]) => `The ${c} zone has just been broken. Find another one!`],
@@ -34,15 +38,19 @@ export const Chase = {
   step(k, ms, next) { const h = this.chasing; if (!h) return; clearTimeout(this.raidT); h.step = k; h.until = Date.now() + ms; for (const e of this.runners()) this.rebase(e); this.flush(); this.castHold(); this.raidT = setTimeout(() => this.chasing === h && next(), ms); },
   alive() { const h = this.chasing; return this.runners().filter((e) => !h.out[e.pid]); },
   runReady() {
-    const h = this.chasing; if (!h) return; const n = this.alive().length; if (!n) return this.runEnd(); h.round++; this.runners().forEach((e, i) => this.toLine(e, i)); const [ready, run, room, nb] = HARD[h.round - 1], total = ringsFor(n), use = nb < 0 ? clamp(Math.round(total * 0.4), 1, 4) : total - nb;
-    const seats = Math.max(use, n < 5 ? n : Math.ceil(n * room)), caps = Array(use).fill(1); for (let k = seats - use; k > 0; k--) caps[randomInt(use)]++;
-    const max = Math.max(...caps); if (max > seats * 0.7 && use > 1) { const i = caps.indexOf(max), j = caps.indexOf(Math.min(...caps)), d = Math.floor((max - caps[j]) / 3); caps[i] -= d; caps[j] += d; }
-    const all = caps.map((cap) => ({ cap })); while (all.length < total) all.push({ cap: pick(caps), bad: true }); shuffle(all); const cs = shuffle([...COLORS]), rx = SIZE(all.length), ry = rx; SPOTS[all.length].forEach(([x, y], i) => Object.assign(all[i], { x, y, rx, ry, c: cs[i] })); h.zones = all; const by = (v) => all.filter((z) => !!z.bad === v).map((z) => z.c);
+    const h = this.chasing; if (!h) return; const n = this.alive().length; if (!n) return this.runEnd(); h.round++; this.runners().forEach((e, i) => this.toLine(e, i)); const [ready, run, room, nb, swaps] = HARD[h.round - 1], total = ringsFor(n), use = nb < 0 ? clamp(Math.round(total * 0.4), 1, 4) : total - nb;
+    const seats = Math.max(use, n < 5 ? n : Math.ceil(n * room)), caps = split(seats, use);
+    const all = caps.map((cap) => ({ cap })); while (all.length < total) all.push({ cap: pick(caps), bad: true }); shuffle(all); const cs = shuffle([...COLORS]), rx = SIZE(all.length), ry = rx; SPOTS[all.length].forEach(([x, y], i) => Object.assign(all[i], { x, y, rx, ry, c: cs[i] })); h.zones = all; h.swaps = [...swaps]; const by = (v) => all.filter((z) => !!z.bad === v).map((z) => z.c);
     h.say = h.round > 1 ? pick(LINES[h.round])(by(true), by(false)) : "Run to a safe zone!"; h.zn = ""; for (const e of this.runners()) e.in = null; this.step("ready", ready, () => this.step("run", run, () => this.runShock()));
+  },
+  // สลับจำนวนที่กลางทาง: วงใหญ่สุดกลายเป็นวงเล็ก วงเล็กสุดกลายเป็นวงใหญ่ ที่นั่งรวมเท่าเดิม วงหลอกเปลี่ยนด้วยจะได้ไม่เผยเฉลย
+  runSwap() {
+    const h = this.chasing, ok = h.zones.filter((z) => !z.bad).sort((a, b) => a.cap - b.cap), old = h.zones.map((z) => z.cap), C = ok.map((z) => z.cap), k = C.length; ok.forEach((z, i) => (z.cap = C[k - 1 - i])); if (k > 3) { const m = 1 + randomInt(k - 2); [ok[0].cap, ok[m].cap] = [ok[m].cap, ok[0].cap]; if (ok[0].cap === C[0]) [ok[0].cap, ok[m].cap] = [ok[m].cap, ok[0].cap]; }
+    for (const z of h.zones) if (z.bad) { const p = [...new Set(C)].filter((c) => c !== z.cap); if (p.length) z.cap = pick(p); } const caps = h.zones.map((z) => z.cap); if (caps.some((c, i) => c !== old[i])) this.all({ t: "caps", caps, d: caps.map((c, i) => c - old[i]) });
   },
   // เข้าโซนก่อนได้ที่ก่อน ออกแล้วเสียคิว
   runTick(now) {
-    const h = this.chasing; if (h?.step !== "run") return; const Z = h.zones.map(() => []);
+    const h = this.chasing; if (h?.step !== "run") return; const left = h.until - now; if (h.swaps?.length && left <= h.swaps[0]) { h.swaps.shift(); if (left > 2500) this.runSwap(); } const Z = h.zones.map(() => []);
     for (const e of this.alive()) { const [x, y] = this.at(e, now), i = h.zones.findIndex((z) => ((x - z.x) / z.rx) ** 2 + ((y - z.y) / z.ry) ** 2 <= 1); if (i < 0) e.in = null; else { if (e.in?.i !== i) e.in = { i, at: now }; Z[i].push(e); } }
     Z.forEach((l, i) => l.sort((a, b) => a.in.at - b.in.at).forEach((e, j) => (e.in.ok = j < h.zones[i].cap))); const n = Z.map((l) => l.length), key = n.join();
     for (const e of this.alive()) { const v = !e.in ? 0 : e.in.ok ? 1 : 2; if (v !== e.zv) { e.zv = v; this.tell(e.pid, { t: "zn", n, me: v }); } } if (key !== h.zn) { h.zn = key; this.all({ t: "zn", n }); }

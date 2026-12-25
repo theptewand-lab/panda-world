@@ -1,6 +1,6 @@
 // ภารกิจพูด: นักเรียนพูดประโยคใส่ไมค์มือถือ เบราว์เซอร์แปลงเสียงเป็นข้อความ แล้วเครื่องครูเทียบกับโจทย์ทีละคำเป็นเปอร์เซ็นต์
-import { randomInt } from "./crypto.js?v=957cb10e80";
-import { sayLine } from "./shop.js?v=957cb10e80";
+import { randomInt } from "./crypto.js?v=c984a7b8b4";
+import { sayLine } from "./shop.js?v=c984a7b8b4";
 export const PASS = 70, GREAT = 90, TRIES = 3;
 const SHORT = { "won't": "will not", "can't": "can not", cannot: "can not", "shan't": "shall not", "let's": "let us", gonna: "going to", wanna: "want to", gotta: "got to", ok: "okay" };
 const SAME = {}; for (const l of ["their there", "to too two 2", "hear here", "write right", "buy by bye", "wear where", "weak week", "see sea", "son sun", "meet meat", "no know", "new knew", "hour our", "eight ate", "four for", "one won", "piece peace", "read red", "blue blew", "flower flour", "wait weight", "break brake", "past passed", "whole hole", "mail male", "through threw", "center centre", "theater theatre", "favorite favourite", "color colour", "neighbor neighbour", "gray grey", "program programme", "practice practise", "mom mum", "traveling travelling", "traveled travelled", "realize realise"]) { const [a, ...r] = l.split(" "); for (const w of r) SAME[w] = a; }

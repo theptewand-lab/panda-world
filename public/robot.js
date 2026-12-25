@@ -45,8 +45,10 @@ export function drawZones(c, r, now, P) {
   });
 }
 // ป้ายโซนติดขอบล่างของวง วาดทับตัวละครเพื่อให้อ่านได้เสมอ f = ขนาดตัวอักษร
-export function drawSigns(c, r, P, f) {
-  r.zones.forEach((z, i) => { const [A, , name] = ZC[z.c], n = r.n?.[i] || 0, [sx, sy, , q] = P(z.x, z.y), h = f * 1.32, y = sy + z.ry * q - h * 0.4, t = `${n}/${z.cap}`, full = n >= z.cap; c.textAlign = "left"; c.textBaseline = "middle"; c.font = `700 ${f}px Mali, sans-serif`; const a = c.measureText(name).width + f * 0.66, b = c.measureText(t).width + f * 0.6, x = sx - (a + b) / 2, e = f * 0.42; rr(c, x, y, a + b, h, e, full ? "#ffd3da" : "#fff", f * 0.2); rr(c, x, y, a, h, [e, 0, 0, e], A, f * 0.2); c.fillStyle = z.c === "yellow" || z.c === "white" || z.c === "pink" ? INK : "#fff"; c.fillText(name, x + f * 0.33, y + h * 0.54); c.fillStyle = full ? "#c2183c" : INK; c.fillText(t, x + a + f * 0.3, y + h * 0.54); });
+export function drawSigns(c, r, P, F, now) {
+  const age = r.sw ? now - r.sw.t : 9e9;
+  r.zones.forEach((z, i) => { const hot = age < 2200 ? r.sw.d[i] : 0, f = F * (hot ? 1 + 0.32 * Math.max(0, 1 - age / 700) : 1), [A, , name] = ZC[z.c], n = r.n?.[i] || 0, [sx, sy, , q] = P(z.x, z.y), h = f * 1.32, y = sy + z.ry * q - h * 0.4, t = `${n}/${z.cap}`, full = n >= z.cap; c.textAlign = "left"; c.textBaseline = "middle"; c.font = `700 ${f}px Mali, sans-serif`; const a = c.measureText(name).width + f * 0.66, b = c.measureText(t).width + f * 0.6, x = sx - (a + b) / 2, e = f * 0.42; rr(c, x, y, a + b, h, e, full ? "#ffd3da" : "#fff", f * 0.2); rr(c, x, y, a, h, [e, 0, 0, e], A, f * 0.2); c.fillStyle = z.c === "yellow" || z.c === "white" || z.c === "pink" ? INK : "#fff"; c.fillText(name, x + f * 0.33, y + h * 0.54); c.fillStyle = full ? "#c2183c" : INK; c.fillText(t, x + a + f * 0.3, y + h * 0.54);
+    if (hot) { const u = hot > 0, T = (u ? "▲ +" : "▼ −") + Math.abs(hot), ty = sy - z.ry * q - f * 0.9 - Math.min(1, age / 500) * f * 0.6; c.globalAlpha = Math.min(1, (2200 - age) / 500); c.font = `700 ${f * 1.35}px Mali, sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = f * 0.36; c.strokeStyle = INK; c.fillStyle = u ? "#8df0b0" : "#ff9aa8"; c.strokeText(T, sx, ty); c.fillText(T, sx, ty); c.globalAlpha = 1; } });
 }
 // แผนที่ย่อบนมือถือ: วงที่อยู่นอกจอไปทางไหน
 export function drawMini(c, r, x, y, w, me) {

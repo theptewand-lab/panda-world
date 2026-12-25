@@ -286,3 +286,6 @@ dialog.wide{width:min(1180px,96vw);max-width:none}.gr-top{display:flex;flex-wrap
 
 .inapp{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:var(--sky)}.inapp .card{max-width:420px;text-align:center;display:grid;gap:12px;justify-items:center}.ia-s{font-size:14px;color:var(--soft)}
 .mon .rg2{filter:saturate(1.2)}.mon .rg3{filter:saturate(1.5) drop-shadow(0 0 10px #ff9d3c);scale:1.05}.mon .rg4{filter:saturate(1.7) drop-shadow(0 0 16px #ff6a3c);scale:1.09}.mon .rg5{filter:saturate(2) drop-shadow(0 0 24px #ff2f4d);scale:1.13}
+
+.x-sw{position:absolute;left:0;right:0;top:66%;z-index:3;display:grid;justify-items:center;pointer-events:none;animation:powin .35s cubic-bezier(.2,1.7,.4,1) both}.x-sw b{font-size:clamp(50px,8vw,130px);line-height:1.1;color:#ffd45c;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill}.x-sw span{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:16px;padding:2px 20px;font-weight:700;font-size:clamp(18px,2.1vw,32px)}
+.rn-sw{background:#ffd45c;border:3px solid var(--ink);border-radius:14px;padding:3px 14px;font-weight:700;text-align:center;color:var(--ink);order:4;animation:powin .35s both}.rn-sw[hidden]{display:none}@media(max-height:480px) and (orientation:landscape){.rn-sw{grid-column:1;font-size:13px;padding:1px 10px}}

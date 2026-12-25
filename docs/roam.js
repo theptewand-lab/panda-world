@@ -1,10 +1,10 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=957cb10e80";
-import { Room } from "./game.js?v=957cb10e80";
-import { Powers } from "./powers.js?v=957cb10e80";
-import { Speak } from "./speak.js?v=957cb10e80";
-import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=957cb10e80";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=957cb10e80";
+import { randomInt } from "./crypto.js?v=c984a7b8b4";
+import { Room } from "./game.js?v=c984a7b8b4";
+import { Powers } from "./powers.js?v=c984a7b8b4";
+import { Speak } from "./speak.js?v=c984a7b8b4";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=c984a7b8b4";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=c984a7b8b4";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
