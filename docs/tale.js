@@ -1,5 +1,5 @@
 // เควสต์ใหญ่ 5 เรื่อง: เด้งขึ้นมาเองตามเวลา หรือเดินไปคุยกับตัวละครก็ได้ คนละ 4 ข้อ ตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=7e8e67468e";
+import { randomInt } from "./crypto.js?v=49680fa594";
 const L = [
   ["bear", "candy", "ป้าหมี", "Mama Bear", "รถขนมป้าหมี", "My food truck is so busy today! Can you help me serve the customers?", "ฟังลูกค้าสั่งเป็นภาษาอังกฤษ แล้วหยิบของให้ครบ"],
   ["owl", "castle", "หมอฮูก", "Dr. Owl", "คลินิกมังกร", "There are so many patients here! Could you give them some good advice?", "อ่านอาการของคนไข้ แล้วเลือกคำแนะนำที่ถูกต้อง"],

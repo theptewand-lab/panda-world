@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=7e8e67468e";
-import { GOODS, order } from "./shop.js?v=7e8e67468e";
-import { has } from "./npc.js?v=7e8e67468e";
+import { randomInt } from "./crypto.js?v=49680fa594";
+import { GOODS, order } from "./shop.js?v=49680fa594";
+import { has } from "./npc.js?v=49680fa594";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -13,7 +13,7 @@ export const Powers = {
     if (!this.playing || this.s.hold) return false; const now = Date.now();
     for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear(); for (const [pid, c] of this.talks) if (c.k === "tale" && this.s.players[pid]) this.s.players[pid].due = c.id; this.talks.clear();
     for (const [pid, c] of [...this.chests]) { if (!c.need) this.openChest(pid, randomInt(3), true); for (let i = 0; i < 3 && this.chests.has(pid); i++) { const d = this.chests.get(pid); d.need ? this.target(pid, null) : this.openChest(pid, randomInt(3), true); } }
-    this.chests.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
+    this.chests.clear(); this.kos.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
   },
   resume() {
     const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.nextTale) s.nextTale += dt; if (s.event) s.event.end += dt;

@@ -1,7 +1,7 @@
 // เควสต์ใหญ่บนมือถือ: รถขนม คลินิก บอกทาง ไดอารี่ แชท กติกาและเฉลยอยู่ที่ lib/tale.mjs
-import { $, $$, esc, npcImg, sound } from "./common.js?v=7e8e67468e";
-import { FX } from "./fx.js?v=7e8e67468e";
-import { say } from "./hold-ui.js?v=7e8e67468e";
+import { $, $$, esc, npcImg, sound } from "./common.js?v=49680fa594";
+import { FX } from "./fx.js?v=49680fa594";
+import { say } from "./hold-ui.js?v=49680fa594";
 const FOOD = { donut: ["🍩", "donut"], cookie: ["🍪", "cookie"], cupcake: ["🧁", "cupcake"], pretzel: ["🥨", "pretzel"], lolly: ["🍭", "lollipop"], pie: ["🥧", "pie"], banana: ["🍌", "banana"], pancake: ["🥞", "pancake"], sandwich: ["🥪", "sandwich"], milk: ["🥛", "milk"] };
 export const BADGE = { bear: ["🧁", "รถขนม"], owl: ["🩺", "หมอฮูก"], pip: ["🧭", "นักนำทาง"], boo: ["📖", "ไดอารี่"], ruby: ["💬", "เพื่อนซี้"] };
 const BG = { bear: "candy", owl: "castle", pip: "sea", boo: "cave", ruby: "sky" };
