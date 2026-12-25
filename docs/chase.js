@@ -1,5 +1,5 @@
 // โหมดหนีหุ่นยนต์: อ่านคำสั่งอังกฤษแล้ววิ่งเข้า safe zone ก่อนนับถึงศูนย์ ใครไม่ทันโดนช็อต และดูเพื่อนจนจบ ไม่มีคำถามในโหมดนี้
-import { randomInt } from "./crypto.js?v=759312c865";
+import { randomInt } from "./crypto.js?v=9b65d73689";
 const ROUNDS = 5, READY = 3400, SHOCK = 4600, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[randomInt(a.length)];
 export const COLORS = ["blue", "red", "yellow", "purple", "green", "orange", "pink", "brown", "black", "white"];
 // ครูเลือกแล้วว่าสี่วงกำลังพอดี ไม่ว่าคนมากหรือน้อย
