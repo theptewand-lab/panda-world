@@ -1,5 +1,6 @@
 // NPC แมพละสองคน: คุย รับภารกิจ ทำครบแล้วได้ความสามารถถาวรตลอดเกม (รับได้ทีละภารกิจ)
 // [id, แมพ, ชื่อไทย, ชื่ออังกฤษ, ชนิดภารกิจ, จำนวน, คำขอ EN, คำขอ TH, ความสามารถ, ผลของความสามารถ, ไอคอน, ปลายทาง(จดหมาย)]
+import { BIG } from "./tale.js?v=7e8e67468e";
 const L = [
   ["tao", "forest", "ลุงเต่าเต๋า", "Grandpa Tao", "letter", 1, "Could you take this letter to Digger in the Crystal Cave?", "ช่วยเอาจดหมายไปให้ดุ๊กดิ๊กที่ถ้ำคริสตัล", "เท้าไว", "เดินเร็วขึ้น 15%", "boots", "mole"],
   ["mimi", "forest", "มีมี่กระรอก", "Mimi", "here", 3, "Please answer three questions correctly in this forest.", "ตอบถูก 3 ข้อในป่าไผ่", "ลูกโอ๊กนำโชค", "ตอบถูกได้เหรียญเพิ่มข้อละ 8", "gold"],
@@ -18,9 +19,9 @@ export const NPCS = Object.fromEntries(L.map(([id, map, th, en, kind, need, ask,
 const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", sky: "เกาะลอยฟ้า", candy: "เมืองขนม", castle: "ปราสาทมังกร" };
 export const has = (p, id) => !!p?.perks?.includes(id);
 export const Npc = {
-  npcs() { const n = {}; for (const c of Object.values(NPCS)) { const x = (n[c.map] = (n[c.map] || 0) + 1) === 1 ? 480 : 1120, e = { id: "n" + c.id, npc: c.id, map: c.map, x, y: 560, tx: x, ty: 560, t0: Date.now(), sp: 0 }; this.ents.set(e.id, e); } },
+  npcs() { const n = {}; for (const c of Object.values(NPCS)) { const x = (n[c.map] = (n[c.map] || 0) + 1) === 1 ? 480 : 1120, e = { id: "n" + c.id, npc: c.id, map: c.map, x, y: 560, tx: x, ty: 560, t0: Date.now(), sp: 0 }; this.ents.set(e.id, e); } for (const c of Object.values(BIG)) { const e = { id: "n" + c.id, npc: c.id, map: c.map, x: 800, y: 545, tx: 800, ty: 545, t0: Date.now(), sp: 0 }; this.ents.set(e.id, e); } },
   // สรุปภารกิจสำหรับมือถือ
-  jobFor(p) { const j = p.job, c = j && NPCS[j.id], go = c && NPCS[c.to ?? c.id]; return { got: p.perks ?? [], job: c ? { id: c.id, n: j.n, need: c.need, task: c.task, done: j.n >= c.need, letter: !!c.to, go: go.id, name: go.th, place: PLACE[go.map] } : null }; },
+  jobFor(p) { const j = p.job, c = j && NPCS[j.id], go = c && NPCS[c.to ?? c.id]; return { got: [...(p.perks ?? []), ...(p.badges ?? [])], job: c ? { id: c.id, n: j.n, need: c.need, task: c.task, done: j.n >= c.need, letter: !!c.to, go: go.id, name: go.th, place: PLACE[go.map] } : null }; },
   // นับความคืบหน้า เรียกจากจุดที่เหตุการณ์เกิดจริงบนเซิร์ฟเวอร์
   job(pid, kind, v) {
     const p = this.s.players[pid], j = p?.job, c = j && NPCS[j.id]; if (!c || c.kind !== kind || j.n >= c.need) return;
@@ -29,6 +30,7 @@ export const Npc = {
   },
   talk(pid, id) {
     const e = this.ent(pid), o = this.ents.get(id), p = this.s.players[pid]; if (!e || !o?.npc || o.map !== e.map || this.busy(pid)) return; const [x, y] = this.at(e); if (Math.hypot(o.x - x, o.y - y) > 230) return this.tell(pid, { t: "say", text: "ไกลเกินไป เดินเข้าไปใกล้อีกนิด" });
+    if (BIG[o.npc]) return this.taleAsk(pid, o.npc);
     const c = NPCS[o.npc], j = p.job, from = j && NPCS[j.id], out = { t: "npc", id: c.id, th: c.th, en: c.en, perk: c.perk, gives: c.gives, icon: c.icon };
     if (from?.to === c.id) Object.assign(out, { k: "reward", say: `Oh, a letter from ${from.en}! Thank you so much.`, sub: `จดหมายจาก${from.th} ขอบคุณมากนะ`, perk: from.perk, gives: from.gives, icon: from.icon, ...this.reward(pid, from) });
     else if (j?.id === c.id && j.n >= c.need && !c.to) Object.assign(out, { k: "reward", say: "You did it! Thank you so much. This is for you.", sub: "ทำสำเร็จแล้ว ขอบคุณมาก รับนี่ไปนะ", ...this.reward(pid, c) });
@@ -40,6 +42,7 @@ export const Npc = {
   reward(pid, c) { const p = this.s.players[pid]; p.job = null; (p.perks ??= []).push(c.id); p.gold += 60; p.xp += 40; this.fx(pid, "win", 60); this.feed(`${p.name} ได้ความสามารถ ${c.perk} จาก${c.th}`, "star"); if ([3, 6, 9, 12].includes(p.perks.length)) this.shout(p, `สะสมความสามารถครบ ${p.perks.length} อย่าง!`, "star"); return { gold: 60, xp: 40, count: p.perks.length }; },
   reply(pid, yes) {
     const t = this.talks.get(pid), p = this.s.players[pid]; if (!t || !p) return; this.talkEnd(pid);
+    if (yes && t.k === "tale") return this.taleStart(pid, t.id);
     if (yes && t.k === "offer") { p.job = { id: t.id, n: 0, seen: [] }; this.me(pid); }
   },
   talkEnd(pid) { if (!this.talks.delete(pid)) return; const e = this.ent(pid); if (e) { e.calm = Date.now() + 3500; e.t0 = Date.now(); e.sp = 0; this.rebase(e); } },

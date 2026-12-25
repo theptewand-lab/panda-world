@@ -1,15 +1,15 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=c9843e8940";
-import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound } from "./common.js?v=c9843e8940";
-import { FX } from "./fx.js?v=c9843e8940";
-import { robotImg } from "./robot.js?v=c9843e8940";
-import { askMic, listen, WHY } from "./mic.js?v=c9843e8940";
-import { pow, powOff } from "./pow.js?v=c9843e8940";
-import { say } from "./hold-ui.js?v=c9843e8940";
-import { campPlay, campOff } from "./camp-play.js?v=c9843e8940";
-import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=c9843e8940";
-const npcImg = (n, c = "") => `<img class="sprite ${c}" src="./img/npc-${n}.webp" alt="">`;
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=c9843e8940";
+import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=7e8e67468e";
+import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=7e8e67468e";
+import { FX } from "./fx.js?v=7e8e67468e";
+import { robotImg } from "./robot.js?v=7e8e67468e";
+import { askMic, listen, WHY } from "./mic.js?v=7e8e67468e";
+import { pow, powOff } from "./pow.js?v=7e8e67468e";
+import { say } from "./hold-ui.js?v=7e8e67468e";
+import { campPlay, campOff } from "./camp-play.js?v=7e8e67468e";
+import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=7e8e67468e";
+import { tale, badges } from "./tale-play.js?v=7e8e67468e";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=7e8e67468e";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
@@ -49,7 +49,7 @@ export class RoamUI {
     const h = this.hero, next = STEPS[r]; sound.level(); navigator.vibrate?.([50, 40, 90]); FX.burst(null, "star", up ? 46 : 22); document.querySelector(".lvup")?.remove(); const d = document.createElement("div"); d.className = "lvup pop"; d.style.setProperty("--c", SPELL[h][2]);
     d.innerHTML = `<small lang="en">LEVEL UP!</small><b>เลเวล ${lv}</b>${up ? `<p>เวททั้งสองได้ <em>${stars(r)}</em><br>${gain(r)}</p>${DOWN[r] ? `<p class="dn">${DOWN[r]}</p>` : ""}` : `<p>โบนัสตอนร่ายเวทมากขึ้น${next ? `<br>เลเวล ${next} เวทได้ ${r + 1} ดาว` : ""}</p>`}`; $(".roam").append(d); setTimeout(() => d.remove(), up ? (DOWN[r] ? 4500 : 3200) : 2100);
   }
-  beat() { this.track(); if (this.lvl && !this.busy && !$(".cutin")) { const u = this.lvl; this.lvl = null; this.levelup(u); } if (this.ready && !this.busy) { this.ready = false; sound.good(); this.say({ k: "star", text: `มานาเต็ม! เลือกเวทโจมตีหรือป้องกัน ${stars(this.me.sr || 1)}` }); } if (this.calm && this.held == null && performance.now() > this.calm) { if (this.wasCalm) { this.wasCalm = false; this.say({ k: "peace", text: "บับเบิลสันติหมดฤทธิ์แล้ว" }); } this.calm = 0; this.hud(); } else if (this.calm > performance.now() + 300) this.wasCalm = true;
+  beat() { this.track(); if (this.due && !this.busy) { const d = this.due; this.due = null; tale(this, d); } if (this.lvl && !this.busy && !$(".cutin")) { const u = this.lvl; this.lvl = null; this.levelup(u); } if (this.ready && !this.busy) { this.ready = false; sound.good(); this.say({ k: "star", text: `มานาเต็ม! เลือกเวทโจมตีหรือป้องกัน ${stars(this.me.sr || 1)}` }); } if (this.calm && this.held == null && performance.now() > this.calm) { if (this.wasCalm) { this.wasCalm = false; this.say({ k: "peace", text: "บับเบิลสันติหมดฤทธิ์แล้ว" }); } this.calm = 0; this.hud(); } else if (this.calm > performance.now() + 300) this.wasCalm = true;
     const left = this.held ?? this.end - performance.now(); $("#r-clock").textContent = clock(left); $("#r-clock").classList.toggle("low", left < 30000);
     const me = this.w.e.get(this.w.you), b = $("#r-duel"); let best = 200, near = null; if (me && !this.busy && !this.chasing) { const [x, y] = this.w.pos(me); const N = this.me.npc, J = N?.job, quiet = (q) => !(J?.go === q && (J.done || J.letter)) && (N?.got.includes(q) || J?.id === q); // คนที่ไม่มีอะไรใหม่ให้คุย ไม่ต้องขึ้นปุ่ม
       for (const e of this.w.e.values()) if ((e.q && !quiet(e.q)) || (e.n && e !== me && !(e.f & 257))) { const [a, c] = this.w.pos(e), d = Math.hypot(a - x, (c - y) * 1.3); if (d < best) { best = d; near = e; } } }
@@ -61,16 +61,17 @@ export class RoamUI {
     $$("[data-u]", $("#r-bag")).forEach((b) => (b.onclick = () => { this.send({ t: "use", i: +b.dataset.u }); })); }
   say(m) { const d = document.createElement("div"); d.className = "r-say pop"; d.innerHTML = `${m.k && m.k !== "gold" ? item(m.k) : ""}<span>${esc(m.text)}</span>`; const box = $("#r-says"); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), 4200); if (m.k === "thief" || m.k === "banana") { sound.thud(); if (!this.busy) FX.shake($(".roam")); } }
   on(m) {
+    if (m.t === "tale") { if (m.k === "ask" && this.busy) this.due = m; else { this.due = null; tale(this, m); } return true; }
     if (m.t === "camp") { campPlay(m.m, (x) => this.send({ t: "camp", m: x })); return true; }
-    if (m.t === "world") { if ($("#r-over .clash, #r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m], #r-over [data-g], #r-over [data-s], #r-over [data-k], #r-over [data-y]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; $("#r-fever").hidden = !m.fever; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
-    if (m.t === "where") { for (const k of MAPS) { const e = $(`#r-over [data-n="${k}"]`); if (e) e.textContent = `${m.n[k]} คน`; } const b = $("#r-perks"); if (b) { b.hidden = false; b.innerHTML = `<b>ความสามารถจากภารกิจ ${m.npc.filter((x) => x.got).length} จาก 12</b><div>${m.npc.map((x) => `<i class="${x.got ? "" : "no"}">${npcImg(x.id)}<span>${x.got ? x.perk : PLACE[x.map]}</span></i>`).join("")}</div>`; } return true; }
+    if (m.t === "world") { if ($("#r-over .clash, #r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m], #r-over [data-g], #r-over [data-s], #r-over [data-k], #r-over [data-y], #r-over .tl")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; $("#r-fever").hidden = !m.fever; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
+    if (m.t === "where") { for (const k of MAPS) { const e = $(`#r-over [data-n="${k}"]`); if (e) e.textContent = `${m.n[k]} คน`; } const b = $("#r-perks"); if (b) { b.hidden = false; b.innerHTML = `<b>ความสามารถจากภารกิจ ${m.npc.filter((x) => x.got).length} จาก 12</b><div>${m.npc.map((x) => `<i class="${x.got ? "" : "no"}">${npcImg(x.id)}<span>${x.got ? x.perk : PLACE[x.map]}</span></i>`).join("")}</div><b>ตราเควสต์ใหญ่</b>${badges(m.big.filter((x) => x.got).map((x) => x.id))}`; } return true; }
     if (m.t === "mv") { if (m.map === this.w.map) this.w.patch(m); return true; }
     if (m.t === "me") { if (this.lv && m.lv > this.lv) this.lvl = { lv: m.lv, r: m.sr, up: m.sr > (this.lvl?.r0 ?? this.me.sr ?? 1), r0: this.lvl?.r0 ?? this.me.sr ?? 1 }; this.lv = m.lv; Object.assign(this.me, m); this.calm = performance.now() + (m.fx?.peace || 0); this.hud(); return true; } if (m.t === "rk") { this.me.rank = m.rank; this.hud(); return true; }
     if (m.t === "caps") { this.w.caps(m); if (this.chasing) { sound.siren1(); navigator.vibrate?.([90, 50, 90]); const s = $("#r-run .rn-say"); if (s) { s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); } const b = $("#r-run .rn-sw"); if (b) { b.hidden = false; clearTimeout(this.swT); this.swT = setTimeout(() => (b.hidden = true), 2000); } } return true; }
     if (m.t === "zn") { if (this.w.run) this.w.run.n = m.n; if ("me" in m) this.zone(m.me); return true; }
     if (m.t === "say") { this.say(m); return true; } if (m.t === "event") { this.event(m.k, m.left); this.w.rainFor(m.k === "rain" ? m.left : 0); return true; } if (m.t === "pow") { navigator.vibrate?.([60, 60, 60]); if (!this.busy) pow(m.k, { n: m.n, root: $(".roam") }); return true; } if (m.t === "spoken") { this.spoken(m); return true; }
     if (m.t === "hold") { this.halt(m); return true; } if (m.t === "resume") { if (this.held == null) return true; this.held = null; this.busy = false; this.hk = ""; campOff(); clearInterval(this.ci); this.mute?.(true); this.mute = this.sp = null; try { speechSynthesis.cancel(); } catch {} this.lab(null); this.end = performance.now() + m.left; this.over(""); return true; }
-    if (m.t === "shop") { this.shop(m); return true; } if (m.t === "order") { this.order(m); return true; } if (m.t === "bought") { this.bought(m); return true; } if (m.t === "npc") { this.npc(m); return true; } if (m.t === "npcshut" || m.t === "shopshut") { this.busy = false; this.over(""); return true; }
+    if (m.t === "shop") { this.shop(m); return true; } if (m.t === "order") { this.order(m); return true; } if (m.t === "bought") { this.bought(m); return true; } if (m.t === "npc") { this.npc(m); return true; } if (m.t === "npcshut" || m.t === "shopshut") { if (this.due) { this.due = null; return true; } this.busy = false; this.over(""); return true; }
     if (m.t === "quest") { this.quest(m); return true; } if (m.t === "sent") { const h = $("#hint"); if (h) h.textContent = "ส่งแล้ว รอคู่ดวลตอบ"; return true; } if (m.t === "result") { this.result(m); return true; }
     if (m.t === "prank") { this.prank(m.k, m.ms); return true; }
     if (m.t === "emo") { this.w.pop(m.id, "emo", m.i); return true; } if (m.t === "fx") { this.w.pop(m.id, m.k, m.v); if (m.k === "down" && m.id === this.w.you) { sound.drain(); FX.shake($(".roam"), true); navigator.vibrate?.([80, 40, 160]); } return true; } if (m.t === "fever") { this.fever(m.on); return true; }

@@ -1,7 +1,7 @@
 // ฉากสู้บอส: จอครูเห็นฮีโร่ที่ตอบถูกรุมโจมตี มือถือเห็นฮีโร่ตัวเอง (กติกาอยู่ใน lib/powers.mjs)
-import { FX, calm } from "./fx.js?v=c9843e8940";
-import { $, $$, esc, heroImg, item, sound } from "./common.js?v=c9843e8940";
-import { SPELL } from "./spell.js?v=c9843e8940";
+import { FX, calm } from "./fx.js?v=7e8e67468e";
+import { $, $$, esc, heroImg, item, sound } from "./common.js?v=7e8e67468e";
+import { SPELL } from "./spell.js?v=7e8e67468e";
 const R = (a, b) => a + Math.random() * (b - a), move = (e, k, ms, o = {}) => e?.animate(k, { duration: ms, fill: "both", easing: "ease-out", ...o });
 const add = (root, html) => { root.insertAdjacentHTML("beforeend", html); return root.lastElementChild; };
 const gone = (e, ms) => setTimeout(() => e.remove(), ms);

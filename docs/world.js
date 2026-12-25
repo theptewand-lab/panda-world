@@ -1,14 +1,15 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=c9843e8940";
-import { piece, calm } from "./fx.js?v=c9843e8940";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=c9843e8940";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=c9843e8940";
+import { STAGE } from "./common.js?v=7e8e67468e";
+import { piece, calm } from "./fx.js?v=7e8e67468e";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=7e8e67468e";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=7e8e67468e";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
 const imgs = {}, img = (n) => (imgs[n] ??= Object.assign(new Image(), { src: `./img/${n}.webp` }));
 const ok = (i) => i.complete && i.naturalWidth;
-export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m)); img("mon-" + STAGE[m][2]); } for (const e of ["tao", "mimi", "mole", "luna", "crab", "coco", "cotton", "sky", "biscuit", "poppy", "leo", "ribbit"]) img("npc-" + e); for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana", "duel", "drain", "gift"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
+const BIGS = ["bear", "owl", "pip", "boo", "ruby"];
+export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m)); img("mon-" + STAGE[m][2]); } for (const e of ["tao", "mimi", "mole", "luna", "crab", "coco", "cotton", "sky", "biscuit", "poppy", "leo", "ribbit", "bear", "owl", "pip", "boo", "ruby"]) img("npc-" + e); for (const i of ["quest", "ice", "snail", "boots", "shield", "chest", "crown", "banana", "duel", "drain", "gift"]) img("item-" + i); document.fonts?.load("700 20px Mali", "กA"); };
 
 export const EMO = ["👋", "😂", "😱", "👏", "💪", "❤️"];
 export class World {
@@ -96,6 +97,7 @@ export class View {
     const { c } = this, mine = e.id === this.world.you, s = (e.m ? (map === "castle" ? 165 : 128) : this.follow ? 112 : 128) * (map === "run" ? 1 : 0.86 + ((y - Y0) / (Y1 - Y0)) * 0.24), im = img(e.m ? "mon-" + STAGE[map][2] : e.f & 64 ? "mon-slime" : "hero-" + e.h), grow = e.born ? Math.min(1, (now - e.born) / 250) : 1;
     if (e.f & 32768) c.globalAlpha = 0.5; c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill();
     c.globalAlpha = 1; if (mine) { c.strokeStyle = "#ffd45c"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, y, s * 0.4, s * 0.13, 0, 0, 7); c.stroke(); }
+    if (e.f & 131072) { c.save(); c.translate(x, y - s * 0.46); const G = c.createRadialGradient(0, 0, s * 0.1, 0, 0, s * 0.8); G.addColorStop(0, "rgba(255,226,122,.75)"); G.addColorStop(1, "rgba(255,226,122,0)"); c.fillStyle = G; c.beginPath(); c.arc(0, 0, s * 0.8, 0, 7); c.fill(); c.rotate(now / 2600); c.fillStyle = "rgba(255,240,170,.55)"; for (let j = 0; j < 8; j++) { c.rotate(0.7854); c.beginPath(); c.moveTo(0, 0); c.lineTo(-s * 0.07, -s * 0.74); c.lineTo(s * 0.07, -s * 0.74); c.closePath(); c.fill(); } c.restore(); }
     if (e.f & 512) for (let j = 0; j < 9; j++) { const t = (now / 620 + j * 0.27) % 1, q = j * 0.7, fx = x + Math.cos(q) * s * 0.42 * (1 - t * 0.6), fy = y - s * 0.02 - t * s * 0.95; c.globalAlpha = (1 - t) * 0.85; c.fillStyle = t < 0.35 ? "#ffe27a" : t < 0.65 ? "#ff9d3c" : "#ff5a4d"; c.beginPath(); c.arc(fx, fy, s * 0.13 * (1 - t) + 3, 0, 7); c.fill(); } c.globalAlpha = 1;
     const sr = (e.f >> 11) & 7; if (e.h && sr && !(e.f & 64)) for (let j = 0; j < sr; j++) { const q = now / 850 + (j * 6.283) / sr; c.save(); c.translate(x + Math.cos(q) * s * 0.5, y - s * 0.06 + Math.sin(q) * s * 0.17); piece(c, { k: "star", r: s * (0.055 + sr * 0.009), a: q * 2, c: j % 2 ? SPELL[e.h][3] : SPELL[e.h][2] }); c.restore(); }
     if (e.f & 32768) return this.ghost(e, x, y, s, im, now, mine);
@@ -142,9 +144,9 @@ export class View {
   }
   // NPC: ! = มีภารกิจให้, ? = มารับรางวัลหรือส่งจดหมายได้, จุดไข่ปลา = กำลังทำ, ดาว = ได้ความสามารถแล้ว
   npc(e, x, y, now) {
-    const { c } = this, s = this.follow ? 132 : 150, im = img("npc-" + e.q), N = this.world.npc, j = N?.job, bob = Math.sin(now / 480 + x) * 3, got = N?.got.includes(e.q), here = j?.go === e.q && (j.done || j.letter), mark = !N ? "!" : here ? "?" : j?.id === e.q ? "…" : got ? "★" : "!";
+    const { c } = this, s = (this.follow ? 132 : 150) * (BIGS.includes(e.q) ? 1.2 : 1), im = img("npc-" + e.q), N = this.world.npc, j = N?.job, bob = Math.sin(now / 480 + x) * 3, got = N?.got.includes(e.q), here = j?.go === e.q && (j.done || j.letter), mark = !N ? "!" : here ? "?" : j?.id === e.q ? "…" : got ? "★" : "!";
     c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill(); if (here || this.world.mark === e.id) { c.strokeStyle = "#ffd45c"; c.lineWidth = 8; c.beginPath(); c.ellipse(x, y, s * 0.44 + Math.sin(now / 160) * 5, s * 0.15, 0, 0, 7); c.stroke(); }
-    if (ok(im)) c.drawImage(im, x - s / 2, y - s * 0.95 + bob, s, s - bob); const my = y - s * 1.12 + Math.sin(now / 230) * 6, r = mark === "★" ? 17 : here ? 30 : 25; c.fillStyle = mark === "★" ? "#fff" : mark === "…" ? "#e5d6f0" : here ? "#7ddc9a" : "#ffd45c"; c.strokeStyle = "#47285c"; c.lineWidth = 5; c.beginPath(); c.arc(x, my, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = mark === "★" ? "#ffb300" : "#47285c"; c.font = `700 ${r * 1.45}px Mali, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(mark, x, my + 2);
+    if (ok(im)) c.drawImage(im, x - s / 2, y - s * 0.95 + bob, s, s - bob); const my = y - s * 1.12 + Math.sin(now / 230) * 6, r = mark === "★" ? 17 : here ? 30 : 25; c.fillStyle = mark === "★" ? "#fff" : mark === "…" ? "#e5d6f0" : here ? "#7ddc9a" : "#ffd45c"; c.strokeStyle = "#47285c"; if (BIGS.includes(e.q) && mark === "!") c.fillStyle = "#ff86ad"; c.lineWidth = 5; c.beginPath(); c.arc(x, my, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = mark === "★" ? "#ffb300" : "#47285c"; c.font = `700 ${r * 1.45}px Mali, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(mark, x, my + 2);
   }
   // โดนช็อต: ตัวไหม้เกรียมแบบการ์ตูน ลอยเป็นวิญญาณจนกว่าจะตอบถูก
   ghost(e, x, y, s, im, now, mine) { const { c } = this, f = Math.sin(now / 420 + x) * 8; c.save(); c.translate(x, y - 22 + f); c.globalAlpha = 0.42; if (ok(im)) c.drawImage(im, -s / 2, -s * 0.97, s, s); c.globalAlpha = 1; c.strokeStyle = "#ffe27a"; c.lineWidth = 7; c.beginPath(); c.ellipse(0, -s * 1.02, s * 0.24, s * 0.07, 0, 0, 7); c.stroke(); c.lineCap = "round"; for (const [w, col] of [[11, "#fff"], [5, "#47285c"]]) { c.strokeStyle = col; c.lineWidth = w; for (const d of [-1, 1]) { const q = s * 0.14, z = s * 0.055, h = -s * 0.56; c.beginPath(); c.moveTo(d * q - z, h - z); c.lineTo(d * q + z, h + z); c.moveTo(d * q + z, h - z); c.lineTo(d * q - z, h + z); c.stroke(); } } c.restore(); for (let j = 0; j < 3; j++) { const t = (now / 1500 + j / 3) % 1; c.globalAlpha = (1 - t) * 0.45; c.fillStyle = "#6c5f80"; c.beginPath(); c.arc(x + Math.sin(j * 4 + now / 500) * 18, y - s * 0.95 - t * 60, 7 + t * 13, 0, 7); c.fill(); } c.globalAlpha = 1; }

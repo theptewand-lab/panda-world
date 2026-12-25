@@ -1,7 +1,7 @@
 // มินิเกมบนมือถือ: วางทับหน้าผจญภัย campPlay รับข้อมูลเกม campOff เก็บจอเมื่อจบ
-import { esc, icon, MARK, heroImg, panda, item, sound, toast } from "./common.js?v=c9843e8940";
-import { FX } from "./fx.js?v=c9843e8940";
-import { TEAM, META, COLS, ROWS, sync, ticking, set, hexes, teamDot, layer, unlayer } from "./camp-ui.js?v=c9843e8940";
+import { esc, icon, MARK, heroImg, panda, item, sound, toast } from "./common.js?v=7e8e67468e";
+import { FX } from "./fx.js?v=7e8e67468e";
+import { TEAM, META, COLS, ROWS, sync, ticking, set, hexes, teamDot, layer, unlayer } from "./camp-ui.js?v=7e8e67468e";
 let app = null, send = () => {}, V, old, img = {}, risk = false, order = [], okey = "", cross = {}, ckey = "", accuse = null, pin = "", bet = 50, dkey = "", shown = "", side = "q", timing = false;
 const $ = (s, r = app) => r?.querySelector(s), $$ = (s) => (app ? [...app.querySelectorAll(s)] : []);
 export function campPlay(m, out) {

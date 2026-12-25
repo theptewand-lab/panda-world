@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=c9843e8940";
-import { GOODS, order } from "./shop.js?v=c9843e8940";
-import { has } from "./npc.js?v=c9843e8940";
+import { randomInt } from "./crypto.js?v=7e8e67468e";
+import { GOODS, order } from "./shop.js?v=7e8e67468e";
+import { has } from "./npc.js?v=7e8e67468e";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -11,14 +11,14 @@ export const Powers = {
   // ---------- หยุดโลก ----------
   hold(k, extra = {}) {
     if (!this.playing || this.s.hold) return false; const now = Date.now();
-    for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear(); this.talks.clear();
+    for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear(); for (const [pid, c] of this.talks) if (c.k === "tale" && this.s.players[pid]) this.s.players[pid].due = c.id; this.talks.clear();
     for (const [pid, c] of [...this.chests]) { if (!c.need) this.openChest(pid, randomInt(3), true); for (let i = 0; i < 3 && this.chests.has(pid); i++) { const d = this.chests.get(pid); d.need ? this.target(pid, null) : this.openChest(pid, randomInt(3), true); } }
     this.chests.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
   },
   resume() {
-    const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.event) s.event.end += dt;
+    const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.nextTale) s.nextTale += dt; if (s.event) s.event.end += dt;
     for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "nap", "peace", "ward", "hide", "until", "land", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
-    this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); this.ranking(); this.save?.(this);
+    this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); for (const [pid, T] of this.tales) { T.until += dt; this.taleCard(pid); } this.ranking(); this.save?.(this);
   },
   remain() { return this.s.end - (this.s.hold?.at ?? Date.now()); },
   holdFor(pid) { // ข้อความสำหรับแต่ละคน pid = null คือจอครู

@@ -1,4 +1,4 @@
-export { Live } from "./p2p.js?v=c9843e8940";
+export { Live } from "./p2p.js?v=7e8e67468e";
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const P = {
@@ -65,6 +65,7 @@ TUNE.fever = { ...TUNE.play, bpm: 178 };
 let ac, muted = false, loop, bus, noise, track = ""; const note = (f, at, d = .16, v = .12, type = "triangle") => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(.0008, at + d); o.connect(g).connect(ac.destination); o.start(at); o.stop(at + d); };
 const seq = (fs, gap, ...a) => { if (muted || ac?.state !== "running") return; fs.forEach((f, i) => f && note(f, ac.currentTime + .03 + i * gap, ...a)); };
 const hiss = (d, v, f0, f1) => { if (muted || ac?.state !== "running") return; const n = Math.ceil(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = b; q.type = "bandpass"; q.Q.value = .8; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v * 2, t); g.gain.exponentialRampToValueAtTime(.0006, t + d); s.connect(q).connect(g).connect(ac.destination); s.start(t); };
+export const npcImg = (n, c = "") => `<img class="sprite ${c}" src="./img/npc-${n}.webp" alt="">`;
 export const sound = { hot: false,
   unlock() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} },
   mute(v) { muted = v; if (v) this.music(false); }, get muted() { return muted; },
