@@ -39,5 +39,5 @@
 - เช็กจอมือถือ: ทดสอบทั้ง Chromium และ WebKit (Safari จัด aspect-ratio ใน grid ต่างกัน), หน้านักเรียนใช้ safe-area (`--sl --sr --sb`), หน้าครูไม่ใช้ viewport-fit=cover
 - หีบตกจากฟ้า: `dropChests` ใน roam.mjs ใส่ `e.land` (เวลาถึงพื้น เก็บได้หลังจากนั้น) ส่งเป็น `d` ใน card, ภาพ `skyChest` ใน world.js, เสียง `sound.fall/land`
 - สลับตัวเลือก: `deal(qi)` ใน roam.mjs สลับใหม่ทุกครั้งที่ถาม (มอนสเตอร์ ดวล บอส) ตรวจคำตอบจาก `q.x`/`hold.x` เท่านั้น ห้ามใช้ `s.qs[qi].correct` กับคำตอบนักเรียน
-- วงในโหมดหนีหุ่นยนต์: `ringsFor(n)` ใน chase.mjs 3-10 วงตามคนที่ยังรอด ขนาดวง `rx, ry` ส่งมากับ zone
+- วงในโหมดหนีหุ่นยนต์: `ringsFor(n)` ใน chase.mjs 3-10 วงตามคนที่ยังรอด ขนาดวง `rx, ry` ส่งมากับ zone, สนามแนวตั้ง 2200×3000 เริ่มด้านล่างวิ่งขึ้น (`FX/FY` ใน chase.mjs ต้องตรงกับ `FW, L` ใน robot.js), ฉายภาพด้วย `deep` (จอครู) กับ `flat` (มือถือ ซูมออกตอน ready แล้วตามตัว) ใน `View.arena`
 - โหมดหนีหุ่นยนต์ (ปุ่มพลังครู `run`): กติกา `lib/chase.mjs` (hold k=run, แมพชั่วคราว "run", ขั้น ready/run/shock/end ไม่มีคำถาม ครูสั่งไว้ว่ากดแล้วนับ 3 วิแล้ววิ่งเลย), ภาพวาดด้วยโค้ดใน `public/robot.js`, จอครู `drawRun` ใน hold-ui.js (เสียงนับใช้ speechSynthesis), มือถือ `robot()` ใน roam-play.js ตำแหน่งเดิมคืนด้วย `runHome()`

@@ -1,14 +1,16 @@
 // โหมดหนีหุ่นยนต์: อ่านคำสั่งอังกฤษแล้ววิ่งเข้า safe zone ก่อนนับถึงศูนย์ ใครไม่ทันโดนช็อต และดูเพื่อนจนจบ ไม่มีคำถามในโหมดนี้
-import { randomInt } from "./crypto.js?v=4ac5e69c9c";
-const ROUNDS = 6, READY = 3400, RUN = 10000, SHOCK = 4600, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[randomInt(a.length)];
+import { randomInt } from "./crypto.js?v=45ad413a12";
+const ROUNDS = 6, READY = 3400, RUN = 12000, SHOCK = 4600, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[randomInt(a.length)];
 export const COLORS = ["blue", "red", "yellow", "purple", "green", "orange", "pink", "brown", "black", "white"];
 // จำนวนวงทั้งหมดตามคนที่ยังรอด: คนน้อย 3 วง ห้อง 28 คนขึ้นไปครบ 10 วง
 export const ringsFor = (n) => (n < 4 ? 3 : clamp(3 + Math.ceil(n / 4), 4, 10));
+// สนามแนวตั้ง กว้าง 2200 ลึก 3000 (y น้อย = ไกล): เริ่มด้านล่าง วิ่งขึ้นไปหาวง แต่ละวงเว้นห่างกันอย่างน้อยราวหนึ่งวง
+export const FX0 = 60, FX1 = 2140, FY0 = 60, FY1 = 2940;
 const row = (y, ...xs) => xs.map((x) => [x, y]);
-const SPOTS = { 1: [[1080, 690]], 2: [[820, 640], [1330, 720]], 3: [[760, 730], [1080, 600], [1390, 750]], 4: [[740, 595], [985, 775], [1225, 595], [1430, 775]],
-  5: [...row(590, 780, 1100, 1420), ...row(770, 940, 1260)], 6: [...row(590, 770, 1060, 1350), ...row(770, 870, 1160, 1450)], 7: [...row(572, 900, 1300), ...row(688, 760, 1100, 1440), ...row(804, 900, 1300)],
-  8: [...row(572, 770, 1100, 1430), ...row(688, 935, 1265), ...row(804, 770, 1100, 1430)], 9: [...row(572, 760, 1040, 1320), ...row(688, 900, 1180, 1460), ...row(804, 760, 1040, 1320)], 10: [...row(572, 865, 1105, 1345), ...row(688, 745, 985, 1225, 1465), ...row(804, 865, 1105, 1345)] };
-const SIZE = (k) => (k < 5 ? [150, 74] : k < 7 ? [124, 58] : [108, 44]); // วงเยอะ วงเล็กลง
+const SPOTS = { 2: [...row(500, 600), ...row(1200, 1600)], 3: [...row(420, 1100), ...row(1250, 450, 1750)], 4: [...row(420, 550, 1650), ...row(1350, 550, 1650)],
+  5: [...row(420, 380, 1100, 1820), ...row(1350, 740, 1460)], 6: [...row(420, 380, 1100, 1820), ...row(1350, 380, 1100, 1820)], 7: [...row(270, 640, 1560), ...row(960, 330, 1100, 1870), ...row(1650, 640, 1560)],
+  8: [...row(270, 330, 1100, 1870), ...row(960, 715, 1485), ...row(1650, 330, 1100, 1870)], 9: [...row(270, 300, 1000, 1700), ...row(960, 500, 1200, 1900), ...row(1650, 300, 1000, 1700)], 10: [...row(270, 550, 1100, 1650), ...row(960, 275, 825, 1375, 1925), ...row(1650, 550, 1100, 1650)] };
+const SIZE = (k) => (k < 5 ? 200 : k < 7 ? 175 : 145); // วงเยอะ วงเล็กลง
 const LINES = [(c) => `Stay away from the ${c} zone!`, (c) => `The ${c} zone is broken. Choose another one!`, (c) => `Don't go into the ${c} zone!`, (c) => `The ${c} zone is dangerous. Run somewhere else!`];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const Chase = {
@@ -19,9 +21,9 @@ export const Chase = {
     this.runners().forEach((e, i) => this.toArena(e, i)); for (const e of this.runners()) this.world(this.socks.get(e.pid), "run", e.pid); this.runReady();
   },
   toArena(e, i = randomInt(24)) { e.back ??= [e.map, ...this.at(e)]; this.gone.push([e.id, e.map]); e.map = "run"; this.toLine(e, i); (this.fresh ??= new Set()).add(e); },
-  toLine(e, i) { e.x = e.tx = 210 + (i % 6) * 58 + randomInt(20); e.y = e.ty = 545 + (Math.floor(i / 6) % 7) * 46 + randomInt(12); e.t0 = Date.now(); e.sp = 0; this.dirty.add(e); },
+  toLine(e, i) { e.x = e.tx = 620 + (i % 13) * 104 + randomInt(30); e.y = e.ty = 2640 + (Math.floor(i / 13) % 4) * 76 + randomInt(20); e.t0 = Date.now(); e.sp = 0; this.dirty.add(e); },
   runHome() { for (const e of this.runners()) if (e.back) { this.gone.push([e.id, "run"]); [e.map, e.x, e.y] = e.back; e.tx = e.x; e.ty = e.y; e.t0 = Date.now(); e.back = null; (this.fresh ??= new Set()).add(e); this.dirty.add(e); } for (const e of this.runners()) this.world(this.socks.get(e.pid), e.map, e.pid); },
-  chaseSpeed(e) { const h = this.chasing; return h?.step === "run" && e.pid && e.map === "run" && !h.out[e.pid] ? 290 : 0; },
+  chaseSpeed(e) { const h = this.chasing; return h?.step === "run" && e.pid && e.map === "run" && !h.out[e.pid] ? 430 : 0; },
   chaseFlags(e) { const h = this.chasing; return h.out[e.pid] ? 32768 : 0; },
   step(k, ms, next) { const h = this.chasing; if (!h) return; clearTimeout(this.raidT); h.step = k; h.until = Date.now() + ms; for (const e of this.runners()) this.rebase(e); this.flush(); this.castHold(); this.raidT = setTimeout(() => this.chasing === h && next(), ms); },
   alive() { const h = this.chasing; return this.runners().filter((e) => !h.out[e.pid]); },
@@ -29,7 +31,7 @@ export const Chase = {
     const h = this.chasing; if (!h) return; const n = this.alive().length; if (!n) return this.runEnd(); h.round++; this.runners().forEach((e, i) => this.toLine(e, i)); const bad = h.round > 1, use = Math.min(ringsFor(n) - bad, Math.max(2, h.round > 4 ? Math.floor(n * 0.8) : n));
     const seats = Math.max(use, h.round === 1 ? n + Math.ceil(n * 0.25) : h.round < 5 || n < 5 ? n : Math.ceil(n * (h.round === 5 ? 0.9 : 0.8))), caps = Array(use).fill(1); for (let k = seats - use; k > 0; k--) caps[randomInt(use)]++;
     const max = Math.max(...caps); if (max > seats * 0.7 && use > 1) { const i = caps.indexOf(max), j = caps.indexOf(Math.min(...caps)), d = Math.floor((max - caps[j]) / 3); caps[i] -= d; caps[j] += d; }
-    const all = caps.map((cap) => ({ cap })); if (bad) all.push({ cap: pick(caps), bad: true }); shuffle(all); const cs = shuffle([...COLORS]), [rx, ry] = SIZE(all.length); SPOTS[all.length].forEach(([x, y], i) => Object.assign(all[i], { x, y, rx, ry, c: cs[i] })); h.zones = all; const b = all.find((z) => z.bad);
+    const all = caps.map((cap) => ({ cap })); if (bad) all.push({ cap: pick(caps), bad: true }); shuffle(all); const cs = shuffle([...COLORS]), rx = SIZE(all.length), ry = rx; SPOTS[all.length].forEach(([x, y], i) => Object.assign(all[i], { x, y, rx, ry, c: cs[i] })); h.zones = all; const b = all.find((z) => z.bad);
     h.say = b ? pick(LINES)(b.c) : "Run to a safe zone!"; h.zn = ""; for (const e of this.runners()) e.in = null; this.step("ready", READY, () => this.step("run", RUN, () => this.runShock()));
   },
   // เข้าโซนก่อนได้ที่ก่อน ออกแล้วเสียคิว

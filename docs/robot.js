@@ -13,21 +13,45 @@ function makeLab() {
   const f = c.createLinearGradient(0, 470, 0, 900); f.addColorStop(0, "#cfc3f7"); f.addColorStop(1, "#efe9ff"); c.fillStyle = f; c.fillRect(0, 470, 1600, 430); c.strokeStyle = "#a897e2"; c.lineWidth = 4; for (let i = -14; i <= 30; i++) { c.beginPath(); c.moveTo(800 + (i - 8) * 105, 470); c.lineTo(800 + (i - 8) * 205, 900); c.stroke(); } for (const y of [470, 512, 566, 636, 724, 830]) { c.beginPath(); c.moveTo(0, y); c.lineTo(1600, y); c.stroke(); }
   c.fillStyle = INK; c.fillRect(0, 462, 1600, 10); c.save(); c.beginPath(); c.moveTo(596, 474); c.lineTo(622, 474); c.lineTo(598, 900); c.lineTo(556, 900); c.closePath(); c.fillStyle = "#ffd45c"; c.fill(); c.clip(); c.strokeStyle = INK; c.lineWidth = 16; for (let y = 430; y < 960; y += 44) { c.beginPath(); c.moveTo(540, y + 40); c.lineTo(640, y); c.stroke(); } c.restore(); return o;
 }
-export const drawLab = (c, gap) => { lab ??= makeLab(); if (gap > 0) { c.fillStyle = "#5b4bb0"; c.fillRect(0, -gap - 2, 1600, gap + 4); } c.drawImage(lab, 0, 0); };
-export function drawZones(c, r, now, big) {
+// ---------- สนามแนวตั้ง ----------
+// พิกัดสนาม x 0-FW, y 0 (ไกล) ถึง L (ใกล้) แล้วฉายลงจอ: จอครูเห็นทั้งสนามแบบมองลึก มือถือมองเฉียงจากบนและเลื่อนตามตัว
+export const FW = 2200, L = 3000, Q = 0.7;
+const FAR = 0.62, TOP = 196, C = (900 - TOP) / (1 - FAR), H0 = 900 - C;
+export const deep = (x, y) => { const p = 1 / (1 + (1 / FAR - 1) * (1 - y / L)); const s = (p * 1600) / FW; return [800 + (x - FW / 2) * s, H0 + C * p, s, (C * p * p * (1 / FAR - 1)) / L]; };
+export const flat = (x, y) => [x, y * Q, 1, Q];
+const poly = (c, pts, fill) => { c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fillStyle = fill; c.fill(); };
+let floor = null;
+// พื้น ลายกระเบื้อง เส้นสตาร์ท และลูกศรบอกทางวิ่ง
+function ground(c, P, far, near) {
+  const g = c.createLinearGradient(0, far, 0, near); g.addColorStop(0, "#b9a9ee"); g.addColorStop(0.55, "#d9cffa"); g.addColorStop(1, "#f1ecff"); poly(c, [P(0, 0), P(FW, 0), P(FW, L + 200), P(0, L + 200)], g);
+  poly(c, [P(0, L - 425), P(FW, L - 425), P(FW, L + 200), P(0, L + 200)], "#ffe9a866"); c.lineCap = "butt"; c.strokeStyle = "#a897e2"; for (let x = 0; x <= FW; x += 200) { c.lineWidth = 3; c.beginPath(); c.moveTo(...P(x, 0).slice(0, 2)); c.lineTo(...P(x, L + 200).slice(0, 2)); c.stroke(); } for (let y = 0; y <= L + 200; y += 200) { const [, q, p] = P(0, y); c.lineWidth = 3.4 * p; c.beginPath(); c.moveTo(P(0, y)[0], q); c.lineTo(P(FW, y)[0], q); c.stroke(); }
+  for (let i = 0; i < 44; i++) poly(c, [P(i * 50, L - 500), P(i * 50 + 51, L - 500), P(i * 50 + 51, L - 425), P(i * 50, L - 425)], i % 2 ? INK : "#ffd45c");
+}
+function rails(c, P) { for (const s of [0, FW]) for (const [w, col] of [[34, INK], [20, "#ff9fcb"]]) { const a = P(s, 0), b = P(s, L + 200); poly(c, [[a[0] - (w / 2) * a[2], a[1]], [a[0] + (w / 2) * a[2], a[1]], [b[0] + (w / 2) * b[2], b[1]], [b[0] - (w / 2) * b[2], b[1]]], col); } }
+const chevrons = (c, P, now) => { c.lineJoin = c.lineCap = "round"; for (const x of [500, 1100, 1700]) for (let j = 0; j < 4; j++) { const y = L - 600 - j * 110, [a, b, p] = P(x, y), [, t] = P(x, y - 60), z = 58 * p; c.globalAlpha = 0.18 + 0.6 * Math.max(0, Math.sin(now / 230 - j * 0.9)); c.strokeStyle = "#fff"; c.lineWidth = 17 * p; c.beginPath(); c.moveTo(a - z, b); c.lineTo(a, t); c.lineTo(a + z, b); c.stroke(); } c.globalAlpha = 1; };
+export function drawLab(c, now, follow, gap = 0) {
+  lab ??= makeLab();
+  if (follow) { c.fillStyle = "#3d2f86"; c.fillRect(-3000, -4000, 7600, 8600); c.fillStyle = "#5b4bb0"; c.fillRect(0, -4000, FW, 3500); c.drawImage(lab, 0, 0, 1600, 470, 0, -642, FW, 646); ground(c, flat, 0, L * Q); c.fillStyle = INK; c.fillRect(0, -6, FW, 10); rails(c, flat); return chevrons(c, flat, now); }
+  if (!floor) { floor = document.createElement("canvas"); floor.width = 1600; floor.height = 900; const f = floor.getContext("2d"), a = deep(0, 0), b = deep(FW, 0), g = f.createLinearGradient(0, 0, 0, 900); g.addColorStop(0, "#4a3a9c"); g.addColorStop(1, "#7f6bd2"); f.fillStyle = g; f.fillRect(0, 0, 1600, 900); for (const s of [0, 1]) for (let i = 1; i < 8; i++) { const [x, y] = deep(s * FW, i * 375); f.strokeStyle = "#2c1a6630"; f.lineWidth = 10; f.beginPath(); f.moveTo(x, y); f.lineTo(x, 0); f.stroke(); } f.drawImage(lab, 0, 0, 1600, 470, a[0], a[1] - 470 * FAR, b[0] - a[0], 470 * FAR); ground(f, deep, TOP, 900); f.fillStyle = INK; f.fillRect(a[0], a[1] - 5, b[0] - a[0], 8); rails(f, deep); }
+  if (gap > 0) { c.fillStyle = "#4a3a9c"; c.fillRect(0, -gap - 2, 1600, gap + 4); } c.drawImage(floor, 0, 0); chevrons(c, deep, now);
+}
+export function drawZones(c, r, now, P) {
   const s = r.step === "shock", a = Math.min(1, (now - r.t0z) / 400);
-  r.zones.forEach((z, i) => {
-    const [A, B] = ZC[z.c], RX = z.rx, RY = z.ry, tall = RX * 1.27, dead = s && z.bad && now - r.t0 > 500; c.save(); c.globalAlpha = a; c.translate(z.x, z.y);
-    c.fillStyle = dead ? "#4a3f63" : B; c.lineWidth = 18; c.strokeStyle = INK; c.beginPath(); c.ellipse(0, 0, RX * a, RY * a, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = dead ? "#221a33" : A; c.lineWidth = 11; c.stroke(); c.lineWidth = 6; c.strokeStyle = z.c === "white" ? "#b9aed0" : c.strokeStyle; c.setLineDash([26, 18]); c.lineDashOffset = -now / 26; c.beginPath(); c.ellipse(0, 0, RX * 0.8, RY * 0.8, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+  [...r.zones].sort((u, v) => u.y - v.y).forEach((z) => {
+    const [A, B] = ZC[z.c], [sx, sy, p, q] = P(z.x, z.y), RX = z.rx * p, RY = z.ry * q, tall = RX * 1.1, dead = s && z.bad && now - r.t0 > 500; c.save(); c.globalAlpha = a; c.translate(sx, sy);
+    c.fillStyle = dead ? "#4a3f63" : B; c.lineWidth = 20 * p; c.strokeStyle = INK; c.beginPath(); c.ellipse(0, 0, RX * a, RY * a, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = dead ? "#221a33" : A; c.lineWidth = 12 * p; c.stroke(); c.lineWidth = 6 * p; c.strokeStyle = z.c === "white" ? "#b9aed0" : c.strokeStyle; c.setLineDash([26 * p, 18 * p]); c.lineDashOffset = -now / 26; c.beginPath(); c.ellipse(0, 0, RX * 0.78, RY * 0.78, 0, 0, TAU); c.stroke(); c.setLineDash([]);
     if (!dead) { const g = c.createLinearGradient(0, -tall, 0, 0); g.addColorStop(0, A + "00"); g.addColorStop(1, A + (s ? "aa" : "55")); c.fillStyle = g; c.beginPath(); c.moveTo(-RX, 0); c.lineTo(-RX, -tall); c.lineTo(RX, -tall); c.lineTo(RX, 0); c.ellipse(0, 0, RX, RY, 0, 0, Math.PI); c.fill(); }
-    if (s && !z.bad) { c.strokeStyle = "#fff"; c.fillStyle = A + "44"; c.lineWidth = 8; c.beginPath(); c.ellipse(0, 0, RX, RX * 1.4, 0, Math.PI, TAU); c.stroke(); c.fill(); } c.restore();
+    if (s && !z.bad) { c.strokeStyle = "#fff"; c.fillStyle = A + "44"; c.lineWidth = 8 * p; c.beginPath(); c.ellipse(0, 0, RX, RX * 1.25, 0, Math.PI, TAU); c.stroke(); c.fill(); } c.restore();
   });
 }
-// ป้ายโซน วาดทับตัวละครเพื่อให้อ่านได้เสมอ
-export function drawSigns(c, r, now, big) {
-  // วงเยอะ: ป้ายเตี้ยบรรทัดเดียวติดขอบล่างของวง ไม่ทับวงแถวบน
-  if (r.zones.length > 4) { r.zones.forEach((z, i) => { const [A, , name] = ZC[z.c], n = r.n?.[i] || 0, f = z.rx > 110 ? 33 : 29, h = f * 1.32, y = z.y + z.ry - h * 0.45, t = `${n}/${z.cap}`, full = n >= z.cap; c.textAlign = "left"; c.textBaseline = "middle"; c.font = `700 ${f}px Mali, sans-serif`; const a = c.measureText(name).width + 20, b = c.measureText(t).width + 18, x = z.x - (a + b) / 2; rr(c, x, y, a + b, h, 13, full ? "#ffd3da" : "#fff", 6); rr(c, x, y, a, h, [13, 0, 0, 13], A, 6); c.fillStyle = z.c === "yellow" || z.c === "white" || z.c === "pink" ? INK : "#fff"; c.fillText(name, x + 10, y + h * 0.54); c.fillStyle = full ? "#c2183c" : INK; c.fillText(t, x + a + 9, y + h * 0.54); }); return; }
-  r.zones.forEach((z, i) => { const [A, , name] = ZC[z.c], n = r.n?.[i] || 0, k = big ? 1.35 : 1.3, w = 176 * k, h = 82 * k, y = z.y - 158 - 24 - h / 2 + Math.sin(now / 300 + i) * 4; rr(c, z.x - w / 2, y, w, h, 18, "#fff", 7); rr(c, z.x - w / 2, y, w, h * 0.44, [18, 18, 0, 0], A, 7); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = z.c === "yellow" ? INK : "#fff"; c.font = `700 ${25 * k}px Mali, sans-serif`; c.fillText(name, z.x, y + h * 0.235); c.fillStyle = n > z.cap ? "#e0264a" : INK; c.font = `700 ${30 * k}px Mali, sans-serif`; c.fillText(`${n} / ${z.cap}`, z.x, y + h * 0.73); });
+// ป้ายโซนติดขอบล่างของวง วาดทับตัวละครเพื่อให้อ่านได้เสมอ f = ขนาดตัวอักษร
+export function drawSigns(c, r, P, f) {
+  r.zones.forEach((z, i) => { const [A, , name] = ZC[z.c], n = r.n?.[i] || 0, [sx, sy, , q] = P(z.x, z.y), h = f * 1.32, y = sy + z.ry * q - h * 0.4, t = `${n}/${z.cap}`, full = n >= z.cap; c.textAlign = "left"; c.textBaseline = "middle"; c.font = `700 ${f}px Mali, sans-serif`; const a = c.measureText(name).width + f * 0.66, b = c.measureText(t).width + f * 0.6, x = sx - (a + b) / 2, e = f * 0.42; rr(c, x, y, a + b, h, e, full ? "#ffd3da" : "#fff", f * 0.2); rr(c, x, y, a, h, [e, 0, 0, e], A, f * 0.2); c.fillStyle = z.c === "yellow" || z.c === "white" || z.c === "pink" ? INK : "#fff"; c.fillText(name, x + f * 0.33, y + h * 0.54); c.fillStyle = full ? "#c2183c" : INK; c.fillText(t, x + a + f * 0.3, y + h * 0.54); });
+}
+// แผนที่ย่อบนมือถือ: วงที่อยู่นอกจอไปทางไหน
+export function drawMini(c, r, x, y, w, me) {
+  const k = w / FW, h = L * k; c.fillStyle = "#fffd"; c.strokeStyle = INK; c.lineWidth = w * 0.035; c.beginPath(); c.roundRect(x, y, w, h, w * 0.12); c.fill(); c.stroke(); r.zones.forEach((z, i) => { const full = (r.n?.[i] || 0) >= z.cap; c.globalAlpha = full ? 0.35 : 1; c.fillStyle = ZC[z.c][0]; c.lineWidth = w * 0.022; c.beginPath(); c.arc(x + z.x * k, y + z.y * k, z.rx * k, 0, TAU); c.fill(); c.stroke(); }); c.globalAlpha = 1;
+  const a = x + me[0] * k, b = y + me[1] * k, q = w * 0.085; c.fillStyle = "#ffd45c"; c.lineWidth = w * 0.03; c.beginPath(); c.moveTo(a, b - q * 1.2); c.lineTo(a + q, b + q); c.lineTo(a - q, b + q); c.closePath(); c.stroke(); c.fill();
 }
 export function drawRobot(c, x, y, s, now, { charge = 0, zap = 0, still = 0 } = {}) {
   const bob = still ? 0 : Math.sin(now / 170) * 5, lean = zap ? -0.05 : Math.sin(now / 340) * 0.035, glow = zap ? "#fff27a" : charge > 0.6 ? "#ff4d5e" : "#ff8a3c"; c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = c.lineCap = "round"; c.fillStyle = "rgba(50,25,80,.28)"; c.beginPath(); c.ellipse(0, 0, 118, 26, 0, 0, TAU); c.fill();
@@ -41,10 +65,11 @@ export function drawRobot(c, x, y, s, now, { charge = 0, zap = 0, still = 0 } = 
   c.strokeStyle = glow; c.lineWidth = 6; c.beginPath(); zap ? c.ellipse(0, -36, 15, 11, 0, 0, TAU) : c.arc(0, -44, 13, 0.25, 2.9); c.stroke(); c.fillStyle = "#ff9dc4aa"; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * 72, -38, 11, 7, 0, 0, TAU); c.fill(); } c.restore();
 }
 export function bolt(c, x, y, a, b, w, now, amp = 34) { const n = Math.max(3, Math.round(Math.hypot(a - x, b - y) / 55)), seed = Math.floor(now / 55), R = (i) => { const v = Math.sin((i + seed * 7) * 91.7) * 43758.5; return v - Math.floor(v) - 0.5; }; c.save(); c.lineJoin = c.lineCap = "round"; for (const [k, col] of [[2.6, "#ffd93b"], [1, "#fff"]]) { c.strokeStyle = col; c.lineWidth = w * k; c.beginPath(); c.moveTo(x, y); for (let i = 1; i < n; i++) c.lineTo(x + ((a - x) * i) / n + R(i) * amp * 2, y + ((b - y) * i) / n + R(i + 40) * amp * 2); c.lineTo(a, b); c.stroke(); } c.restore(); }
-// หุ่นยนต์กับสายฟ้าในสนาม
-export function drawThreat(c, r, now, where, big) {
-  const a = (now - r.t0) / 1000, run = r.step === "run", ch = run ? Math.min(1, a / (r.ms / 1000)) : r.step === "shock" ? 1 : 0, x = r.step === "ready" ? -170 + Math.min(1, a / 1.4) * 260 : 92 + ch * 46, zap = r.step === "shock" && a > 0.35 && a < 2.3; if (zap) { c.fillStyle = `rgba(255,246,170,${Math.max(0, 0.5 - (a - 0.35) * 1.1) + (Math.floor(now / 70) % 2 ? 0.07 : 0)})`; c.fillRect(0, -500, 1600, 1400); } drawRobot(c, x, 735, 1.12, now, { charge: ch, zap });
-  if (!zap) return; const from = [x, 735 - 1.12 * 356]; const T = [...(r.hit || []).map(where).filter(Boolean)]; const b = r.zones.find((z) => z.bad); if (b) for (const d of [-80, 0, 80]) T.push([b.x + d, b.y]); if (!T.length) T.push([x + 220, 820], [x + 90, 850]); T.slice(0, 16).forEach(([p, q], i) => { bolt(c, ...from, p, q - 40, 8, now + i * 31); c.fillStyle = "#fff9c4"; c.globalAlpha = 0.7; c.beginPath(); c.arc(p, q - 40, 34 + (Math.floor(now / 60 + i) % 3) * 9, 0, TAU); c.fill(); c.globalAlpha = 1; });
+// หุ่นยนต์ไล่ตามขึ้นมาจากด้านล่างริมซ้าย แล้วปล่อยสายฟ้า
+export function drawThreat(c, r, now, where, P, follow) {
+  const a = (now - r.t0) / 1000, run = r.step === "run", ch = run ? Math.min(1, a / (r.ms / 1000)) : r.step === "shock" ? 1 : 0, zap = r.step === "shock" && a > 0.35 && a < 2.3, [x, y, p] = P(r.step === "ready" ? -300 + Math.min(1, a / 1.4) * 580 : 280, L - 70 - ch * 330), z = follow ? 1.12 : p * 1.4;
+  if (zap) { c.fillStyle = `rgba(255,246,170,${Math.max(0, 0.5 - (a - 0.35) * 1.1) + (Math.floor(now / 70) % 2 ? 0.07 : 0)})`; c.fillRect(-3000, -4000, 7600, 8600); } drawRobot(c, x, y, z, now, { charge: ch, zap });
+  if (!zap) return; const from = [x, y - z * 356], T = (r.hit || []).map(where).filter(Boolean).map(([u, v]) => P(u, v)), b = r.zones.find((q) => q.bad); if (b) for (const d of [-80, 0, 80]) T.push(P(b.x + d, b.y)); if (!T.length) T.push([x + 220, y + 60], [x + 90, y + 80]); T.slice(0, 16).forEach(([u, v], i) => { bolt(c, ...from, u, v - 40, 8, now + i * 31); c.fillStyle = "#fff9c4"; c.globalAlpha = 0.7; c.beginPath(); c.arc(u, v - 40, 34 + (Math.floor(now / 60 + i) % 3) * 9, 0, TAU); c.fill(); c.globalAlpha = 1; });
 }
 export const robotURL = (zap) => { face ??= {}; if (!face[!!zap]) { const o = document.createElement("canvas"); o.width = 360; o.height = 440; drawRobot(o.getContext("2d"), 180, 412, 1.05, 700, { charge: 0.7, zap, still: 1 }); face[!!zap] = o.toDataURL(); } return face[!!zap]; };
 export const robotImg = (zap, k = "") => `<img class="sprite ${k}" src="${robotURL(zap)}" alt="หุ่นยนต์">`;

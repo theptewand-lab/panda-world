@@ -1,9 +1,9 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=4ac5e69c9c";
-import { Room } from "./game.js?v=4ac5e69c9c";
-import { Powers } from "./powers.js?v=4ac5e69c9c";
-import { Chase } from "./chase.js?v=4ac5e69c9c";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=4ac5e69c9c";
+import { randomInt } from "./crypto.js?v=45ad413a12";
+import { Room } from "./game.js?v=45ad413a12";
+import { Powers } from "./powers.js?v=45ad413a12";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=45ad413a12";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=45ad413a12";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -48,7 +48,7 @@ export class Roam extends Room {
   ent(pid) { const p = this.s.players[pid]; return p && this.ents.get("p" + p.id); }
   speed(e, now = Date.now()) { if (this.s.hold) return this.chaseSpeed(e); if (e.mon) return 55; if (e.box || e.trap || this.busy(e.pid)) return 0; if (e.ice > now || e.slip > now || e.nap > now) return 0; return 230 * (this.s.players[e.pid]?.hero === "ninja" ? 1.2 : 1) * (e.boots > now ? 1.65 : 1) * (e.snail > now ? 0.4 : 1); }
   at(e, now = Date.now()) { const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy), k = d ? Math.min(1, ((now - e.t0) / 1000) * e.sp / d) : 1; return [e.x + dx * k, e.y + dy * k]; }
-  rebase(e, tx = e.tx, ty = e.ty) { const now = Date.now();[e.x, e.y] = this.at(e, now); e.t0 = now; e.tx = clamp(tx, X0, X1); e.ty = clamp(ty, Y0, Y1); e.sp = this.speed(e, now); this.dirty.add(e); }
+  rebase(e, tx = e.tx, ty = e.ty) { const now = Date.now();[e.x, e.y] = this.at(e, now); e.t0 = now; const lab = e.map === "run"; e.tx = lab ? clamp(tx, FX0, FX1) : clamp(tx, X0, X1); e.ty = lab ? clamp(ty, FY0, FY1) : clamp(ty, Y0, Y1); e.sp = this.speed(e, now); this.dirty.add(e); }
   flags(e) { const n = Date.now(); if (this.chasing) return this.chaseFlags(e); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0) | (e.peace > n ? 256 : 0) | (this.s.players[e.pid]?.streak >= 3 ? 512 : 0) | (e.nap > n ? 1024 : 0) | ((rankOf(this.s.players[e.pid]) - 1) << 11) | (this.s.players[e.pid]?.curse ? 16384 : 0); }
   pack(e) { const [x, y] = this.at(e); return [e.id, Math.round(x), Math.round(y), Math.round(e.tx), Math.round(e.ty), Math.round(e.sp), e.pid ? this.flags(e) : 0]; }
   card(e) { const p = this.s.players[e.pid]; return e.trap ? { id: e.id, map: e.map, b: 1 } : e.box ? { id: e.id, map: e.map, c: 1, d: Math.max(0, e.land - Date.now()) } : e.mon ? { id: e.id, map: e.map, m: 1 } : { id: e.id, map: e.map, n: p.name, h: p.hero }; }
