@@ -1,6 +1,6 @@
 // ภาพโหมดหนีหุ่นยนต์ วาดด้วยโค้ดทั้งหมด: ห้องแล็บ หุ่นยนต์ safe zone และสายฟ้า
-const TAU = Math.PI * 2, INK = "#47285c", RX = 150, RY = 74;
-export const ZC = { blue: ["#38a8ff", "#c9ebff", "BLUE"], red: ["#ff4d5e", "#ffd3d7", "RED"], yellow: ["#ffc21f", "#fff2bd", "YELLOW"], purple: ["#a25bff", "#e6d2ff", "PURPLE"] };
+const TAU = Math.PI * 2, INK = "#47285c";
+export const ZC = { blue: ["#38a8ff", "#c9ebff", "BLUE"], red: ["#ff4d5e", "#ffd3d7", "RED"], yellow: ["#ffc21f", "#fff2bd", "YELLOW"], purple: ["#a25bff", "#e6d2ff", "PURPLE"], green: ["#2fb35a", "#c8f2d3", "GREEN"], orange: ["#ff7a1a", "#ffdcbd", "ORANGE"], pink: ["#ff7fc0", "#ffe0f1", "PINK"], brown: ["#8a5232", "#e3c8b4", "BROWN"], black: ["#2b2633", "#8f889c", "BLACK"], white: ["#ffffff", "#ffffff", "WHITE"] };
 let lab = null, face = null;
 const rr = (c, x, y, w, h, r, fill, line = 7) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); if (line) { c.lineWidth = line; c.strokeStyle = INK; c.stroke(); } };
 function makeLab() {
@@ -17,14 +17,16 @@ export const drawLab = (c, gap) => { lab ??= makeLab(); if (gap > 0) { c.fillSty
 export function drawZones(c, r, now, big) {
   const s = r.step === "shock", a = Math.min(1, (now - r.t0z) / 400);
   r.zones.forEach((z, i) => {
-    const [A, B, name] = ZC[z.c], n = r.n?.[i] || 0, full = n >= z.cap, dead = s && z.bad && now - r.t0 > 500; c.save(); c.globalAlpha = a; c.translate(z.x, z.y);
-    c.fillStyle = dead ? "#4a3f63" : B; c.strokeStyle = dead ? "#221a33" : A; c.lineWidth = 12; c.beginPath(); c.ellipse(0, 0, RX * a, RY * a, 0, 0, TAU); c.fill(); c.stroke(); c.lineWidth = 6; c.setLineDash([26, 18]); c.lineDashOffset = -now / 26; c.beginPath(); c.ellipse(0, 0, RX * 0.8, RY * 0.8, 0, 0, TAU); c.stroke(); c.setLineDash([]);
-    if (!dead) { const g = c.createLinearGradient(0, -190, 0, 0); g.addColorStop(0, A + "00"); g.addColorStop(1, A + (s ? "aa" : "55")); c.fillStyle = g; c.beginPath(); c.moveTo(-RX, 0); c.lineTo(-RX, -190); c.lineTo(RX, -190); c.lineTo(RX, 0); c.ellipse(0, 0, RX, RY, 0, 0, Math.PI); c.fill(); }
-    if (s && !z.bad) { c.strokeStyle = "#fff"; c.fillStyle = A + "44"; c.lineWidth = 8; c.beginPath(); c.ellipse(0, 0, RX, 210, 0, Math.PI, TAU); c.stroke(); c.fill(); } c.restore();
+    const [A, B] = ZC[z.c], RX = z.rx, RY = z.ry, tall = RX * 1.27, dead = s && z.bad && now - r.t0 > 500; c.save(); c.globalAlpha = a; c.translate(z.x, z.y);
+    c.fillStyle = dead ? "#4a3f63" : B; c.lineWidth = 18; c.strokeStyle = INK; c.beginPath(); c.ellipse(0, 0, RX * a, RY * a, 0, 0, TAU); c.fill(); c.stroke(); c.strokeStyle = dead ? "#221a33" : A; c.lineWidth = 11; c.stroke(); c.lineWidth = 6; c.strokeStyle = z.c === "white" ? "#b9aed0" : c.strokeStyle; c.setLineDash([26, 18]); c.lineDashOffset = -now / 26; c.beginPath(); c.ellipse(0, 0, RX * 0.8, RY * 0.8, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+    if (!dead) { const g = c.createLinearGradient(0, -tall, 0, 0); g.addColorStop(0, A + "00"); g.addColorStop(1, A + (s ? "aa" : "55")); c.fillStyle = g; c.beginPath(); c.moveTo(-RX, 0); c.lineTo(-RX, -tall); c.lineTo(RX, -tall); c.lineTo(RX, 0); c.ellipse(0, 0, RX, RY, 0, 0, Math.PI); c.fill(); }
+    if (s && !z.bad) { c.strokeStyle = "#fff"; c.fillStyle = A + "44"; c.lineWidth = 8; c.beginPath(); c.ellipse(0, 0, RX, RX * 1.4, 0, Math.PI, TAU); c.stroke(); c.fill(); } c.restore();
   });
 }
 // ป้ายโซน วาดทับตัวละครเพื่อให้อ่านได้เสมอ
 export function drawSigns(c, r, now, big) {
+  // วงเยอะ: ป้ายเตี้ยบรรทัดเดียวติดขอบล่างของวง ไม่ทับวงแถวบน
+  if (r.zones.length > 4) { r.zones.forEach((z, i) => { const [A, , name] = ZC[z.c], n = r.n?.[i] || 0, f = z.rx > 110 ? 33 : 29, h = f * 1.32, y = z.y + z.ry - h * 0.45, t = `${n}/${z.cap}`, full = n >= z.cap; c.textAlign = "left"; c.textBaseline = "middle"; c.font = `700 ${f}px Mali, sans-serif`; const a = c.measureText(name).width + 20, b = c.measureText(t).width + 18, x = z.x - (a + b) / 2; rr(c, x, y, a + b, h, 13, full ? "#ffd3da" : "#fff", 6); rr(c, x, y, a, h, [13, 0, 0, 13], A, 6); c.fillStyle = z.c === "yellow" || z.c === "white" || z.c === "pink" ? INK : "#fff"; c.fillText(name, x + 10, y + h * 0.54); c.fillStyle = full ? "#c2183c" : INK; c.fillText(t, x + a + 9, y + h * 0.54); }); return; }
   r.zones.forEach((z, i) => { const [A, , name] = ZC[z.c], n = r.n?.[i] || 0, k = big ? 1.35 : 1.3, w = 176 * k, h = 82 * k, y = z.y - 158 - 24 - h / 2 + Math.sin(now / 300 + i) * 4; rr(c, z.x - w / 2, y, w, h, 18, "#fff", 7); rr(c, z.x - w / 2, y, w, h * 0.44, [18, 18, 0, 0], A, 7); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = z.c === "yellow" ? INK : "#fff"; c.font = `700 ${25 * k}px Mali, sans-serif`; c.fillText(name, z.x, y + h * 0.235); c.fillStyle = n > z.cap ? "#e0264a" : INK; c.font = `700 ${30 * k}px Mali, sans-serif`; c.fillText(`${n} / ${z.cap}`, z.x, y + h * 0.73); });
 }
 export function drawRobot(c, x, y, s, now, { charge = 0, zap = 0, still = 0 } = {}) {

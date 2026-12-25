@@ -1,8 +1,8 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=62adc2c15c";
-import { piece } from "./fx.js?v=62adc2c15c";
-import { drawLab, drawZones, drawSigns, drawThreat } from "./robot.js?v=62adc2c15c";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=62adc2c15c";
+import { STAGE } from "./common.js?v=4ac5e69c9c";
+import { piece, calm } from "./fx.js?v=4ac5e69c9c";
+import { drawLab, drawZones, drawSigns, drawThreat } from "./robot.js?v=4ac5e69c9c";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=4ac5e69c9c";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
@@ -21,8 +21,8 @@ export class World {
   spells(map, now) { this.sp = this.sp.filter((f) => (f.boom ? now - f.boom < BOOM_MS : now - f.t < f.ms + 2500)); return this.sp.filter((f) => f.map === map).map((f) => { const e = this.e.get(f.id); return [f, ...(f.at ?? (e ? this.pos(e, now) : [-900, 700]))]; }); }
   // เอฟเฟกต์บนแมพ: ตัวเลขลอย ดาวกระจาย อีโมจิ
   pop(id, k, v) { const e = this.e.get(id); if (!e || e.t == null) return; const now = performance.now(), [x, y] = this.pos(e, now); this.fx = this.fx.filter((f) => now - f.t < 2600 && !(k === "emo" && f.k === "emo" && f.id === id)); if (this.fx.length < 70) this.fx.push({ id, k, v, x, y, t: now, map: e.map }); }
-  load(m) { this.e.clear(); this.map = m.map; this.you = m.you; this.crown = m.crown; this.fever = m.fever; this.fx = []; this.sp = []; for (const c of m.cards) this.e.set(c.id, { ...c, f: 0 }); this.apply(m.mv, true); }
-  patch(m) { for (const id of m.gone) { const e = this.e.get(id); if (e && (!this.map || e.map === m.map) && e.map === m.map) this.e.delete(id); } for (const c of m.add) this.e.set(c.id, { ...c, f: 0, born: performance.now() }); this.apply(m.mv); }
+  load(m) { this.e.clear(); this.map = m.map; this.you = m.you; this.crown = m.crown; this.fever = m.fever; this.fx = []; this.sp = []; for (const c of m.cards) this.e.set(c.id, { ...c, f: 0, land: performance.now() + (c.d ?? 0) }); this.apply(m.mv, true); }
+  patch(m) { for (const id of m.gone) { const e = this.e.get(id); if (e && (!this.map || e.map === m.map) && e.map === m.map) this.e.delete(id); } for (const c of m.add) this.e.set(c.id, { ...c, f: 0, born: performance.now(), land: performance.now() + (c.d ?? 0) }); this.apply(m.mv); }
   apply(mv, first) { const now = performance.now(); for (const [id, x, y, tx, ty, sp, f] of mv) { const e = this.e.get(id); if (!e) continue; const born = e.t == null, cur = born ? [x, y] : this.pos(e, now), far = Math.hypot(cur[0] - x, cur[1] - y);
       // ตัวเราเองใช้ตำแหน่งบนเครื่องเป็นหลัก จะได้ไม่กระตุกตามเน็ต
       if (id === this.you && !born && far < 170 && sp > 0) { e.x = cur[0]; e.y = cur[1]; e.t = now; if (!this.held) { e.tx = tx; e.ty = ty; } } else { e.ox = far < 200 && !first && !born ? cur[0] - x : 0; e.oy = far < 200 && !first && !born ? cur[1] - y : 0; e.x = x; e.y = y; e.tx = tx; e.ty = ty; e.t = now; } e.sp = sp; e.f = f; } }
@@ -40,8 +40,9 @@ export class View {
     const [w, h] = this.size(); if (!w || !h) return; const { c, k, world } = this, map = this.map || world.map, now = performance.now(); if (!map) return;
     const me = this.follow && world.e.get(world.you), vw = w / k;
     if (me) { const pan = map === "run" && world.run?.step === "ready" && now - world.run.t0 > 250 && now - world.run.t0 < 2500, want = pan ? W - vw : Math.min(W - vw, Math.max(0, world.pos(me, now)[0] - vw / 2)); this.cam = this.last === map ? this.cam + (want - this.cam) * (pan ? 0.06 : 0.16) : want; } else this.cam = Math.max(0, (W - vw) / 2); this.last = map;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(k, 0, 0, k, -this.cam * k, this.top);
-    const lab = map === "run", rn = lab && world.run; if (lab) drawLab(c, Math.max(0, this.top / k)); const bg = lab ? {} : img("bg-" + (BG[map] ?? map)); if (!lab && ok(bg)) { const gap = Math.max(0, this.top / k); c.drawImage(bg, 0, -gap, W, H + gap); }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); let jolt = 0; for (const e of world.e.values()) if (e.c && e.map === map) { const t = now - e.land; if (t >= 0 && t < 420) { jolt = Math.max(jolt, 1 - t / 420); if (!e.hit) { e.hit = true; world.onland?.(map); } } } const jy = jolt && !calm() ? Math.sin(now / 17) * 11 * jolt : 0;
+    c.setTransform(k, 0, 0, k, -this.cam * k, this.top + jy * k);
+    const lab = map === "run", rn = lab && world.run; if (lab) drawLab(c, Math.max(0, this.top / k)); const bg = lab ? {} : img("bg-" + (BG[map] ?? map)); if (!lab && ok(bg)) { const gap = Math.max(0, this.top / k); const o = jy ? 14 : 0; c.drawImage(bg, 0, -gap - o, W, H + gap + o * 2); }
     if (world.fever) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(255,70,90,${0.34 + Math.sin(now / 260) * 0.08})`); g.addColorStop(0.6, "rgba(255,140,40,.16)"); g.addColorStop(1, "rgba(255,90,60,.1)"); c.fillStyle = g; c.fillRect(0, -200, W, H + 200); for (let j = 0; j < 26; j++) { const t = (now / 2600 + j * 0.383) % 1, x = (j * 397 + Math.sin(now / 700 + j) * 40) % W; c.globalAlpha = 1 - t; c.fillStyle = j % 2 ? "#ffd45c" : "#ff8a3c"; c.beginPath(); c.arc(x, H - t * 760, 5 + (j % 4), 0, 7); c.fill(); } c.globalAlpha = 1; }
     if (!lab) { const i = MAPS.indexOf(map); this.sign(24, PLACE[MAPS[(i + MAPS.length - 1) % MAPS.length]], -1); this.sign(W - 24, PLACE[MAPS[(i + 1) % MAPS.length]], 1);
     // ลูกศรกระพริบบอกว่าเดินทะลุขอบได้
@@ -72,7 +73,7 @@ export class View {
   sign(x, text, dir) { const { c } = this; c.font = `700 ${this.follow ? 30 : 38}px Mali, sans-serif`; const w = c.measureText(text).width + 74, X = dir > 0 ? x - w : x, y = 396; c.fillStyle = "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 6; c.beginPath(); const p = dir > 0 ? [[X, y], [X + w - 26, y], [X + w, y + 30], [X + w - 26, y + 60], [X, y + 60]] : [[X + 26, y], [X + w, y], [X + w, y + 60], [X + 26, y + 60], [X, y + 30]]; p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#47285c"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, X + w / 2 + (dir > 0 ? -8 : 8), y + 32); }
   body(e, x, y, now, map) {
     if (e.b) { const im = img("item-banana"); if (ok(im)) this.c.drawImage(im, x - 32, y - 52, 64, 64); return; }
-    if (e.c) { const g = e.born ? Math.min(1, (now - e.born) / 650) : 1, im = img("item-chest"), { c } = this; c.fillStyle = "rgba(60,30,80,.25)"; c.beginPath(); c.ellipse(x, y, 44 * g, 13 * g, 0, 0, 7); c.fill(); if (ok(im)) c.drawImage(im, x - 48, y - 92 - (1 - g) * (1 - g) * 620 - Math.abs(Math.sin(now / 260 + x)) * 7 * g, 96, 96); return; }
+    if (e.c) return this.skyChest(e, x, y, now);
     const { c } = this, mine = e.id === this.world.you, s = (e.m ? (map === "castle" ? 165 : 128) : this.follow ? 112 : 128) * (0.86 + ((y - Y0) / (Y1 - Y0)) * 0.24), im = img(e.m ? "mon-" + STAGE[map][2] : e.f & 64 ? "mon-slime" : "hero-" + e.h), grow = e.born ? Math.min(1, (now - e.born) / 250) : 1;
     if (e.f & 32768) c.globalAlpha = 0.5; c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill();
     c.globalAlpha = 1; if (mine) { c.strokeStyle = "#ffd45c"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, y, s * 0.4, s * 0.13, 0, 0, 7); c.stroke(); }
@@ -87,6 +88,27 @@ export class View {
     if (e.id === this.world.mark) { const r = s * (0.44 + Math.sin(now / 140) * 0.04); c.strokeStyle = "#ff4f86"; c.lineWidth = 8; c.setLineDash([16, 10]); c.lineDashOffset = -now / 28; c.beginPath(); c.ellipse(x, y, r, r * 0.34, 0, 0, 7); c.stroke(); c.setLineDash([]); }
     if (e.f & 256) { const r = s * (0.6 + Math.sin(now / 320) * 0.015), cy = y - s * 0.46, g = c.createRadialGradient(x - r * 0.3, cy - r * 0.4, r * 0.1, x, cy, r); g.addColorStop(0, "rgba(255,255,255,.5)"); g.addColorStop(0.7, "rgba(170,225,255,.16)"); g.addColorStop(1, "rgba(150,205,255,.55)"); c.fillStyle = g; c.strokeStyle = "#fff"; c.lineWidth = 5; c.beginPath(); c.arc(x, cy, r, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(x, cy, r * 0.78, 3.6, 4.4); c.stroke(); }
     const put = (n, a, b, z) => ok(img(n)) && c.drawImage(img(n), x + a, y + b, z, z); if (e.f & 2) put("item-ice", -s * 0.5, -s * 0.72, s); if (e.f & 4) put("item-snail", s * 0.16, -s * 0.36, s * 0.42); if (e.f & 8) put("item-boots", -s * 0.56, -s * 0.36, s * 0.4); if (e.f & 16) put("item-shield", s * 0.2, -s * 0.95, s * 0.34); if (e.id === this.world.crown) put("item-crown", -s * 0.24, -s * 1.36 - hop, s * 0.48); else if (e.f & 128) put("item-duel", -s * 0.34, -s * 1.62 + Math.sin(now / 90) * 5, s * 0.68); else if (e.f & 1 && !this.lift.has(e.id)) put("item-quest", -s * 0.24, -s * 1.5, s * 0.48);
+  }
+  // หีบตกจากฟ้า: ลำแสงกับวงเป้าบอกจุดตก พุ่งลงมาพร้อมหางดาว กระแทกพื้น เด้ง แล้วส่องแสงรอคนเก็บ
+  skyChest(e, x, y, now) {
+    const { c } = this, FALL = 0.95, t = (now - e.land) / 1000, z = this.follow ? 1 : 1.35, im = img("item-chest"), p = Math.min(1, Math.max(0, 1 + t / FALL)), down = t >= 0, on = Math.min(1, Math.max(0, (t + 1.5) * 3)); c.save();
+    // ลำแสงจากฟ้า
+    const bw = (down ? 40 + 60 * Math.exp(-t * 5) : 62) * z, ba = (down ? 0.42 + 0.5 * Math.exp(-t * 4) : 0.9) * on, g = c.createLinearGradient(0, y - 760, 0, y); g.addColorStop(0, "rgba(255,240,170,0)"); g.addColorStop(0.5, `rgba(255,232,140,${ba * 0.6})`); g.addColorStop(1, `rgba(255,248,205,${ba})`); c.fillStyle = g; c.beginPath(); c.moveTo(x - bw * 0.55, y - 760); c.lineTo(x + bw * 0.55, y - 760); c.lineTo(x + bw, y); c.ellipse(x, y, bw, bw * 0.3, 0, 0, Math.PI); c.closePath(); c.fill();
+    if (!down) { // วงเป้าหดเข้าหาจุดตก และเงาที่ใหญ่ขึ้น
+      c.globalAlpha = on; for (const [w, col] of [[10, "#47285c"], [5, "#ffd45c"]]) { c.lineWidth = w; c.strokeStyle = col; for (const r of [54 * z, (54 + 90 * (1 - p)) * z]) { c.beginPath(); c.ellipse(x, y, r, r * 0.32, 0, 0, 7); c.stroke(); } } c.globalAlpha = 1; c.fillStyle = `rgba(60,30,80,${0.12 + 0.25 * p})`; c.beginPath(); c.ellipse(x, y, 46 * z * p, 14 * z * p, 0, 0, 7); c.fill();
+      if (p > 0) { const h = (1 - p * p) * 900, cy = y - h - 48 * z; for (let j = 1; j < 11; j++) { c.save(); c.globalAlpha = 0.95 - j * 0.085; c.translate(x + Math.sin(j * 2.3 + now / 90) * (6 + j * 3) * z, cy - j * 30 * z); piece(c, { k: j % 3 ? "star" : "coin", r: (15 - j) * z, a: now / 160 + j, c: ["#ffd45c", "#ff86ad", "#8fe0ff"][j % 3] }); c.restore(); } c.translate(x, cy); c.rotate(Math.sin(now / 70) * 0.22); if (ok(im)) c.drawImage(im, -48 * z, -48 * z, 96 * z, 96 * z); }
+      c.restore(); return;
+    }
+    // แสงหมุนหลังหีบ
+    const cy = y - 46 * z; c.save(); c.translate(x, cy); c.rotate(now / 1800); for (let j = 0; j < 10; j++) { c.rotate(0.6283); c.fillStyle = `rgba(255,226,120,${0.26 + 0.4 * Math.exp(-t * 3)})`; c.beginPath(); c.moveTo(0, 0); c.lineTo(-11 * z, -88 * z); c.lineTo(11 * z, -88 * z); c.closePath(); c.fill(); } c.restore();
+    if (t < 0.75) { // คลื่นกระแทก ฝุ่น และแสงวาบ
+      const q = t / 0.75, r = (50 + 210 * (1 - (1 - q) ** 3)) * z; c.globalAlpha = 1 - q; c.lineWidth = 16 * (1 - q) + 2; c.strokeStyle = "#fff"; c.beginPath(); c.ellipse(x, y, r, r * 0.3, 0, 0, 7); c.stroke(); for (let j = 0; j < 14; j++) { const a = j * 0.449, d = r * (0.7 + (j % 3) * 0.13); c.globalAlpha = (1 - q) * 0.8; c.fillStyle = j % 2 ? "#fff6e0" : "#e9d9c4"; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.3 - q * 34 * z, (20 - (j % 3) * 4) * (1 - q * 0.6) * z, 0, 7); c.fill(); }
+      if (t < 0.22) { const R = 170 * z, f = c.createRadialGradient(x, cy, 0, x, cy, R); f.addColorStop(0, "#fffde8"); f.addColorStop(1, "rgba(255,240,170,0)"); c.globalAlpha = 1 - t / 0.22; c.fillStyle = f; c.fillRect(x - R, cy - R, R * 2, R * 2); } c.globalAlpha = 1; }
+    c.fillStyle = "rgba(60,30,80,.28)"; c.beginPath(); c.ellipse(x, y, 46 * z, 14 * z, 0, 0, 7); c.fill();
+    const hop = t < 0.95 ? Math.abs(Math.sin((t * Math.PI) / 0.32)) * 78 * Math.exp(-3.6 * t) : Math.abs(Math.sin(now / 260 + x)) * 8, sq = t < 0.16 ? 1 - 0.36 * Math.sin((t / 0.16) * Math.PI) : 1; c.save(); c.translate(x, y + 4 - hop * z); c.scale(2 - sq, sq); if (ok(im)) c.drawImage(im, -48 * z, -96 * z, 96 * z, 96 * z); c.restore();
+    if (t < 1.3) for (let j = 0; j < 18; j++) { const a = -0.25 - (j / 17) * 2.64, v = (270 + (j % 4) * 85) * z; c.save(); c.globalAlpha = Math.min(1, (1.3 - t) * 2.5); c.translate(x + Math.cos(a) * v * t, cy + Math.sin(a) * v * 1.25 * t + 520 * z * t * t); piece(c, { k: j % 3 ? "coin" : "star", r: (9 + (j % 3) * 3) * z, a: t * 9 + j, c: j % 2 ? "#ff86ad" : "#8fe0ff" }); c.restore(); }
+    else for (let j = 0; j < 4; j++) { const q = (now / 1500 + j / 4) % 1; c.save(); c.globalAlpha = Math.sin(q * Math.PI); c.translate(x + Math.sin(j * 2.4 + x) * 56 * z, y - 18 * z - q * 95 * z); piece(c, { k: "star", r: 9 * z, a: q * 4 + j, c: j % 2 ? "#ffd45c" : "#fff" }); c.restore(); }
+    c.restore();
   }
   // โดนช็อต: ตัวไหม้เกรียมแบบการ์ตูน ลอยเป็นวิญญาณจนกว่าจะตอบถูก
   ghost(e, x, y, s, im, now, mine) { const { c } = this, f = Math.sin(now / 420 + x) * 8; c.save(); c.translate(x, y - 22 + f); c.globalAlpha = 0.42; if (ok(im)) c.drawImage(im, -s / 2, -s * 0.97, s, s); c.globalAlpha = 1; c.strokeStyle = "#ffe27a"; c.lineWidth = 7; c.beginPath(); c.ellipse(0, -s * 1.02, s * 0.24, s * 0.07, 0, 0, 7); c.stroke(); c.lineCap = "round"; for (const [w, col] of [[11, "#fff"], [5, "#47285c"]]) { c.strokeStyle = col; c.lineWidth = w; for (const d of [-1, 1]) { const q = s * 0.14, z = s * 0.055, h = -s * 0.56; c.beginPath(); c.moveTo(d * q - z, h - z); c.lineTo(d * q + z, h + z); c.moveTo(d * q + z, h - z); c.lineTo(d * q - z, h + z); c.stroke(); } } c.restore(); for (let j = 0; j < 3; j++) { const t = (now / 1500 + j / 3) % 1; c.globalAlpha = (1 - t) * 0.45; c.fillStyle = "#6c5f80"; c.beginPath(); c.arc(x + Math.sin(j * 4 + now / 500) * 18, y - s * 0.95 - t * 60, 7 + t * 13, 0, 7); c.fill(); } c.globalAlpha = 1; }
