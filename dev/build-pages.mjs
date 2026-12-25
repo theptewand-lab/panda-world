@@ -3,9 +3,9 @@ import { cp, rm, mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 const O = "docs/", rd = (f) => readFile(f, "utf8"); await rm(O, { recursive: true, force: true }); await cp("public", O, { recursive: true }); await rm(O + "_redirects", { force: true });
 const swap = (s, ...r) => { for (const [a, b] of r) { if (!s.includes(a)) throw new Error("build: ไม่พบ " + a.slice(0, 60)); s = s.replaceAll(a, b); } return s; };
 for (const f of ["crypto.js", "p2p.js", "peerjs.min.js", "pin.js", "pin-hash.js"]) await cp("pages/" + f, O + f);
-for (const f of ["game", "roam", "quiz", "powers", "shop", "magic", "chase", "speak", "npc", "day", "games", "camp"]) { let s = (await rd(`lib/${f}.mjs`)).replaceAll('"node:crypto"', '"./crypto.js"').replace(/"\.\/([a-z]+)\.mjs"/g, '"./$1.js"').replaceAll("process.env.DAENQUEST_EVENT || ", ""); await writeFile(`${O}${f}.js`, s); }
+for (const f of ["game", "roam", "quiz", "powers", "shop", "magic", "chase", "speak", "npc", "day", "games", "camp", "tale"]) { let s = (await rd(`lib/${f}.mjs`)).replaceAll('"node:crypto"', '"./crypto.js"').replace(/"\.\/([a-z]+)\.mjs"/g, '"./$1.js"').replaceAll("process.env.DAENQUEST_EVENT || ", ""); await writeFile(`${O}${f}.js`, s); }
 const abs = (s) => s.replaceAll("/img/", "./img/").replaceAll("/fonts/", "./fonts/");
-await writeFile(O + "style.css", abs(await rd("public/style.css"))); for (const f of ["world.js", "roam-play.js", "hold-ui.js"]) await writeFile(O + f, abs(await rd("public/" + f)));
+await writeFile(O + "style.css", abs(await rd("public/style.css"))); for (const f of ["world.js", "roam-play.js", "hold-ui.js", "tale-play.js"]) await writeFile(O + f, abs(await rd("public/" + f)));
 await writeFile(O + "common.js", 'export { Live } from "./p2p.js";\n' + swap(abs(await rd("public/common.js")), ["export class Live {", "class ServerLive {"]));
 await writeFile(O + "play.js", swap(await rd("public/play.js"), ['href="/host"', 'href="./host.html"'], ['"/?code="', '"./?code="'], ['history.replaceState(0, "", "/")', 'history.replaceState(0, "", "./")']));
 await writeFile(O + "host.js", 'import { localApi, saveBackup, loadBackup } from "./p2p.js";\nimport { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js";\n' + swap(await rd("public/host.js"),

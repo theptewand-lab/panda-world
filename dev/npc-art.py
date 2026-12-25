@@ -61,6 +61,29 @@ def leo():
 def ribbit():
     F, B = g("#a9ec7c", "#4aa84c"), "#f2ffd4"
     return pa("M118 226q-46 60 -36 106h196q10 -46 -36 -106z", g("#a07cf0", "#5a3bb0")) + feet(F, 336, 46) + body(F) + el(180, 288, 48, 46, B, 4) + arm(-1, F) + arm(1, F) + pa("M104 222q76 44 152 0l6 26q-82 42 -164 0z", "#fff") + two(lambda d: el(180+d*62, 84, 42, 42, F)) + el(180, 156, 122, 84, F) + el(180, 200, 84, 32, B, 0) + two(lambda d: f'<circle cx="{180+d*62}" cy="86" r="27" fill="#fff" stroke="{K}" stroke-width="5"/><circle cx="{180+d*58}" cy="90" r="18" fill="{K}"/><circle cx="{180+d*58-6}" cy="83" r="7" fill="#fff"/><ellipse cx="{180+d*88}" cy="160" rx="20" ry="13" fill="#ff9bb0"/>') + pa("M112 156q68 54 136 0q-8 60 -68 60t-68 -60z", "#8a2f45") + el(180, 202, 28, 12, "#ff8a96", 0) + pa("M134 58l-12 -50 32 22 26 -28 26 28 32 -22 -12 50z", g("#fff0a0", "#f5b52c")) + el(180, 40, 9, 9, "#ff5a7e", 4)
-for f in (tao, mimi, mole, luna, crab, coco, cotton, sky, biscuit, poppy, leo, ribbit):
+def bear():
+    F, H, A = g("#c98d5c", "#8f5a34"), g("#ffffff", "#ffe3ec"), g("#ff9dbb", "#ee5f92")
+    return two(lambda d: el(180+d*82, 66, 34, 34, F) + el(180+d*82, 68, 17, 17, "#ffc9a8", 4)) + feet(F) + body(F, 280, 82, 66) + pa("M128 236h104l16 82q-68 26 -136 0z", A) + star(180, 284, 20, "#ffd45c") + arm(-1, F, 86) + arm(1, F, 86) + head(F, 146) + pa("M112 74q-22 -44 24 -48q16 -34 60 -16q50 -8 40 38q18 22 -12 32q-56 16 -112 -6z", H) + el(180, 184, 44, 32, "#ffe3c4", 5) + face(146) + nose(170) + pa("M236 292h104l-14 26h-76z", "#8fd0ff") + el(262, 278, 20, 18, "#ff86ad", 6) + el(312, 278, 20, 18, "#ffd45c", 6)
+def owl():
+    F, W = g("#a98ad8", "#6b4aa8"), g("#ffffff", "#dfe9f5")
+    return two(lambda d: pa(f"M{180+d*60} 66q{d*34} -46 {d*52} -44q{d*10} 40 {-d*4} 80z", F)) + feet("#ffb04a", 338, 30) + body(W, 278, 80, 68) + pa("M180 226v106", w=5) + two(lambda d: el(180+d*84, 268, 24, 48, F, 7, -d*16)) + pa("M142 226q-6 62 38 62t38 -62", w=8, s="#3b4a66") + el(180, 294, 14, 14, "#a9d8ff", 5) + head(F, 142, 112, 94) + two(lambda d: el(180+d*46, 146, 50, 50, "#fff8e4", 5)) + face(146, mouth=False, brow=False) + two(lambda d: f'<circle cx="{180+d*46}" cy="146" r="40" fill="none" stroke="#ffc93d" stroke-width="7"/>') + pa("M166 168h28l-14 24z", "#ffb04a", 5)
+def pip():
+    F, B = g("#5a7fc4", "#2c4683"), "#ffffff"
+    return pa("M246 224q56 6 50 60q-4 44 -52 40z", g("#ffe37a", "#f0a92c")) + feet("#ffb04a", 338, 34) + body(F, 274, 84, 72) + el(180, 284, 56, 54, B, 4) + two(lambda d: el(180+d*88, 268, 18, 42, F, 7, -d*24)) + head(F, 140, 112, 98) + two(lambda d: el(180+d*40, 156, 50, 52, B, 0)) + pa("M126 128q26 -34 54 -4q28 -30 54 4", w=0) + face(146, mouth=False, brow=False) + pa("M160 168q20 -14 40 0q-6 24 -20 26q-14 -2 -20 -26z", "#ffb04a", 5) + pa("M96 70q84 -62 168 0l10 22q-94 -30 -188 0z", "#ff6f91") + pa("M58 268l44 -12 40 14 -2 50 -40 -14 -42 12z", "#fff3c9", 5) + pa("M102 256v50", w=3) + pa("M72 296q14 -20 30 -10t28 -4", w=4, s="#ee5f92")
+def boo():
+    F, P = g("#ffffff", "#cfd9ff"), g("#a07cf0", "#6a45c4")
+    return pa("M68 176q0 -138 112 -138t112 138v132q-14 34 -38 8q-18 -22 -36 6q-18 28 -38 4q-20 24 -38 -4q-18 -28 -36 -6q-24 26 -38 -8z", F) + face(150) + pa("M118 226h124v84h-124z", P) + pa("M134 226v84", w=4) + star(196, 268, 22, "#ffd45c") + two(lambda d: el(180+d*70, 262, 22, 17, F, 6, d*18)) + pa("M208 44q10 -34 44 -28q-8 32 -44 28zM208 44q-32 -22 -44 6q18 20 44 -6z", "#ff86ad", 6)
+def ruby():
+    F, D, J = g("#f08a4b", "#c24f22"), "#5a2f2a", g("#ff86ad", "#b83fd0")
+    return pa("M240 322q92 12 84 -74q-6 -52 -44 -40q-26 10 -10 40q12 34 -30 40z", F) + pa("M316 236l-36 14M322 272l-44 2", w=12, s="#8a3416") + two(lambda d: pa(f"M{180+d*48} 72q{d*22} -58 {d*68} -50q{d*16} 40 {-d*10} 88z", F) + el(180+d*92, 58, 15, 20, "#fff", 0, d*30)) + feet(D) + body(J, 278, 76, 64) + pa("M180 226v104", w=5) + star(144, 274, 13, "#ffd45c", 4) + star(216, 288, 13, "#ffd45c", 4) + arm(-1, J) + arm(1, J) + head(F) + two(lambda d: el(180+d*66, 164, 38, 30, "#fff3e4", 0) + el(180+d*48, 108, 20, 12, "#fff3e4", 0)) + el(180, 184, 38, 28, "#fff3e4", 0) + face(146, brow=False) + nose(168) + pa("M76 138q-4 -116 104 -116t104 116", w=17, s=K) + pa("M76 138q-4 -116 104 -116t104 116", w=7, s="#8fd0ff") + two(lambda d: el(180+d*108, 148, 20, 32, "#8fd0ff")) + pa("M262 232h36v60h-36z", "#47285c", 6) + pa("M269 241h22v38h-22z", "#a9e8ff", 0)
+import sys, os, tempfile
+def png(svg): # rsvg-convert ถ้ามี ไม่มีก็ใช้ sips ที่มากับ macOS
+    import shutil
+    if shutil.which("rsvg-convert"): return subprocess.run(["rsvg-convert"], input=svg.encode(), stdout=subprocess.PIPE, check=True).stdout
+    with tempfile.TemporaryDirectory() as t:
+        a, b = os.path.join(t, "a.svg"), os.path.join(t, "a.png"); open(a, "w").write(svg); subprocess.run(["sips", "-s", "format", "png", a, "--out", b], check=True, stdout=subprocess.DEVNULL); return open(b, "rb").read()
+# ใส่ชื่อต่อท้ายเพื่อวาดเฉพาะตัว เช่น python3 dev/npc-art.py bear owl  (ห้าตัวหลังเป็นรูปชั่วคราว ถ้ามีรูปจริงแล้วอย่าวาดทับ)
+ALL = (tao, mimi, mole, luna, crab, coco, cotton, sky, biscuit, poppy, leo, ribbit)
+for f in ([globals()[x] for x in sys.argv[1:]] or ALL):
     D = []; b = f(); svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 388 388" width="720" height="720"><defs>{"".join(D)}</defs>{b}</svg>'
-    im = Image.open(io.BytesIO(subprocess.run(["rsvg-convert"], input=svg.encode(), stdout=subprocess.PIPE, check=True).stdout)); bb = im.getbbox(); im = im.crop(bb); s = 356 / max(im.size); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); o = Image.new("RGBA", (360, 360)); o.paste(im, ((360 - im.width) // 2, 358 - im.height)); o.save(f"public/img/npc-{f.__name__}.webp", quality=88, method=6)
+    im = Image.open(io.BytesIO(png(svg))).convert("RGBA"); bb = im.getbbox(); im = im.crop(bb); s = 356 / max(im.size); im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); o = Image.new("RGBA", (360, 360)); o.paste(im, ((360 - im.width) // 2, 358 - im.height)); o.save(f"public/img/npc-{f.__name__}.webp", quality=88, method=6)
