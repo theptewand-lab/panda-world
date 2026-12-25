@@ -322,3 +322,10 @@ dialog.wide{width:min(1180px,96vw);max-width:none}.gr-top{display:flex;flex-wrap
 .bs-perks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.bs-perks span{background:#fff3c9;border:2px solid var(--ink);border-radius:12px;padding:0 10px;font-weight:700;font-size:15px}
 .p-play .p-ans.one{flex:none;grid-template-columns:1fr;grid-template-rows:auto}.p-ans.one .ans{min-height:64px;opacity:1}.p-play .bs-chg{flex:1 1 104px;max-height:300px;align-content:center}.p-play .bs-trick{font-size:15px;gap:8px;padding:3px 12px;border-width:3px;text-align:center}.p-play .bs-trick img{height:26px;width:26px}
 @media(prefers-reduced-motion:reduce){.bs-lines,.bs-body,.bs-pet .sprite,.bs-pet>i,.bs-gauge,.bs-chg,.bs-trick{animation:none!important}}
+
+/* เวทสองปุ่ม โจมตีกับป้องกัน */
+.r-cast.def{margin-left:82px}.r-cast img{width:34px;height:34px;object-fit:contain}.r-cast.atk{background:#ffe9e4}.r-cast.def{background:#e4f1ff}.r-cast.atk.full{background:linear-gradient(160deg,#fff,#ff8d7a)}.r-cast.def.full{background:linear-gradient(160deg,#fff,#7cc4ff)}.spl img{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+@media(max-height:480px) and (orientation:landscape){.r-cast.def{margin-left:62px}.r-cast img{width:24px;height:24px}}
+.qr-room{text-align:center;font-weight:700;font-size:18px;margin:0}.qr-room b{background:var(--butter);border:3px solid var(--ink);border-radius:12px;padding:0 12px;letter-spacing:2px}.scan .p-title{font-size:22px;line-height:1.25}.join{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3}
+.join{background:var(--butter)}.spl img{display:inline-block;margin:0 4px 0 0}
+@media(max-height:480px){.join{position:static}}

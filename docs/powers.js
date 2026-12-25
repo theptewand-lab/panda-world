@@ -1,6 +1,6 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=733233c635";
-import { GOODS, order } from "./shop.js?v=733233c635";
+import { randomInt } from "./crypto.js?v=26ca4ca5e8";
+import { GOODS, order } from "./shop.js?v=26ca4ca5e8";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -16,7 +16,7 @@ export const Powers = {
   },
   resume() {
     const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.event) s.event.end += dt;
-    for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "nap", "peace", "hide", "until", "land", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
+    for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "nap", "peace", "ward", "hide", "until", "land", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
     this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); this.ranking(); this.save?.(this);
   },
   remain() { return this.s.end - (this.s.hold?.at ?? Date.now()); },

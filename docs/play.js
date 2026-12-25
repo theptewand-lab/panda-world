@@ -1,7 +1,7 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=733233c635";
-import { FX } from "./fx.js?v=733233c635";
-import { SPELL } from "./spell.js?v=733233c635";
-import { RoamUI } from "./roam-play.js?v=733233c635";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=26ca4ca5e8";
+import { FX } from "./fx.js?v=26ca4ca5e8";
+import { SPELL, DESC } from "./spell.js?v=26ca4ca5e8";
+import { RoamUI } from "./roam-play.js?v=26ca4ca5e8";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -22,15 +22,15 @@ const front = () => (fromQR || location.hash === "#play" ? joinScreen() : splash
 window.addEventListener("hashchange", () => { if (!live) front(); });
 function joinScreen(err = "") {
   world?.stop(); world = null;
-  live?.stop(); live = null; key = ""; S = null; sound.music(false);
-  app.innerHTML = `<div class="scene bg-world"><form class="p-wrap" novalidate>
+  live?.stop(); live = null; key = ""; S = null; sound.music(false); const scan = fromQR && me.code.length === 6 && !err; // สแกนมาแล้วรู้รหัสห้อง เหลือแค่ใส่ชื่อ เลือกฮีโร่ แล้วเข้าเล่น
+  app.innerHTML = `<div class="scene bg-world"><form class="p-wrap ${scan ? "scan" : ""}" novalidate>
     ${panda("wave", "bob")}<div class="card stack"><h1 class="p-title">Teacher Athens<br>the Panda World</h1>
-    <label class="stack" style="gap:4px">รหัสห้อง<input class="field code-in" name="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(me.code)}"></label>
+    ${scan ? `<p class="qr-room">ห้อง <b>${esc(me.code)}</b></p><input type="hidden" name="code" value="${esc(me.code)}">` : `<label class="stack" style="gap:4px">รหัสห้อง<input class="field code-in" name="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(me.code)}"></label>`}
     <label class="stack" style="gap:4px">ชื่อที่ครูจำได้<input class="field" name="name" maxlength="18" autocomplete="nickname" style="text-align:center" value="${esc(me.name)}"></label>
     <div class="heroes" role="radiogroup" aria-label="เลือกฮีโร่">${Object.keys(HERO).map((h) => `<button type="button" role="radio" data-h="${h}" aria-checked="${h === me.hero}" aria-label="${HERO[h][0]}">${heroImg(h)}</button>`).join("")}</div>
-    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big">เข้าห้องผจญภัย</button></div></form>${fromQR ? "" : `<a class="btn plain teach back" href="#">หน้าแรก</a>`}</div>`;
+    <p id="perk"></p><p class="err" role="alert">${esc(err)}</p><button class="btn big join">เข้าห้องผจญภัย</button></div></form>${fromQR ? "" : `<a class="btn plain teach back" href="#">หน้าแรก</a>`}</div>`;
   $(".p-wrap>img").style.cssText = "height:min(150px,20vh);margin-bottom:-26px;z-index:1";
-  const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}<br><span class="spl" style="--c:${SPELL[me.hero][2]}">เวท ${SPELL[me.hero][0]}</span><br>${SPELL[me.hero][1]}<br><small>เลเวลสูงขึ้น เวทแรงขึ้นถึง 5 ดาว<br>เลเวล 5 ขึ้นไป เวทลดเลเวลเพื่อนได้</small>`); perk();
+  const perk = () => ($("#perk").innerHTML = `<b>${HERO[me.hero][0]}</b><br>${HERO[me.hero][1]}<br>${["โจมตี", "ป้องกัน"].map((t, i) => `<span class="spl" style="--c:${SPELL[me.hero][2]}">${item(i ? "shield" : "sword")}${t} ${SPELL[me.hero][i]}</span><br>${DESC[me.hero][i]}<br>`).join("")}<small>เลเวลสูงขึ้น เวทแรงขึ้นถึง 5 ดาว<br>เลเวล 5 ขึ้นไป เวทโจมตีลดเลเวลเพื่อนได้</small>`); perk();
   $$("[data-h]").forEach((b) => (b.onclick = () => { me.hero = b.dataset.h; $$("[data-h]").forEach((x) => x.setAttribute("aria-checked", x === b)); perk(); }));
   $("form").onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target), code = f.get("code").replace(/\D/g, ""); me.name = f.get("name").trim();

@@ -1,10 +1,10 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=733233c635";
-import { Room } from "./game.js?v=733233c635";
-import { Powers } from "./powers.js?v=733233c635";
-import { Speak } from "./speak.js?v=733233c635";
-import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=733233c635";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=733233c635";
+import { randomInt } from "./crypto.js?v=26ca4ca5e8";
+import { Room } from "./game.js?v=26ca4ca5e8";
+import { Powers } from "./powers.js?v=26ca4ca5e8";
+import { Speak } from "./speak.js?v=26ca4ca5e8";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=26ca4ca5e8";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=26ca4ca5e8";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
@@ -50,7 +50,7 @@ export class Roam extends Room {
   speed(e, now = Date.now()) { if (this.s.hold) return this.chaseSpeed(e); if (e.mon) return 55; if (e.box || e.trap || this.busy(e.pid)) return 0; if (e.ice > now || e.slip > now || e.nap > now) return 0; return 230 * (this.s.players[e.pid]?.hero === "ninja" ? 1.2 : 1) * (e.boots > now ? 1.65 : 1) * (e.snail > now ? 0.4 : 1); }
   at(e, now = Date.now()) { const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy), k = d ? Math.min(1, ((now - e.t0) / 1000) * e.sp / d) : 1; return [e.x + dx * k, e.y + dy * k]; }
   rebase(e, tx = e.tx, ty = e.ty) { const now = Date.now();[e.x, e.y] = this.at(e, now); e.t0 = now; const lab = e.map === "run"; e.tx = lab ? clamp(tx, FX0, FX1) : clamp(tx, X0, X1); e.ty = lab ? clamp(ty, FY0, FY1) : clamp(ty, Y0, Y1); e.sp = this.speed(e, now); this.dirty.add(e); }
-  flags(e) { const n = Date.now(); if (this.chasing) return this.chaseFlags(e); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0) | (e.peace > n ? 256 : 0) | (this.s.players[e.pid]?.streak >= 3 ? 512 : 0) | (e.nap > n ? 1024 : 0) | ((rankOf(this.s.players[e.pid]) - 1) << 11) | (this.s.players[e.pid]?.curse ? 16384 : 0); }
+  flags(e) { const n = Date.now(); if (this.chasing) return this.chaseFlags(e); return (this.busy(e.pid) ? 1 : 0) | (e.ice > n ? 2 : 0) | (e.snail > n ? 4 : 0) | (e.boots > n ? 8 : 0) | (this.s.players[e.pid]?.shield ? 16 : 0) | (e.slip > n ? 32 : 0) | (e.wand > n ? 64 : 0) | (this.quests.get(e.pid)?.kind === "duel" ? 128 : 0) | (e.peace > n ? 256 : 0) | (this.s.players[e.pid]?.streak >= 3 ? 512 : 0) | (e.nap > n ? 1024 : 0) | ((rankOf(this.s.players[e.pid]) - 1) << 11) | (this.s.players[e.pid]?.curse ? 16384 : 0) | (e.ward > n ? 65536 : 0); }
   pack(e) { const [x, y] = this.at(e); return [e.id, Math.round(x), Math.round(y), Math.round(e.tx), Math.round(e.ty), Math.round(e.sp), e.pid ? this.flags(e) : 0]; }
   card(e) { const p = this.s.players[e.pid]; return e.trap ? { id: e.id, map: e.map, b: 1 } : e.box ? { id: e.id, map: e.map, c: 1, d: Math.max(0, e.land - Date.now()) } : e.mon ? { id: e.id, map: e.map, m: 1 } : { id: e.id, map: e.map, n: p.name, h: p.hero }; }
   shown(map) { return [...this.ents.values()].filter((e) => (!map || e.map === map) && !e.hide); }
@@ -111,7 +111,7 @@ export class Roam extends Room {
   all(m) { const x = JSON.stringify(m); for (const w of [...this.socks.values(), ...this.hosts]) if (w.readyState === 1) w.send(x); }
   feed(text, k) { this.hostsSend({ t: "feed", text, k }); }
   ranking() { const r = this.ranks(), hide = this.remain() < 60e3; this.hostsSend({ t: "rank", left: this.remain(), n: r.filter((p) => p.on).length, hide, top: hide ? [] : r.slice(0, 8).map((p) => ({ name: p.name, hero: p.hero, score: score(p), lv: lvOf(p) })), stats: this.base().stats }); const top = !hide && r[0] && score(r[0]) > 0 ? "p" + r[0].id : null; if (top !== this.crown) { const now = Date.now(); if (top && this.crown && now > (this.shoutAt || 0)) { this.shoutAt = now + 18e3; this.shout(r[0], "ขึ้นนำเป็นที่ 1!"); } this.crown = top; this.all({ t: "crown", id: top }); } r.forEach((p, i) => { if (p.rank !== i + 1) { p.rank = i + 1; const pid = Object.keys(this.s.players).find((k) => this.s.players[k] === p); this.tell(pid, { t: "rk", rank: i + 1, of: r.length }); } }); }
-  me(pid) { const p = this.s.players[pid], e = this.ent(pid), n = Date.now(); if (!p) return; this.levelCheck(pid, p); this.tell(pid, { t: "me", sr: rankOf(p), curse: p.curse ?? null, gold: p.gold, xp: p.xp, lv: lvOf(p), score: score(p), rank: p.rank ?? this.ranks().indexOf(p) + 1, of: this.list().length, shield: p.shield, edge: p.edge, luck: p.luck, bag: p.bag ?? [], streak: p.streak, mana: p.mana || 0, lens: !!p.lens, mirror: !!p.mirror, key: !!p.key, fx: e ? { boots: Math.max(0, (e.boots || 0) - n), snail: Math.max(0, (e.snail || 0) - n), ice: Math.max(0, (e.ice || 0) - n), peace: Math.max(0, (e.peace || 0) - n) } : {} }); }
+  me(pid) { const p = this.s.players[pid], e = this.ent(pid), n = Date.now(); if (!p) return; this.levelCheck(pid, p); this.tell(pid, { t: "me", sr: rankOf(p), curse: p.curse ?? null, gold: p.gold, xp: p.xp, lv: lvOf(p), score: score(p), rank: p.rank ?? this.ranks().indexOf(p) + 1, of: this.list().length, shield: p.shield, edge: p.edge, luck: p.luck, bag: p.bag ?? [], streak: p.streak, mana: p.mana || 0, lens: !!p.lens, mirror: !!p.mirror, key: !!p.key, fx: e ? { boots: Math.max(0, (e.boots || 0) - n), snail: Math.max(0, (e.snail || 0) - n), ice: Math.max(0, (e.ice || 0) - n), peace: Math.max(0, (e.peace || 0) - n), ward: Math.max(0, (e.ward || 0) - n) } : {} }); }
 
   // ---------- คำถามและดวล ----------
   // สลับตัวเลือกใหม่ทุกครั้งที่ถาม คู่ดวลเห็นลำดับเดียวกัน
@@ -177,7 +177,7 @@ export class Roam extends Room {
   }
   giveChest(pid, gold, mult, again = true) { const p = this.s.players[pid]; if (!gold && p.key) { p.key = false; gold = true; this.me(pid); } this.chests.set(pid, { gold, mult, box: [0, 1, 2].map(() => this.rollBox(gold, again, p.hero === "fairy")), until: Date.now() + 25e3 }); return gold; }
   // โล่กันหนึ่งครั้ง กระจกสะท้อนกลับ
-  guard(vid) { const v = this.s.players[vid]; if (v.mirror) { v.mirror = false; this.me(vid); return "mirror"; } if (v.shield > 0) { v.shield--; this.me(vid); return "shield"; } return null; }
+  guard(vid) { const v = this.s.players[vid]; if (this.ent(vid)?.ward > Date.now()) { this.fx(vid, "ward", 0); return "shield"; } if (v.mirror) { v.mirror = false; this.me(vid); return "mirror"; } if (v.shield > 0) { v.shield--; this.me(vid); return "shield"; } return null; }
   bounce(pid, vid) { const p = this.s.players[pid], v = this.s.players[vid], n = Math.min(60, Math.round(p.gold * 0.15)); p.gold -= n; v.gold += n; this.me(vid); this.tell(vid, { t: "say", k: "mirror", text: `กระจกสะท้อน ${p.name} กลับ ได้ ${n} เหรียญ` }); this.feed(`${v.name} ใช้กระจกสะท้อน ${p.name}`, "mirror"); return n; }
   near(pid) { const m = this.ent(pid)?.map; return [...this.ents.values()].filter((e) => e.pid && e.pid !== pid && e.map === m).map((e) => e.pid); }
   foes(pid) { const now = Date.now(), c = Object.entries(this.s.players).filter(([i, p]) => i !== pid && p.on && p.gold > 0 && (this.ent(i)?.robbed || 0) < now); for (let i = c.length - 1; i > 0; i--) { const j = randomInt(i + 1); [c[i], c[j]] = [c[j], c[i]]; } return c.slice(0, 6).map(([, p]) => ({ id: p.id, name: p.name, hero: p.hero, gold: p.gold })).sort((a, b) => b.gold - a.gold); }
@@ -265,7 +265,7 @@ export class Roam extends Room {
   // ---------- เชื่อมต่อกับห้อง ----------
   msg(pid, m) {
     if (!this.playing) return; const e = this.ent(pid);
-    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "tap") return this.bossTap(pid, m.n); if (m.t === "cast") return this.cast(pid); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
+    if (m.t === "boss") return this.bossAnswer(pid, m.c); if (m.t === "tap") return this.bossTap(pid, m.n); if (m.t === "cast") return this.cast(pid, m.k); if (m.t === "clap") return this.clap(); if (m.t === "mic") return this.micState(pid, m.v); if (m.t === "spoke") return this.spoke(pid, m.alts);
     if (m.t === "emo" && e && !this.s.hold && Number.isInteger(m.i) && m.i >= 0 && m.i < 6 && Date.now() > (e.emoAt || 0)) { e.emoAt = Date.now() + 1500; this.near2(e.map, { t: "emo", id: e.id, i: m.i }); }
     if (m.t === "shop") this.shopOpen(pid); if (m.t === "buy" && typeof m.k === "string") this.shopPick(pid, m.k); if (m.t === "say") this.shopSay(pid, m.i); if (m.t === "leave") this.shopClose(pid);
     if (m.t === "go" && e && Number.isFinite(m.x) && Number.isFinite(m.y) && (!this.busy(pid) || this.chaseSpeed(e))) this.rebase(e, m.x, m.y);

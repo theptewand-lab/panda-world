@@ -1,29 +1,24 @@
 // ภาพเวทของฮีโร่แต่ละตัว: วงเวทตอนร่าย แล้วตามด้วยเอฟเฟกต์เฉพาะตัว (กติกาอยู่ใน lib/magic.mjs)
 import { piece } from "./fx.js";
-export const SPELL = { // ชื่อเวท, ผล, สีหลัก, สีรอง
-  knight: ["Holy Shield", "ได้โล่ และมอบโล่ให้เพื่อนใกล้ตัว", "#ffd45c", "#fff6cf"], mage: ["Meteor Storm", "ดาวตกใส่เพื่อนใกล้ตัว 3 คน เก็บเหรียญที่ร่วง", "#b06bff", "#ff8fe0"],
-  archer: ["Arrow Rain", "ข้อถัดไปตัดตัวเลือกผิด และเหรียญสองเท่า", "#54e08a", "#e8ffb0"], healer: ["Healing Light", "แก้ของแกล้งและแจกเหรียญทั้งแมพ", "#ff9dc4", "#fff"],
-  hunter: ["Treasure Call", "ขุดหีบสมบัติขึ้นมาเปิดได้เลย", "#ffb52e", "#ffe88a"], alchemist: ["Magic Bubbles", "ตอบถูกข้อถัดไป เหรียญสองเท่า แบ่งเพื่อนด้วย", "#8d6bff", "#6df0c2"],
-  tamer: ["Dragon Fire", "เรียกมังกรมาไล่มอนสเตอร์ เก็บเหรียญ", "#ff6a3c", "#ffd45c"], bard: ["Sweet Lullaby", "เพื่อนใกล้ตัวหลับไป 4 วินาที", "#5fb8ff", "#ffd0f0"],
-  ninja: ["Shadow Twins", "วิ่งเร็ว และไม่มีใครท้าดวลเราได้", "#7b61c9", "#ff6b81"], pirate: ["Ocean Cannon", "ยิงคนที่เหรียญเยอะสุดในแมพ", "#2fb7d9", "#d9fbff"],
-  inventor: ["Magic Portal", "ไอเทมดีสองชิ้นออกมาจากประตู", "#28d3c0", "#ffb35c"], fairy: ["Golden Stardust", "หีบใบถัดไปเป็นหีบทอง และได้พลัง", "#ff9ee6", "#fff2a8"],
-  samurai: ["Thunder Slash", "ดวลชนะครั้งหน้าได้สองเท่า และได้เหรียญ", "#ffc928", "#fff7a8"], chrono: ["Time Rewind", "ย้อนเวลา ได้มานาคืนและได้พลัง", "#4f7dff", "#ffd98a"],
-  chef: ["Sweet Feast", "ได้เหรียญ วิ่งเร็ว เลี้ยงเพื่อนใกล้ตัวด้วย", "#ff7f9f", "#fff0d0"], frost: ["Frozen Kingdom", "แช่แข็งเพื่อนใกล้ตัว และได้โล่", "#59c8ff", "#eafaff"],
+export const SPELL = { // เวทโจมตี, เวทป้องกัน (ตรงกับ SPELLS ใน lib/magic.mjs), สีหลัก, สีรอง
+  knight: ["Royal Charge", "Holy Shield", "#ffd45c", "#fff6cf"], mage: ["Meteor Storm", "Mana Barrier", "#b06bff", "#ff8fe0"], archer: ["Arrow Rain", "Eagle Eye", "#54e08a", "#e8ffb0"], healer: ["Dazzling Light", "Healing Light", "#ff9dc4", "#fff"],
+  hunter: ["Net Trap", "Treasure Call", "#ffb52e", "#ffe88a"], alchemist: ["Slime Bomb", "Magic Bubbles", "#8d6bff", "#6df0c2"], tamer: ["Dragon Fire", "Dragon Scales", "#ff6a3c", "#ffd45c"], bard: ["Sweet Lullaby", "Brave Song", "#5fb8ff", "#ffd0f0"],
+  ninja: ["Shuriken Storm", "Shadow Twins", "#7b61c9", "#ff6b81"], pirate: ["Ocean Cannon", "Iron Ship", "#2fb7d9", "#d9fbff"], inventor: ["Robot Magnet", "Magic Portal", "#28d3c0", "#ffb35c"], fairy: ["Pixie Trick", "Golden Stardust", "#ff9ee6", "#fff2a8"],
+  samurai: ["Thunder Slash", "Iron Stance", "#ffc928", "#fff7a8"], chrono: ["Slow Time", "Time Rewind", "#4f7dff", "#ffd98a"], chef: ["Chili Bomb", "Sweet Feast", "#ff7f9f", "#fff0d0"], frost: ["Frozen Kingdom", "Ice Wall", "#59c8ff", "#eafaff"],
 };
-// สิ่งที่เวทได้เพิ่มเมื่อขึ้นเป็น 2, 3, 4, 5 ดาว
+// คำอธิบาย [โจมตี, ป้องกัน] เวทป้องกันทุกตัวได้เกราะเวทด้วย
+export const DESC = {
+  knight: ["พุ่งชนเพื่อนใกล้ตัวล้ม", "ได้โล่ และมอบโล่ให้เพื่อนใกล้ตัว"], mage: ["ดาวตกใส่เพื่อนใกล้ตัว เก็บเหรียญที่ร่วง", "ได้กระจกสะท้อน"], archer: ["ฝนธนูใส่เพื่อนหลายคน เก็บเหรียญ", "ตัดตัวเลือกผิด และเหรียญสองเท่า"], healer: ["แสงจ้าจนเพื่อนเดินไม่ได้", "แก้ของแกล้งและแจกเหรียญทั้งแมพ"],
+  hunter: ["ตาข่ายจับเพื่อนใกล้ตัว", "ขุดหีบสมบัติขึ้นมาเปิดได้เลย"], alchemist: ["สไลม์ทำเพื่อนเดินช้า", "เหรียญสองเท่า แบ่งเพื่อนด้วย"], tamer: ["มังกรพ่นไฟใส่เพื่อนและมอนสเตอร์", "ได้โล่เกล็ดมังกร และเหรียญ"], bard: ["กล่อมเพื่อนใกล้ตัวให้หลับ", "แบ่งเกราะให้เพื่อน และวิ่งเร็ว"],
+  ninja: ["ดาวกระจายใส่คนที่เหรียญเยอะ", "วิ่งเร็ว และไม่มีใครท้าดวลเราได้"], pirate: ["ยิงคนที่เหรียญเยอะสุดในแมพ", "ได้โล่ และวิ่งเร็ว"], inventor: ["แม่เหล็กดูดเหรียญเพื่อน", "ไอเทมดีออกมาจากประตูมิติ"], fairy: ["เสกเพื่อนเป็นเยลลี่", "หีบใบถัดไปเป็นหีบทอง และได้พลัง"],
+  samurai: ["ฟันสายฟ้าเก็บเหรียญ และดวลแรงขึ้น", "ได้กระจกสะท้อน และเหรียญ"], chrono: ["ทำเพื่อนใกล้ตัวเดินช้า", "แก้ของแกล้ง ได้มานาและพลังคืน"], chef: ["พริกระเบิด เพื่อนเผ็ดจนหนีไปแมพอื่น", "แก้ของแกล้ง วิ่งเร็ว เลี้ยงเพื่อนด้วย"], frost: ["แช่แข็งเพื่อนใกล้ตัว", "ได้โล่น้ำแข็ง และเหรียญ"],
+};
 export const STEPS = [1, 3, 5, 7, 10];
-export const UP = {
-  knight: ["ได้เหรียญเพิ่มด้วย", "ได้โล่ 2 อัน", "วงกว้างขึ้น เหรียญมากขึ้น", "ได้กระจกสะท้อนด้วย"], mage: ["ดาวตกแรงขึ้น", "โดนเพื่อน 4 คน", "ดาวตกแรงขึ้นอีก", "โดนเพื่อน 5 คน"],
-  archer: ["เหรียญสองเท่า 2 ข้อ", "โบนัสเหรียญมากขึ้น", "สองเท่า 3 ข้อ และได้ดาบวิเศษ", "โบนัสเหรียญมากขึ้น"], healer: ["แจกเพื่อนคนละ 20", "แจกเพื่อนคนละ 25", "คนละ 30 และแจกโล่ด้วย", "แจกเพื่อนคนละ 35"],
-  hunter: ["เหรียญในหีบมากขึ้น", "เหรียญในหีบมากขึ้นอีก", "ขุดได้หีบทอง", "หีบทองเหรียญเยอะสุด"], alchemist: ["เหรียญสองเท่า 3 ข้อ", "เหรียญสองเท่า 4 ข้อ", "5 ข้อ แบ่งเพื่อนคนละ 2", "เหรียญสองเท่า 6 ข้อ"],
-  tamer: ["ไล่มอนสเตอร์ 4 ตัว", "ไล่มอนสเตอร์ 5 ตัว", "ไล่มอนสเตอร์ 6 ตัว", "ไล่มอนสเตอร์ 7 ตัว"], bard: ["หลับ 4.5 วินาที", "หลับ 5 วินาที", "หลับ 5.5 วินาที", "หลับ 6 วินาที"],
-  ninja: ["กันดวล 40 วินาที", "กันดวล 50 วินาที", "60 วินาที และได้โล่", "กันดวล 70 วินาที"], pirate: ["ยิงแรงขึ้น", "ยิงได้ 2 คน", "ยิงแรงขึ้นอีก", "ยิงได้ 3 คน"],
-  inventor: ["ได้เหรียญเพิ่มด้วย", "ไอเทม 3 ชิ้น", "เหรียญมากขึ้น", "ได้กุญแจทองด้วย"], fairy: ["ได้ 80 พลัง", "ได้ยาโชคดีด้วย", "ได้ 120 พลัง", "ได้แว่นขยายด้วย"],
-  samurai: ["เหรียญมากขึ้น", "วิ่งเร็วขึ้นด้วย", "ได้โล่ด้วย", "ได้แว่นขยายด้วย"], chrono: ["ได้ 80 พลัง", "ได้มานาคืน 2 ดวง", "120 พลัง และวิ่งเร็ว", "ได้ 140 พลัง"],
-  chef: ["วิ่งเร็วนานขึ้น", "ได้ยาโชคดีด้วย", "เหรียญมากขึ้น", "ได้กุญแจทองด้วย"], frost: ["แช่แข็ง 3.5 วินาที", "แช่แข็ง 4 วินาที", "แช่แข็ง 4.5 วินาที", "5 วินาที และได้กระจก"],
-};
+export const up = (r) => `เวทโจมตีแรงขึ้น<br>เกราะเวทนาน ${6 + 2 * r} วินาที`;
+// เวทที่ใช้ภาพประจำตัวเดิม ที่เหลือวาดด้วย shots() กับ dome()
+const NATIVE = { mage: "atk", archer: "atk", tamer: "atk", bard: "atk", pirate: "atk", samurai: "atk", frost: "atk" }, native = (f) => (NATIVE[f.h] ?? "def") === (f.k || NATIVE[f.h] || "def");
 // ความสามารถ Level Down ที่ทุกตัวละครปลดได้
-export const DOWN = { 3: "ปลดล็อก Level Down! เวทลดเลเวลเพื่อน 1 ขั้น", 5: "Level Down แรงขึ้น ลด 2 ขั้น" };
+export const DOWN = { 3: "ปลดล็อก Level Down! เวทโจมตีลดเลเวลเพื่อน 1 ขั้น", 5: "Level Down แรงขึ้น ลด 2 ขั้น" };
 export const stars = (r) => "★".repeat(r);
 export const BOOM_MS = 2200;
 const TAU = Math.PI * 2, INK = "#47285c", out = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3, cl = (v) => Math.min(1, Math.max(0, v)), rnd = (i) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
@@ -32,6 +27,28 @@ const ring = (c, x, y, r, w, col, a, flat = 0.36) => { if (r <= 0 || a <= 0) ret
 const glow = (c, x, y, r, col, a) => { if (r <= 0 || a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(0.35, col); g.addColorStop(1, col + "00"); c.globalAlpha = cl(a); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; };
 const star = (c, x, y, r, col, a, rot) => at(c, x, y, () => piece(c, { k: "star", r, a: rot, c: col }), a);
 const text = (c, t, x, y, z, col, a) => { c.save(); c.globalAlpha = cl(a); c.font = `700 ${z}px Mali, sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = z * 0.3; c.strokeStyle = INK; c.fillStyle = col; c.strokeText(t, x, y); c.fillText(t, x, y); c.restore(); };
+const blob = (c, r, col, line = INK, w = 5) => { c.fillStyle = col; c.strokeStyle = line; c.lineWidth = w; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); c.stroke(); };
+const emo = (c, t, z = 46) => { c.font = `${z}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#000"; c.fillText(t, 0, 0); };
+// ของที่ลอยในเวทใหม่ของแต่ละตัว วาดที่จุด 0,0
+const GLYPH = {
+  knight: (c, t, d) => d("item-sword", 0, 0, 74, 1, t), healer: (c, t, d, A) => { blob(c, 17, "#fff", A, 7); c.rotate(t); c.strokeStyle = "#fff3a8"; c.lineWidth = 7; for (let i = 0; i < 8; i++) { c.rotate(TAU / 8); c.beginPath(); c.moveTo(26, 0); c.lineTo(42, 0); c.stroke(); } },
+  hunter: (c, t) => { c.rotate(t * 0.4); for (const [w, col] of [[9, INK], [4, "#fff1cf"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(0, 0, 36, 0, TAU); for (let i = -1; i < 2; i++) { const l = Math.sqrt(36 * 36 - i * i * 324); c.moveTo(i * 18, -l); c.lineTo(i * 18, l); c.moveTo(-l, i * 18); c.lineTo(l, i * 18); } c.stroke(); } },
+  alchemist: (c, t) => { const w = Math.sin(t * 2) * 4; c.fillStyle = "#6fdc6a"; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.ellipse(0, 0, 32 + w, 28 - w, 0, 0, TAU); c.fill(); c.stroke(); c.fillStyle = "#d8ffc9"; c.beginPath(); c.arc(-10, -10, 7, 0, TAU); c.fill(); },
+  ninja: (c, t, d, A, B) => { c.rotate(t * 3); c.fillStyle = B; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); for (let j = 0; j < 8; j++) { const e = (j * TAU) / 8, w = j % 2 ? 11 : 36; c.lineTo(Math.cos(e) * w, Math.sin(e) * w); } c.closePath(); c.fill(); c.stroke(); },
+  inventor: (c, t) => { c.rotate(Math.sin(t) * 0.35); for (const [w, col] of [[26, INK], [17, "#f0476b"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-19, 28); c.lineTo(-19, 0); c.arc(0, 0, 19, Math.PI, 0); c.lineTo(19, 28); c.stroke(); } c.fillStyle = "#fff"; c.fillRect(-27, 15, 17, 12); c.fillRect(10, 15, 17, 12); },
+  fairy: (c, t, d) => d("item-wand", 0, 0, 76, 1, Math.sin(t) * 0.5), chrono: (c, t, d, A, B) => { blob(c, 32, "#fff", INK, 6); c.strokeStyle = A; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(t) * 21, Math.sin(t) * 21); c.moveTo(0, 0); c.lineTo(0, -15); c.stroke(); c.lineCap = "butt"; }, chef: (c, t) => { c.rotate(t); emo(c, "🌶️", 52); },
+  mage: (c, t, d, A, B, i) => star(c, 0, 0, 26, i % 2 ? A : B, 1, t), archer: (c, t, d, A) => { c.rotate(Math.sin(t) * 0.6 - 0.6); c.fillStyle = A; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(-30, 0); c.quadraticCurveTo(0, -26, 30, 0); c.quadraticCurveTo(0, 26, -30, 0); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-22, 0); c.lineTo(18, 0); c.stroke(); },
+  tamer: (c, t, d, A, B, i) => { c.fillStyle = i % 2 ? A : B; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(-24, -20); c.lineTo(24, -20); c.quadraticCurveTo(26, 14, 0, 32); c.quadraticCurveTo(-26, 14, -24, -20); c.fill(); c.stroke(); }, bard: (c, t, d, A, B, i) => { c.font = "700 60px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 9; c.lineJoin = "round"; c.strokeStyle = INK; c.fillStyle = i % 2 ? A : B; const n = i % 2 ? "♪" : "♫"; c.strokeText(n, 0, 0); c.fillText(n, 0, 0); },
+  pirate: (c, t, d, A) => { blob(c, 30, "#8a5a34", INK, 5); blob(c, 17, A, INK, 4); c.rotate(t * 0.5); c.fillStyle = "#ffd45c"; for (let i = 0; i < 6; i++) { c.rotate(TAU / 6); c.fillRect(21, -3, 14, 6); } }, samurai: (c, t, d) => d("item-sword", 0, 0, 78, 1, Math.PI * 0.25),
+  frost: (c, t, d, A) => { const g = c.createLinearGradient(0, -46, 0, 34); g.addColorStop(0, "#fff"); g.addColorStop(1, A); c.fillStyle = g; c.strokeStyle = "#fff"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, -48); c.lineTo(20, -20); c.lineTo(16, 32); c.lineTo(-16, 32); c.lineTo(-20, -20); c.closePath(); c.fill(); c.stroke(); },
+};
+// โดมป้องกันครอบตัวคนร่าย มีของประจำตัวลอยรอบ
+function dome(c, x, y, a, fade, A, B, big, glyph) {
+  const r = out(a * 2.2) * 205 * big, cy = y - 62 * big; if (r <= 0) return; const ball = (i) => { const q = a * 1.7 + (i * TAU) / 8; return [q, x + Math.cos(q) * r * 1.08, cy + 30 * big + Math.sin(q) * r * 0.42]; };
+  if (glyph) for (let i = 0; i < 8; i++) { const [q, px, py] = ball(i); if (Math.sin(q) < 0) at(c, px, py, () => { c.scale(big * 0.9, big * 0.9); glyph(i, q); }, fade); }
+  const g = c.createRadialGradient(x - r * 0.3, cy - r * 0.4, r * 0.05, x, cy, r); g.addColorStop(0, "#ffffffcc"); g.addColorStop(0.55, A + "33"); g.addColorStop(1, A + "bb"); at(c, x, cy, () => { c.translate(-x, -cy); c.fillStyle = g; c.strokeStyle = B; c.lineWidth = 9; c.beginPath(); for (let i = 0; i < 6; i++) { const q = (i * TAU) / 6 + Math.PI / 6; c.lineTo(x + Math.cos(q) * r, cy + Math.sin(q) * r); } c.closePath(); c.fill(); c.stroke(); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke(); }, 0.8 * fade);
+  if (glyph) for (let i = 0; i < 8; i++) { const [q, px, py] = ball(i); if (Math.sin(q) >= 0) at(c, px, py, () => { c.scale(big * 1.15, big * 1.15); glyph(i, q); }, fade); }
+}
 // วงเวทบนพื้น วาดก่อนตัวละคร
 export function circle(c, f, x, y, now, big) {
   const t = (now - f.t) / 1000, [, , A, B] = SPELL[f.h], end = f.boom ? cl(1 - (now - f.boom) / 900) : 1, s = out(t * 2.2) * (f.boom ? 1 + (1 - end) * 0.7 : 1) * (105 + (f.r || 1) * 15) * big, spin = t * 1.7; if (end <= 0) return;
@@ -43,7 +60,7 @@ export function circle(c, f, x, y, now, big) {
 }
 // แสงลอยรอบตัวระหว่างร่าย และเอฟเฟกต์หลังร่ายเสร็จ วาดทับตัวละคร
 export function spell(c, f, x, y, now, big, img) {
-  const [name, , A, B] = SPELL[f.h], draw = (n, a, b, z, al = 1, rot = 0, fx = 1) => { const i = img(n); if (i.complete && i.naturalWidth) at(c, a, b, () => { c.rotate(rot); c.scale(fx, 1); c.drawImage(i, -z / 2, -z / 2, z, z); }, al); };
+  const [atk, def, A, B] = SPELL[f.h], name = f.k ? (f.k === "atk" ? atk : def) : NATIVE[f.h] ? atk : def, draw = (n, a, b, z, al = 1, rot = 0, fx = 1) => { const i = img(n); if (i.complete && i.naturalWidth) at(c, a, b, () => { c.rotate(rot); c.scale(fx, 1); c.drawImage(i, -z / 2, -z / 2, z, z); }, al); };
   if (!f.boom) {
     const t = (now - f.t) / f.ms, g = c.createLinearGradient(0, y - 330 * big, 0, y); g.addColorStop(0, A + "00"); g.addColorStop(1, A); c.globalAlpha = 0.55 * cl(t * 2); c.fillStyle = g; const w = 78 * big * (0.7 + Math.sin(now / 60) * 0.06); c.beginPath(); c.moveTo(x - w, y); c.lineTo(x - w * 1.25, y - 330 * big); c.lineTo(x + w * 1.25, y - 330 * big); c.lineTo(x + w, y); c.fill(); c.globalAlpha = 1;
     for (let i = 0; i < 10 + 6 * (f.r || 1); i++) { const k = (now / 700 + rnd(i)) % 1, q = i * 2.4 + now / 260, r = (1 - k * 0.75) * 125 * big; star(c, x + Math.cos(q) * r, y - k * 210 * big + Math.sin(q) * r * 0.3, (5 + rnd(i + 9) * 8) * big, i % 2 ? A : B, 1 - k, q); }
@@ -53,7 +70,11 @@ export function spell(c, f, x, y, now, big, img) {
   const a = (now - f.boom) / 1000, z = a / (BOOM_MS / 1000), fade = cl((1 - z) * 2.5), to = f.to || [], mid = y - 60;
   if (a < 0.5) glow(c, x, mid, (90 + a * 520) * big, A, 0.9 - a * 1.8); for (const d of [0, 0.16, 0.32, 0.48, 0.64].slice(0, 1 + (f.r || 1))) ring(c, x, y, out((a - d) * 1.3) * (400 + (f.r || 1) * 30), 14 * (1 - a), d ? "#fff" : B, 1.1 - (a - d) * 1.3);
   const many = (n, fn) => { for (let i = 0; i < n; i++) fn(i, rnd(i + 1), rnd(i + 40)); };
-  if (f.h === "knight") { const r = out(a * 1.6) * 300; c.globalAlpha = 0.3 * fade; c.fillStyle = A; c.beginPath(); c.ellipse(x, y, r, r * 0.82, 0, Math.PI, TAU); c.ellipse(x, y, r, r * 0.3, 0, 0, Math.PI); c.fill(); c.globalAlpha = fade; c.strokeStyle = B; c.lineWidth = 9; c.stroke(); c.globalAlpha = 1; for (const [q, w] of [[x, y], ...to]) draw("item-shield", q, w - 90 - out(a * 1.5) * 75, 92 * big * out(a * 3), fade, Math.sin(a * 7) * 0.12); }
+  const own = native(f), G = GLYPH[f.h];
+  if (f.k === "def") dome(c, x, y, a, fade, A, B, big, own ? null : (i, q) => G && G(c, a * 3 + i, draw, A, B, i));
+  if (f.k === "atk" && (!own || f.h === "samurai" || f.h === "archer" || f.h === "bard")) (to.length ? to : own ? [] : [[x - 210, y - 10], [x + 210, y - 10]]).forEach(([px, py], n) => { const lag = own ? 0.25 : 0; for (let j = 0; j < (own ? 1 : 3); j++) { const k = (a - lag - n * 0.07 - j * 0.13) / 0.5; if (k <= 0) continue; if (k < 1 && !own) { const u = k * k * (3 - 2 * k), bx = x + (px - x) * u, by = mid + (py - 55 - mid) * u - Math.sin(u * Math.PI) * (150 + j * 40); glow(c, bx, by, 62, A, 0.75); at(c, bx, by, () => { c.scale(1.35, 1.35); G(c, a * 9 + j, draw, A, B, j); }); } else if (k >= 1 && k < 2.7) { const b = (k - 1) / 1.7; if (!j) glow(c, px, py - 55, 105 * out(b * 1.6), A, 0.6 * (1 - b)); ring(c, px, py, 150 * out(b), 11, B, 1 - b); for (let s = 0; s < 8; s++) { const v = (s * TAU) / 8 + j; star(c, px + Math.cos(v) * out(b) * 130, py - 55 + Math.sin(v) * out(b) * 95 + b * b * 60, 12, s % 2 ? A : "#ffd45c", 1 - b, v + b * 5); } if (!own && !j) at(c, px, py - 60, () => { c.scale(2.3 - b * 0.7, 2.3 - b * 0.7); G(c, Math.sin(b * 9) * 0.2, draw, A, B, 0); }, (1 - b) * 1.5); } } });
+  if (!own) {}
+  else if (f.h === "knight") { const r = out(a * 1.6) * 300; c.globalAlpha = 0.3 * fade; c.fillStyle = A; c.beginPath(); c.ellipse(x, y, r, r * 0.82, 0, Math.PI, TAU); c.ellipse(x, y, r, r * 0.3, 0, 0, Math.PI); c.fill(); c.globalAlpha = fade; c.strokeStyle = B; c.lineWidth = 9; c.stroke(); c.globalAlpha = 1; for (const [q, w] of [[x, y], ...to]) draw("item-shield", q, w - 90 - out(a * 1.5) * 75, 92 * big * out(a * 3), fade, Math.sin(a * 7) * 0.12); }
   else if (f.h === "mage") { const T = to.length ? to : [[x - 170, y + 10], [x + 150, y - 20], [x, y + 30]]; T.forEach(([q, w], n) => { for (let j = 0; j < 2 + (f.r || 1); j++) { const d = n * 0.14 + j * 0.17, k = (a - d) / 0.45, ex = q + (rnd(n * 3 + j) - 0.5) * 110 * (j ? 1 : 0), ey = w + (rnd(n + j * 5) - 0.5) * 40; if (k > 0 && k < 1) { const sx = ex + (1 - k) * 330, sy = ey - (1 - k) * 720; const g = c.createLinearGradient(sx, sy, sx + 120, sy - 260); g.addColorStop(0, B); g.addColorStop(1, A + "00"); c.strokeStyle = g; c.lineCap = "round"; c.lineWidth = 30; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 120, sy - 260); c.stroke(); c.lineCap = "butt"; star(c, sx, sy, 30, "#ffd45c", 1, a * 12); } else if (k >= 1 && k < 2.6) { const b = (k - 1) / 1.6; glow(c, ex, ey, 105 * out(b * 2), A, 1 - b); ring(c, ex, ey, 130 * out(b), 9, B, 1 - b); for (let s = 0; s < 6; s++) star(c, ex + Math.cos(s) * b * 120, ey - Math.abs(Math.sin(s * 2)) * out(b) * 110 + b * b * 70, 11, s % 2 ? B : "#ffd45c", 1 - b, s + b * 6); } } }); }
   else if (f.h === "archer") many(34, (i, r, q) => { const k = (a - q * 1.1) / 0.32, ex = x + (r - 0.5) * 460, ey = y + (rnd(i + 80) - 0.5) * 120; if (k <= 0 || k > 4) return; const sy = ey - Math.max(0, 1 - k) * 700; c.globalAlpha = k < 1 ? 1 : cl(1.6 - k * 0.4); c.strokeStyle = A; c.lineWidth = 20; c.beginPath(); c.moveTo(ex, sy); c.lineTo(ex, sy - 120); c.stroke(); c.strokeStyle = "#fff"; c.lineWidth = 5; c.stroke(); c.fillStyle = B; c.beginPath(); c.moveTo(ex - 22, sy - 20); c.lineTo(ex, sy + 14); c.lineTo(ex + 22, sy - 20); c.fill(); if (k > 1) ring(c, ex, ey, (k - 1) * 45, 5, B, 1.4 - k * 0.5); c.globalAlpha = 1; });
   else if (f.h === "healer") { const g = c.createLinearGradient(0, y - 620, 0, y); g.addColorStop(0, "#ffffff00"); g.addColorStop(1, A); for (const [q, w] of [[x, y], ...to]) { c.save(); c.globalAlpha = 0.6 * fade; c.translate(0, w - y); c.fillStyle = g; c.fillRect(q - 60, y - 620, 120, 620); c.restore(); } many(30, (i, r, q) => { const [px, py] = [[x, y], ...to][i % (to.length + 1)], k = (a * 0.8 + r) % 1, hx = px + (q - 0.5) * 190, hy = py - k * 270, s = 13 + r * 9; at(c, hx, hy, () => { c.fillStyle = i % 3 ? "#ff7fae" : "#7ddc9a"; c.strokeStyle = "#fff"; c.lineWidth = 4; c.beginPath(); if (i % 3) { c.moveTo(0, s); c.bezierCurveTo(-s * 2, -s * 0.3, -s * 0.8, -s * 1.5, 0, -s * 0.4); c.bezierCurveTo(s * 0.8, -s * 1.5, s * 2, -s * 0.3, 0, s); } else { const u = s * 0.35; c.rect(-u, -s, u * 2, s * 2); c.rect(-s, -u, s * 2, u * 2); } c.stroke(); c.fill(); }, (1 - k) * fade); }); }
