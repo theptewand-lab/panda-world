@@ -7,7 +7,7 @@ const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k)
 const fromQR = new URLSearchParams(location.search).has("code");
 try { if (localStorage.getItem("quiet")) sound.mute(true); } catch {}
 let live, S, key = "", me = { code: (new URLSearchParams(location.search).get("code") || "").replace(/\D/g, "").slice(0, 6), name: LS.get("name") || "", hero: HERO[LS.get("hero")] ? LS.get("hero") : "mage", pid: null };
-try { const o = JSON.parse(LS.get("room")); if (o && (!me.code || o.code === me.code) && Date.now() - o.at < 3 * 36e5) { me.code = o.code; me.pid = o.pid; } } catch {}
+try { const o = JSON.parse(LS.get("room")); if (o && (!me.code || o.code === me.code) && Date.now() - o.at < 14 * 36e5) { me.code = o.code; me.pid = o.pid; } } catch {}
 
 // หน้าเปิดเกม: เห็นเฉพาะคนที่เข้าลิงก์หลัก สแกน QR จะไปหน้าใส่ชื่อเลย
 const TEAM = ["frost", "chef", "knight", "mage", "pirate", "fairy", "samurai", "chrono"];
@@ -35,7 +35,6 @@ function joinScreen(err = "") {
   $("form").onsubmit = (e) => {
     e.preventDefault(); const f = new FormData(e.target), code = f.get("code").replace(/\D/g, ""); me.name = f.get("name").trim();
     if (code.length !== 6) return ($(".err").textContent = "ใส่รหัสห้องให้ครบ 6 หลัก"); if (!me.name) return ($(".err").textContent = "ใส่ชื่อก่อนเข้าห้อง");
-    if (!scan && code[0] === "9") { LS.set("camp.name", me.name); LS.set("camp.hero", me.hero); location.href = "./day/?code=" + code; return; } // ห้องติวทั้งวัน
     if (code !== me.code) me.pid = null; me.code = code; LS.set("name", me.name); LS.set("hero", me.hero); sound.unlock(); $("form .btn").disabled = true; $("form .btn").textContent = "กำลังเข้าห้อง"; connect();
   };
 }

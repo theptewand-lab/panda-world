@@ -6,6 +6,7 @@ import { robotImg } from "./robot.js";
 import { askMic, listen, WHY } from "./mic.js";
 import { pow, powOff } from "./pow.js";
 import { say } from "./hold-ui.js";
+import { campPlay, campOff } from "./camp-play.js";
 import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js";
 const npcImg = (n, c = "") => `<img class="sprite ${c}" src="/img/npc-${n}.webp" alt="">`;
 import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js";
@@ -18,7 +19,7 @@ export class RoamUI {
     setTimeout(() => $("#r-tip")?.remove(), 12000); const snd = () => ($("#r-snd").textContent = sound.muted ? "🔇" : "🔊"); snd(); $("#r-snd").onclick = () => { sound.unlock(); sound.mute(!sound.muted); try { localStorage.setItem("quiet", sound.muted ? 1 : ""); } catch {} snd(); }; $("#r-wave").onclick = () => { if (!this.busy) $("#r-emo").hidden = !$("#r-emo").hidden; }; $$("[data-emo]").forEach((b) => (b.onclick = () => { this.send({ t: "emo", i: +b.dataset.emo }); $("#r-emo").hidden = true; })); $$("[data-cast]").forEach((b) => (b.onclick = () => this.busy || this.send({ t: "cast", k: b.dataset.cast }))); $("#r-shop").onclick = () => this.busy || this.send({ t: "shop" }); $("#r-map").onclick = () => this.busy || this.map();
   }
   sync(s) { this.end = performance.now() + s.left; }
-  stop() { this.off = true; this.mute?.(true); clearInterval(this.cd); clearTimeout(this.it); clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
+  stop() { this.off = true; campOff(); this.mute?.(true); clearInterval(this.cd); clearTimeout(this.it); clearTimeout(this.rt); clearTimeout(this.pt); clearInterval(this.iv); clearInterval(this.hold); removeEventListener("keydown", this.kd); removeEventListener("keyup", this.ku); }
   controls() {
     const c = $("canvas", this.app); let p = null, sent = [0, 0], at = 0;
     const push = (force) => { if (!p || this.busy) return; let [x, y] = this.view.toWorld(...p); const n = performance.now(), sign = y > 380 && y < 470; if (!this.chasing) { if (x < (sign ? 270 : 130)) x = 0; if (x > W - (sign ? 270 : 130)) x = W; } this.w.held = true; this.w.go(x, y); if (force || (n - at > 190 && Math.hypot(x - sent[0], y - sent[1]) > 14)) { at = n; sent = [x, y]; this.send({ t: "go", x: Math.round(x), y: Math.round(y) }); } };
@@ -60,6 +61,7 @@ export class RoamUI {
     $$("[data-u]", $("#r-bag")).forEach((b) => (b.onclick = () => { this.send({ t: "use", i: +b.dataset.u }); })); }
   say(m) { const d = document.createElement("div"); d.className = "r-say pop"; d.innerHTML = `${m.k && m.k !== "gold" ? item(m.k) : ""}<span>${esc(m.text)}</span>`; const box = $("#r-says"); box.append(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), 4200); if (m.k === "thief" || m.k === "banana") { sound.thud(); if (!this.busy) FX.shake($(".roam")); } }
   on(m) {
+    if (m.t === "camp") { campPlay(m.m, (x) => this.send({ t: "camp", m: x })); return true; }
     if (m.t === "world") { if ($("#r-over .clash, #r-over [data-c], #r-over [data-i], #r-over [data-v], #r-over [data-m], #r-over [data-g], #r-over [data-s], #r-over [data-k], #r-over [data-y]")) { this.busy = false; this.over(""); } this.w.load(m); $("#r-place").textContent = PLACE[m.map]; $("#r-fever").hidden = !m.fever; if (this.placed !== m.map) { this.placed = m.map; } this.end = performance.now() + m.left; if (m.event) this.event(m.event.k, m.event.left); return true; }
     if (m.t === "where") { for (const k of MAPS) { const e = $(`#r-over [data-n="${k}"]`); if (e) e.textContent = `${m.n[k]} คน`; } const b = $("#r-perks"); if (b) { b.hidden = false; b.innerHTML = `<b>ความสามารถจากภารกิจ ${m.npc.filter((x) => x.got).length} จาก 12</b><div>${m.npc.map((x) => `<i class="${x.got ? "" : "no"}">${npcImg(x.id)}<span>${x.got ? x.perk : PLACE[x.map]}</span></i>`).join("")}</div>`; } return true; }
     if (m.t === "mv") { if (m.map === this.w.map) this.w.patch(m); return true; }
@@ -67,7 +69,7 @@ export class RoamUI {
     if (m.t === "caps") { this.w.caps(m); if (this.chasing) { sound.siren1(); navigator.vibrate?.([90, 50, 90]); const s = $("#r-run .rn-say"); if (s) { s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); } const b = $("#r-run .rn-sw"); if (b) { b.hidden = false; clearTimeout(this.swT); this.swT = setTimeout(() => (b.hidden = true), 2000); } } return true; }
     if (m.t === "zn") { if (this.w.run) this.w.run.n = m.n; if ("me" in m) this.zone(m.me); return true; }
     if (m.t === "say") { this.say(m); return true; } if (m.t === "event") { this.event(m.k, m.left); this.w.rainFor(m.k === "rain" ? m.left : 0); return true; } if (m.t === "pow") { navigator.vibrate?.([60, 60, 60]); if (!this.busy) pow(m.k, { n: m.n, root: $(".roam") }); return true; } if (m.t === "spoken") { this.spoken(m); return true; }
-    if (m.t === "hold") { this.halt(m); return true; } if (m.t === "resume") { if (this.held == null) return true; this.held = null; this.busy = false; this.hk = ""; clearInterval(this.ci); this.mute?.(true); this.mute = this.sp = null; try { speechSynthesis.cancel(); } catch {} this.lab(null); this.end = performance.now() + m.left; this.over(""); return true; }
+    if (m.t === "hold") { this.halt(m); return true; } if (m.t === "resume") { if (this.held == null) return true; this.held = null; this.busy = false; this.hk = ""; campOff(); clearInterval(this.ci); this.mute?.(true); this.mute = this.sp = null; try { speechSynthesis.cancel(); } catch {} this.lab(null); this.end = performance.now() + m.left; this.over(""); return true; }
     if (m.t === "shop") { this.shop(m); return true; } if (m.t === "order") { this.order(m); return true; } if (m.t === "bought") { this.bought(m); return true; } if (m.t === "npc") { this.npc(m); return true; } if (m.t === "npcshut" || m.t === "shopshut") { this.busy = false; this.over(""); return true; }
     if (m.t === "quest") { this.quest(m); return true; } if (m.t === "sent") { const h = $("#hint"); if (h) h.textContent = "ส่งแล้ว รอคู่ดวลตอบ"; return true; } if (m.t === "result") { this.result(m); return true; }
     if (m.t === "prank") { this.prank(m.k, m.ms); return true; }
@@ -109,7 +111,7 @@ export class RoamUI {
     clearTimeout(this.rt); clearTimeout(this.it); this.unchase(); this.busy = true; this.w.held = false; this.held = m.left; const big = "min(230px,30vh)", put = (img, h, p, extra = "") => { this.over(`<div class="p-wrap">${img}<div class="card"><h2>${h}</h2>${p}</div>${extra}</div>`, true); const i = $("#r-over .p-wrap>img"); if (i) i.style.height = big; }, boss = (ko, c) => `<img class="sprite ${c}" src="/img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
     if (m.k === "run") return this.robot(m, put); this.lab(null);
     if (m.k === "pause") return put(panda("point"), "ครูขอเวลาสักครู่", "<p>มองจอหน้าห้อง เวลาในเกมหยุดไว้แล้ว</p>");
-    if (m.k === "speak") return this.speak(m, put);
+    if (m.k === "camp") return put(panda("wave", "bob"), "มินิเกมกำลังจะเริ่ม", "<p>เตรียมตัวให้พร้อม</p>"); if (m.k === "speak") return this.speak(m, put);
     const hp = `<div class="hp"><i style="transform:scaleX(${m.hp / m.max})"></i><b>พลังบอส</b></div>`;
     if (m.step === "warn") { sound.siren(); FX.shake($(".roam"), true); navigator.vibrate?.([200, 100, 200]); return put(boss(false, "stomp"), "บอสบุกโลก!", "<p>มองจอหน้าห้อง เตรียมตอบพร้อมกันทั้งห้อง</p>"); }
     if (m.step === "end") { const tm = setTimeout.bind(window); put(boss(), m.win ? "ปราบบอสสำเร็จ!" : "บอสหนีไปได้!", `<p>${m.win ? `ได้ 100 เหรียญ${m.right ? " และหีบทอง" : ""}` : m.right ? "เราช่วยเต็มที่แล้ว ไม่เสียเหรียญ" : "เสียเหรียญไปนิดหน่อย"}</p><p>ตอบถูก ${m.right} รอบ</p>`); return finale($("#r-over"), m.win, tm); }
