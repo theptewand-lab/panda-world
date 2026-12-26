@@ -1,4 +1,5 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
+import { jamArt } from "./jam.js";
 import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js";
 import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js";
 import { FX } from "./fx.js";
@@ -110,8 +111,8 @@ export class RoamUI {
   event(k, left) { const b = $("#r-event"); if (!k) { b.hidden = true; this.ev = 0; return; } b.hidden = false; b.innerHTML = `${item(EVENT[k][2])}<span><b>${EVENT[k][0]}</b><br>${EVENT[k][1]}</span>`; this.ev = performance.now() + left; sound.chest(); }
   // แกล้งหน้าจอ: บังเฉพาะแมพ ไม่บังคำถาม
   prank(k, ms) {
-    const b = $("#r-prank"), root = $(".roam"), R = (a, z) => a + Math.random() * (z - a); clearTimeout(this.pt); b.className = "r-prank " + k; this.jam(k); sound.hit();
-    b.innerHTML = k === "snow" ? `<i class="drift"></i>${Array.from({ length: 46 }, () => `<b style="left:${R(-5, 100)}%;--z:${R(16, 58)}px;--d:${R(1.6, 4)}s;animation-delay:${R(-4, 0)}s;--w:${R(-60, 60)}px"></b>`).join("")}` : k === "ink" ? Array.from({ length: 9 }, (_, i) => { const z = R(80, 165), q = () => R(38, 62) | 0; return `<b style="left:${(i % 3) * 34 + R(-8, 8)}%;top:${((i / 3) | 0) * 26 + R(4, 16)}%;width:${z}px;height:${z}px;border-radius:${q()}% ${q()}% ${q()}% ${q()}%/${q()}% ${q()}% ${q()}% ${q()}%;animation-delay:${i * 0.06}s"></b>`; }).join("") : "";
+    const b = $("#r-prank"); clearTimeout(this.pt); b.className = "r-prank " + k; this.jam(k); sound.hit();
+    b.innerHTML = jamArt(k);
     if (k === "dark") { const f = () => { if (this.off || b.className !== "r-prank dark") return; const e = this.w.e.get(this.w.you), v = this.view; if (e) { const [x, y] = this.w.pos(e); b.style.setProperty("--x", ((x - v.cam) * v.k) / v.d + "px"); b.style.setProperty("--y", (v.top + (y - 60) * v.k) / v.d + "px"); } requestAnimationFrame(f); }; f(); }
     this.pt = setTimeout(() => { b.className = "r-prank"; b.innerHTML = ""; this.jam(""); }, ms);
   }
