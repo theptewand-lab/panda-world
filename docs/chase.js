@@ -1,5 +1,5 @@
 // โหมดหนีหุ่นยนต์: อ่านคำสั่งอังกฤษแล้ววิ่งเข้า safe zone ก่อนนับถึงศูนย์ ใครไม่ทันโดนช็อต และดูเพื่อนจนจบ ไม่มีคำถามในโหมดนี้
-import { randomInt } from "./crypto.js?v=2dfa8e612a";
+import { randomInt } from "./crypto.js?v=d60c67d0ff";
 const ROUNDS = 5, READY = 3400, SHOCK = 4600, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[randomInt(a.length)];
 export const COLORS = ["blue", "red", "yellow", "purple", "green", "orange", "pink", "brown", "black", "white"];
 // จำนวนวงตามความยากของแต่ละรอบ (ครูกำหนด 4-6 วง ไม่ขึ้นกับจำนวนคน)

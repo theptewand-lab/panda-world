@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=2dfa8e612a";
-import { GOODS, order } from "./shop.js?v=2dfa8e612a";
-import { has } from "./npc.js?v=2dfa8e612a";
+import { randomInt } from "./crypto.js?v=d60c67d0ff";
+import { GOODS, order } from "./shop.js?v=d60c67d0ff";
+import { has } from "./npc.js?v=d60c67d0ff";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -11,7 +11,7 @@ export const Powers = {
   // ---------- หยุดโลก ----------
   hold(k, extra = {}) {
     if (!this.playing || this.s.hold) return false; const now = Date.now();
-    for (const pid of [...this.kos.keys(), ...this.quests.keys()]) this.limitBack(pid); for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear(); for (const [pid, c] of this.talks) if (c.k === "tale" && this.s.players[pid]) this.s.players[pid].due = c.id; this.talks.clear();
+    for (const pid of [...this.kos.keys(), ...this.quests.keys()]) this.limitBack(pid); for (const q of new Set(this.quests.values())) { q.done = true; } this.quests.clear(); this.shops.clear(); for (const [pid, c] of this.talks) if (c.k === "tale" && this.s.players[pid]) { this.s.players[pid].due = c.id; this.s.players[pid].must = !!c.must; } this.talks.clear();
     for (const [pid, c] of [...this.chests]) { if (!c.need) this.openChest(pid, randomInt(3), true); for (let i = 0; i < 3 && this.chests.has(pid); i++) { const d = this.chests.get(pid); d.need ? this.target(pid, null) : this.openChest(pid, randomInt(3), true); } }
     this.chests.clear(); this.kos.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
   },
@@ -73,6 +73,7 @@ export const Powers = {
   power(m) {
     if (!this.playing) return; const s = this.s, h = s.hold, now = Date.now(); this.touched = now;
     if (m.k === "pause" && this.hold("pause")) this.castHold(); if (m.k === "resume" && h && !["boss", "run", "camp"].includes(h.k)) this.resume(); if (m.k === "runstop" && h?.k === "run") this.resume(); if (m.k === "run") this.chase(); if (m.k === "bossstop" && h?.k === "boss") this.resume();
+    if (m.k === "taleinfo") this.taleInfo(); if (m.k === "tale") this.taleAll(m.id);
     if (m.k === "campinfo") this.campInfo(); if (m.k === "camp") this.campStart(m); if (m.k === "campcmd") this.campCmd(m.m); if (m.k === "boss") this.boss(); if (m.k === "speak") this.speak(); if (m.k === "who") this.speakWho(false); if (m.k === "all") this.speakWho(true); if (m.k === "line") this.nextLine(m.text); if (m.k === "pass" && typeof m.id === "string") this.speakPass(m.id);
     if (h || !["rain", "drop", "help"].includes(m.k) || now < (this.powAt || 0)) return; this.powAt = now + 600; let k = 0; // กันกดเบิ้ล
     // กดซ้ำได้เรื่อย ๆ: ต่อเวลาเหตุการณ์เดิม หีบชุดใหม่ตกเพิ่มแม้มีเหตุการณ์อื่นอยู่

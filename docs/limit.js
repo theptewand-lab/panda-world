@@ -1,7 +1,7 @@
 // Limit Break ท่าไม้ตายประจำตัว: ตีมอนสเตอร์สะสมเกจ พอเต็มแล้วกวาดมอนสเตอร์ในแมพ แล้วต้องตอบถูกหนึ่งข้อถึงได้รางวัล (ภาพอยู่ใน public/limitfx.js)
-import { randomInt } from "./crypto.js?v=2dfa8e612a";
-import { MANA } from "./magic.js?v=2dfa8e612a";
-import { has } from "./npc.js?v=2dfa8e612a";
+import { randomInt } from "./crypto.js?v=d60c67d0ff";
+import { MANA } from "./magic.js?v=d60c67d0ff";
+import { has } from "./npc.js?v=d60c67d0ff";
 export const LIMIT = 12, LB_MS = 3300, LB_GOLD = 30, PREY = 6;
 // ชื่อท่าต้องตรงกับ LB ใน public/limitfx.js
 export const BREAK = { knight: "Excalibur Judgment", mage: "Galaxy Big Bang", archer: "Phoenix Arrow", healer: "Angel's Miracle", hunter: "Golden Beast Claw", alchemist: "Philosopher's Bomb", tamer: "Dragon King Roar", bard: "Grand Finale", ninja: "Thousand Shadows", pirate: "Kraken Tsunami", inventor: "Satellite Laser", fairy: "Rainbow Wonderland", samurai: "Moonlight Zero Slash", chrono: "Time Stop", chef: "Giant Cake Drop", frost: "Absolute Zero" };

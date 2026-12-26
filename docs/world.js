@@ -1,10 +1,10 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=2dfa8e612a";
-import { piece, calm } from "./fx.js?v=2dfa8e612a";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=2dfa8e612a";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=2dfa8e612a";
-import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=2dfa8e612a";
-import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=2dfa8e612a";
+import { STAGE } from "./common.js?v=d60c67d0ff";
+import { piece, calm } from "./fx.js?v=d60c67d0ff";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=d60c67d0ff";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=d60c67d0ff";
+import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=d60c67d0ff";
+import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=d60c67d0ff";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
@@ -48,7 +48,7 @@ export class World {
 
 export class View {
   constructor(canvas, world, map, follow) { Object.assign(this, { canvas, world, map, follow }); this.c = canvas.getContext("2d"); this.cam = 0; this.dest = null; const f = () => { if (!canvas.isConnected) return; this.draw(); requestAnimationFrame(f); }; requestAnimationFrame(f); }
-  size() { const r = this.canvas.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } this.d = d; this.k = !this.follow ? w / W : Math.max(h / H, w / W); this.top = h - H * this.k; return [w, h]; }
+  size() { const { offsetWidth: ow, offsetHeight: oh } = this.canvas, d = Math.min(2, devicePixelRatio || 1), w = Math.round(ow * d), h = Math.round(oh * d); /* ขนาดจริงก่อนหมุน จอโคลงเคลงแล้วภาพไม่ยืด */ if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; } this.d = d; this.k = !this.follow ? w / W : Math.max(h / H, w / W); this.top = h - H * this.k; return [w, h]; }
   toWorld(cx, cy) { const r = this.canvas.getBoundingClientRect(); if (this.flip) { cx = r.left + r.right - cx; cy = r.top + r.bottom - cy; } if (this.lab) return [((cx - r.left) * this.d) / this.lab.k + this.lab.x, (((cy - r.top) * this.d) / this.lab.k + this.lab.y) / Q]; return [((cx - r.left) * this.d) / this.k + this.cam, ((cy - r.top) * this.d - this.top) / this.k]; }
   draw() {
     const [w, h] = this.size(); if (!w || !h) return; const { c, k, world } = this, map = this.map || world.map, now = performance.now(); if (!map) return; if (map === "run") return this.arena(w, h, now); this.lab = null;

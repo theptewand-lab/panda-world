@@ -1,7 +1,7 @@
 // เควสต์ใหญ่บนมือถือ: รถขนม คลินิก บอกทาง ไดอารี่ แชท กติกาและเฉลยอยู่ที่ lib/tale.mjs
-import { $, $$, esc, npcImg, sound } from "./common.js?v=2dfa8e612a";
-import { FX } from "./fx.js?v=2dfa8e612a";
-import { say } from "./hold-ui.js?v=2dfa8e612a";
+import { $, $$, esc, npcImg, sound } from "./common.js?v=d60c67d0ff";
+import { FX } from "./fx.js?v=d60c67d0ff";
+import { say } from "./hold-ui.js?v=d60c67d0ff";
 const FOOD = { donut: ["🍩", "donut"], cookie: ["🍪", "cookie"], cupcake: ["🧁", "cupcake"], pretzel: ["🥨", "pretzel"], lolly: ["🍭", "lollipop"], pie: ["🥧", "pie"], banana: ["🍌", "banana"], pancake: ["🥞", "pancake"], sandwich: ["🥪", "sandwich"], milk: ["🥛", "milk"] };
 export const BADGE = { bear: ["🧁", "รถขนม"], owl: ["🩺", "หมอฮูก"], pip: ["🧭", "นักนำทาง"], boo: ["📖", "ไดอารี่"], ruby: ["💬", "เพื่อนซี้"] };
 const BG = { bear: "candy", owl: "castle", pip: "sea", boo: "cave", ruby: "sky" };
@@ -17,7 +17,7 @@ export function tale(ui, m) {
   if (m.k === "res" && st) { st.m.res = m.res; st.m.ok = m.ok; shut(); if (m.hit) { sound.good(); FX.burst($("#r-over .tl-q"), "star", 26); navigator.vibrate?.(50); } else { sound.thud(); FX.shake($("#r-over .tl")); } draw(ui); $("#tl-res")?.scrollIntoView({ block: "end", behavior: "smooth" }); }
 }
 function ask(ui, m) {
-  sound.join(); ui.over(`<div class="p-wrap np tl-ask">${m.auto ? '<p class="tl-new pop">เควสต์มาแล้ว!</p>' : ""}${npcImg(m.id, "bob")}<div class="card"><h2>${esc(m.title)}</h2><p class="tl-who">${esc(m.th)} <span lang="en">${esc(m.en)}</span></p><p class="np-say" lang="en">${esc(m.say)}</p>${hear(m.say)}<p class="np-th">${esc(m.sub)}</p>${badges(m.badges)}${m.got ? "" : '<p class="tl-small">ทำ 4 ข้อ ถูก 3 ข้อได้ตรา ครบ 5 ตราเป็น Panda Legend</p>'}</div><div class="np-ans">${m.got ? '<button class="btn big" data-y="" lang="en">See you!</button>' : '<button class="btn big" data-y="1" lang="en">Let\'s go!</button><button class="btn plain" data-y="">ไว้ทีหลัง</button>'}</div></div>`);
+  sound.join(); ui.over(`<div class="p-wrap np tl-ask">${m.auto ? `<p class="tl-new pop">${m.must ? "ครูสั่งเควสต์ทั้งห้อง!" : "เควสต์มาแล้ว!"}</p>` : ""}${npcImg(m.id, "bob")}<div class="card"><h2>${esc(m.title)}</h2><p class="tl-who">${esc(m.th)} <span lang="en">${esc(m.en)}</span></p><p class="np-say" lang="en">${esc(m.say)}</p>${hear(m.say)}<p class="np-th">${esc(m.sub)}</p>${badges(m.badges)}${m.got ? "" : '<p class="tl-small">ทำ 4 ข้อ ถูก 3 ข้อได้ตรา ครบ 5 ตราเป็น Panda Legend</p>'}</div><div class="np-ans">${m.got ? '<button class="btn big" data-y="" lang="en">See you!</button>' : '<button class="btn big" data-y="1" lang="en">Let\'s go!</button>' + (m.must ? "" : '<button class="btn plain" data-y="">ไว้ทีหลัง</button>')}</div></div>`);
   ears(); $$("#r-over [data-y]").forEach((b) => (b.onclick = () => { shut(); ui.send({ t: "npc", yes: b.dataset.y === "1" }); if (b.dataset.y) { sound.good(); $$("#r-over [data-y]").forEach((x) => (x.disabled = true)); return; } ui.busy = false; ui.over(""); if (m.auto) ui.say({ k: "quest", text: `ไปหา${m.th}ในแมพได้ทุกเมื่อ` }); }));
 }
 const ears = () => $$("#r-over [data-hear]").forEach((b) => (b.onclick = () => say(b.dataset.hear)));

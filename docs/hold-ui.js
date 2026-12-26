@@ -1,11 +1,11 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { FX } from "./fx.js?v=2dfa8e612a";
-import { View } from "./world.js?v=2dfa8e612a";
-import { robotImg } from "./robot.js?v=2dfa8e612a";
-import { strike, orb, trick, finale, thunder } from "./bossfx.js?v=2dfa8e612a";
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast } from "./common.js?v=2dfa8e612a";
+import { FX } from "./fx.js?v=d60c67d0ff";
+import { View } from "./world.js?v=d60c67d0ff";
+import { robotImg } from "./robot.js?v=d60c67d0ff";
+import { strike, orb, trick, finale, thunder } from "./bossfx.js?v=d60c67d0ff";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast, npcImg } from "./common.js?v=d60c67d0ff";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
-export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["camp", "crown", "มินิเกม"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : k === "run" ? robotImg() : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
+export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["camp", "crown", "มินิเกม"], ["taleinfo", "quest", "เควสต์ทั้งห้อง"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : k === "run" ? robotImg() : k === "taleinfo" ? npcImg("bear") : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
 let timers = [];
 const later = (f, ms) => timers.push(setTimeout(f, ms));
 export function say(text) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/_{2,}/g, "blank").replace(/[“”…]/g, "")); u.lang = "en-US"; u.rate = 0.88; const v = speechSynthesis.getVoices().find((x) => /^en[-_](US|GB)/.test(x.lang) && x.localService) || speechSynthesis.getVoices().find((x) => x.lang.startsWith("en")); if (v) u.voice = v; speechSynthesis.speak(u); } catch { toast("เบราว์เซอร์นี้อ่านออกเสียงไม่ได้"); } }

@@ -1,16 +1,17 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=2dfa8e612a";
-import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=2dfa8e612a";
-import { FX } from "./fx.js?v=2dfa8e612a";
-import { robotImg } from "./robot.js?v=2dfa8e612a";
-import { askMic, listen, WHY } from "./mic.js?v=2dfa8e612a";
-import { pow, powOff } from "./pow.js?v=2dfa8e612a";
-import { say } from "./hold-ui.js?v=2dfa8e612a";
-import { campPlay, campOff } from "./camp-play.js?v=2dfa8e612a";
-import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=2dfa8e612a";
-import { LB, LB_NEED, BANG } from "./limitfx.js?v=2dfa8e612a";
-import { tale, badges } from "./tale-play.js?v=2dfa8e612a";
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=2dfa8e612a";
+import { jamArt } from "./jam.js?v=d60c67d0ff";
+import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=d60c67d0ff";
+import { $, $$, esc, icon, MARK, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=d60c67d0ff";
+import { FX } from "./fx.js?v=d60c67d0ff";
+import { robotImg } from "./robot.js?v=d60c67d0ff";
+import { askMic, listen, WHY } from "./mic.js?v=d60c67d0ff";
+import { pow, powOff } from "./pow.js?v=d60c67d0ff";
+import { say } from "./hold-ui.js?v=d60c67d0ff";
+import { campPlay, campOff } from "./camp-play.js?v=d60c67d0ff";
+import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=d60c67d0ff";
+import { LB, LB_NEED, BANG } from "./limitfx.js?v=d60c67d0ff";
+import { tale, badges } from "./tale-play.js?v=d60c67d0ff";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=d60c67d0ff";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;
@@ -110,8 +111,8 @@ export class RoamUI {
   event(k, left) { const b = $("#r-event"); if (!k) { b.hidden = true; this.ev = 0; return; } b.hidden = false; b.innerHTML = `${item(EVENT[k][2])}<span><b>${EVENT[k][0]}</b><br>${EVENT[k][1]}</span>`; this.ev = performance.now() + left; sound.chest(); }
   // แกล้งหน้าจอ: บังเฉพาะแมพ ไม่บังคำถาม
   prank(k, ms) {
-    const b = $("#r-prank"), root = $(".roam"), R = (a, z) => a + Math.random() * (z - a); clearTimeout(this.pt); b.className = "r-prank " + k; this.jam(k); sound.hit();
-    b.innerHTML = k === "snow" ? `<i class="drift"></i>${Array.from({ length: 46 }, () => `<b style="left:${R(-5, 100)}%;--z:${R(16, 58)}px;--d:${R(1.6, 4)}s;animation-delay:${R(-4, 0)}s;--w:${R(-60, 60)}px"></b>`).join("")}` : k === "ink" ? Array.from({ length: 9 }, (_, i) => { const z = R(80, 165), q = () => R(38, 62) | 0; return `<b style="left:${(i % 3) * 34 + R(-8, 8)}%;top:${((i / 3) | 0) * 26 + R(4, 16)}%;width:${z}px;height:${z}px;border-radius:${q()}% ${q()}% ${q()}% ${q()}%/${q()}% ${q()}% ${q()}% ${q()}%;animation-delay:${i * 0.06}s"></b>`; }).join("") : "";
+    const b = $("#r-prank"); clearTimeout(this.pt); b.className = "r-prank " + k; this.jam(k); sound.hit();
+    b.innerHTML = jamArt(k);
     if (k === "dark") { const f = () => { if (this.off || b.className !== "r-prank dark") return; const e = this.w.e.get(this.w.you), v = this.view; if (e) { const [x, y] = this.w.pos(e); b.style.setProperty("--x", ((x - v.cam) * v.k) / v.d + "px"); b.style.setProperty("--y", (v.top + (y - 60) * v.k) / v.d + "px"); } requestAnimationFrame(f); }; f(); }
     this.pt = setTimeout(() => { b.className = "r-prank"; b.innerHTML = ""; this.jam(""); }, ms);
   }

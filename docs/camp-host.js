@@ -1,7 +1,7 @@
 // มินิเกมบนจอครู: pickGame หน้าเลือกเกม campHost จอเกม campClose เก็บจอเมื่อจบ
-import { esc, icon, MARK, heroImg, item, sound, toast } from "./common.js?v=2dfa8e612a";
-import { FX } from "./fx.js?v=2dfa8e612a";
-import { TEAM, META, sync, ticking, set, sprites, hexes, teamDot, card, layer, unlayer } from "./camp-ui.js?v=2dfa8e612a";
+import { esc, icon, MARK, heroImg, item, sound, toast } from "./common.js?v=d60c67d0ff";
+import { FX } from "./fx.js?v=d60c67d0ff";
+import { TEAM, META, sync, ticking, set, sprites, hexes, teamDot, card, layer, unlayer } from "./camp-ui.js?v=d60c67d0ff";
 let app = null, send = () => {}, V, old, scr = "", evn = 0, timing = false, open = null; const len = {}, img = {}, use = new Set(["room"]);
 const $ = (s, r = app) => r?.querySelector(s), cmd = (m) => send({ t: "power", k: "campcmd", m }), url = () => new URL("./?code=" + V.code, location.href).href;
 export function campHost(m, out) {

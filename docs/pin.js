@@ -1,5 +1,5 @@
 // ด่านรหัสผ่านหน้าครูบน GitHub Pages: กันนักเรียนเปิดหน้าครู ตรวจในเบราว์เซอร์ล้วน ๆ จึงกันคนที่แก้โค้ดเป็นไม่ได้
-import { PIN } from "./pin-hash.js?v=2dfa8e612a";
+import { PIN } from "./pin-hash.js?v=d60c67d0ff";
 const KEY = "teacher-gate", hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 const LS = (f) => { try { return f(localStorage); } catch { return null; } };
 export const LOCK = !!PIN.hash;

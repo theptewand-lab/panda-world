@@ -1,5 +1,5 @@
 // ภาพเวทของฮีโร่แต่ละตัว: วงเวทตอนร่าย แล้วตามด้วยเอฟเฟกต์เฉพาะตัว (กติกาอยู่ใน lib/magic.mjs)
-import { piece } from "./fx.js?v=2dfa8e612a";
+import { piece } from "./fx.js?v=d60c67d0ff";
 export const SPELL = { // เวทโจมตี, เวทป้องกัน (ตรงกับ SPELLS ใน lib/magic.mjs), สีหลัก, สีรอง
   knight: ["Royal Charge", "Holy Shield", "#ffd45c", "#fff6cf"], mage: ["Meteor Storm", "Mana Barrier", "#b06bff", "#ff8fe0"], archer: ["Arrow Rain", "Eagle Eye", "#54e08a", "#e8ffb0"], healer: ["Dazzling Light", "Healing Light", "#ff9dc4", "#fff"],
   hunter: ["Net Trap", "Treasure Call", "#ffb52e", "#ffe88a"], alchemist: ["Slime Bomb", "Magic Bubbles", "#8d6bff", "#6df0c2"], tamer: ["Dragon Fire", "Dragon Scales", "#ff6a3c", "#ffd45c"], bard: ["Sweet Lullaby", "Brave Song", "#5fb8ff", "#ffd0f0"],
