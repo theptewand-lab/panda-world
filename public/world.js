@@ -4,6 +4,7 @@ import { piece, calm } from "./fx.js";
 import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js";
 import { circle, spell, BOOM_MS, SPELL } from "./spell.js";
 import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js";
+import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
@@ -14,7 +15,7 @@ export const preload = () => { for (const m of MAPS) { img("bg-" + (BG[m] ?? m))
 
 export const EMO = ["👋", "😂", "😱", "👏", "💪", "❤️"];
 export class World {
-  constructor() { this.e = new Map(); this.fx = []; this.sp = []; this.st = []; }
+  constructor() { this.e = new Map(); this.fx = []; this.sp = []; this.st = []; this.lb = []; }
   // หนีหุ่นยนต์: สถานะรอบจากเซิร์ฟเวอร์
   chase(m) { if (!m || !m.zones) { this.run = null; return; } const now = performance.now(), key = m.round, same = this.run?.key === key; this.run = { key, step: m.step, ms: m.ms, t0: now, t0z: same ? this.run.t0z : now, zones: m.zones, hit: m.hit, n: same ? this.run.n : null }; }
   // จำนวนที่ในวงเปลี่ยนกลางทาง
@@ -27,9 +28,14 @@ export class World {
   spells(map, now) { this.sp = this.sp.filter((f) => (f.boom ? now - f.boom < BOOM_MS : now - f.t < f.ms + 2500)); return this.sp.filter((f) => f.map === map).map((f) => { const e = this.e.get(f.id); return [f, ...(f.at ?? (e ? this.pos(e, now) : [-900, 700]))]; }); }
   // ปุ่มโจมตี: ท่าเหวี่ยงของคนตี ตัวที่โดนสั่น และภาพปะทะ ตัวที่น็อกหายจากแมพทันที (ภาพปลิวอยู่ใน hitfx.js)
   hitFx(m) { const e = this.e.get(m.id); if (!e || e.t == null) return; const now = performance.now(), [sx, sy] = this.pos(e, now), o = m.to && this.e.get(m.to), at = o && o.t != null ? this.pos(o, now) : m.to ? [m.x, m.y] : [sx + (e.face || 1) * 120, sy], dir = at[0] < sx ? -1 : 1; if (m.to) e.face = dir; e.swing = { t: now, dir, n: m.n }; if (o) { o.hurt = { t: now, dir, big: m.ko }; if (o.m) o.left = NEED - m.n; } this.st = this.st.filter((f) => now - f.t < HIT_MS); if (this.st.length > 13) this.st.shift(); this.st.push({ ...m, t: now, sx, sy, x: at[0], y: at[1], dir, map: e.map, seed: Math.random() * 6 }); if (m.id === this.you && m.to) this.kick = { t: now, big: m.ko }; if (m.ko) this.e.delete(m.to); }
+  // ท่าไม้ตาย: มอนสเตอร์ที่โดนย้ายไปอยู่ในภาพ (limitfx.js) จุดกองอยู่ข้างหน้าคนใช้
+  limitFx(m) {
+    const e = this.e.get(m.id); if (!e || e.t == null) return; const now = performance.now(); let d = m.to[0][1] < m.x ? -1 : 1; if (m.x + d * 330 < 0 || m.x + d * 330 > W) d = -d; e.face = d; for (const [id] of m.to) this.e.delete(id);
+    this.lb = this.lb.filter((f) => now - f.t < LIMIT_MS && f.id !== m.id); if (this.lb.length > 3) this.lb.shift(); this.lb.push({ ...m, t: now, d, cx: m.x + d * 120, cy: Math.min(800, Math.max(640, m.y)), map: e.map, seed: Math.random() * 6 }); if (m.id === this.you) this.kick = { t: now + BANG - 70, big: true };
+  }
   // เอฟเฟกต์บนแมพ: ตัวเลขลอย ดาวกระจาย อีโมจิ
   pop(id, k, v) { const e = this.e.get(id); if (!e || e.t == null) return; const now = performance.now(), [x, y] = this.pos(e, now); this.fx = this.fx.filter((f) => now - f.t < 2600 && !(k === "emo" && f.k === "emo" && f.id === id)); if (this.fx.length < 70) this.fx.push({ id, k, v, x, y, t: now, map: e.map }); }
-  load(m) { this.e.clear(); this.map = m.map; this.you = m.you; this.crown = m.crown; this.fever = m.fever; this.rainFor(m.event?.k === "rain" ? m.event.left : 0); this.fx = []; this.sp = []; this.st = []; for (const c of m.cards) this.e.set(c.id, { ...c, f: 0, land: performance.now() + (c.d ?? 0) }); this.apply(m.mv, true); }
+  load(m) { this.e.clear(); this.map = m.map; this.you = m.you; this.crown = m.crown; this.fever = m.fever; this.rainFor(m.event?.k === "rain" ? m.event.left : 0); this.fx = []; this.sp = []; this.st = []; this.lb = []; for (const c of m.cards) this.e.set(c.id, { ...c, f: 0, land: performance.now() + (c.d ?? 0) }); this.apply(m.mv, true); }
   patch(m) { for (const id of m.gone) { const e = this.e.get(id); if (e && (!this.map || e.map === m.map) && e.map === m.map) this.e.delete(id); } for (const c of m.add) this.e.set(c.id, { ...c, f: 0, born: performance.now(), land: performance.now() + (c.d ?? 0) }); this.apply(m.mv); }
   apply(mv, first) { const now = performance.now(); for (const [id, x, y, tx, ty, sp, f] of mv) { const e = this.e.get(id); if (!e) continue; const born = e.t == null, cur = born ? [x, y] : this.pos(e, now), far = Math.hypot(cur[0] - x, cur[1] - y);
       // ตัวเราเองใช้ตำแหน่งบนเครื่องเป็นหลัก จะได้ไม่กระตุกตามเน็ต
@@ -47,7 +53,7 @@ export class View {
   draw() {
     const [w, h] = this.size(); if (!w || !h) return; const { c, k, world } = this, map = this.map || world.map, now = performance.now(); if (!map) return; if (map === "run") return this.arena(w, h, now); this.lab = null;
     const me = this.follow && world.e.get(world.you), vw = w / k;
-    if (me) { const want = Math.min(W - vw, Math.max(0, world.pos(me, now)[0] - vw / 2)); this.cam = this.last === map ? this.cam + (want - this.cam) * 0.16 : want; } else this.cam = Math.max(0, (W - vw) / 2); this.last = map;
+    world.lb = world.lb.filter((f) => now - f.t < LIMIT_MS); const own = me && world.lb.find((f) => f.id === me.id); if (me) { const want = Math.min(W - vw, Math.max(0, (own ? own.x + own.d * 75 : world.pos(me, now)[0]) - vw / 2)); this.cam = this.last === map ? this.cam + (want - this.cam) * 0.16 : want; } else this.cam = Math.max(0, (W - vw) / 2); this.last = map;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); let jolt = 0; for (const e of world.e.values()) if (e.c && e.map === map) { const t = now - e.land; if (t >= 0 && t < 420) { jolt = Math.max(jolt, 1 - t / 420); if (!e.hit) { e.hit = true; world.onland?.(map); } } } const jy = jolt && !calm() ? Math.sin(now / 17) * 11 * jolt : 0;
     const [pz, px, py] = this.follow ? punch(world.kick, now) : [1, 0, 0]; c.setTransform(k * pz, 0, 0, k * pz, -this.cam * k * pz - (w / 2) * (pz - 1) + px * k, (this.top + jy * k) * pz - (h / 2) * (pz - 1) + py * k);
     const bg = img("bg-" + (BG[map] ?? map)); if (ok(bg)) { const gap = Math.max(0, this.top / k); const o = jy ? 14 : 0; c.drawImage(bg, 0, -gap - o, W, H + gap + o * 2); }
@@ -60,10 +66,11 @@ export class View {
     const sp = world.spells(map, now), zoom = this.follow ? 1 : 1.35; const dim = Math.max(0, ...sp.map(([f]) => (f.id === world.you ? 1 : 0.45) * Math.min(1, f.boom ? 1.6 * (1 - (now - f.boom) / BOOM_MS) : (now - f.t) / 350))); if (dim > 0) { c.fillStyle = `rgba(38,14,74,${dim * 0.5})`; c.fillRect(0, -400, W, H + 400); }
     for (const [f, x, y] of sp) circle(c, f, x, y, now, zoom);
     this.lift = new Map(sp.filter(([f]) => !f.boom).map(([f]) => [f.id, Math.min(1, (now - f.t) / 500)]));
-    for (const [e, x, y] of list) this.body(e, x, y, now, map); // แมพแน่น: จอครูแสดงชื่อเฉพาะที่ 1, มือถือแสดงเฉพาะคนใกล้ตัว
+    for (const [e, x, y] of list) if (!world.lb.some((f) => f.id === e.id)) this.body(e, x, y, now, map); // แมพแน่น: จอครูแสดงชื่อเฉพาะที่ 1, มือถือแสดงเฉพาะคนใกล้ตัว
     const ppl = list.filter(([e]) => e.n), mp = me && world.pos(me, now); let show = ppl; if (!this.follow && ppl.length > 20) show = ppl.filter(([e]) => e.id === world.crown); if (mp && ppl.length > 12) show = [...ppl].sort((a, b) => Math.hypot(a[1] - mp[0], a[2] - mp[1]) - Math.hypot(b[1] - mp[0], b[2] - mp[1])).slice(0, 8).sort((a, b) => a[2] - b[2]); for (const [e, x, y] of show) if (!(e.f & 64) || e.id === world.you) this.label(e, x, y);
     for (const [f, x, y] of sp) spell(c, f, x, y, now, zoom, img);
     for (const f of world.st) if (f.map === map && now - f.t < HIT_MS) drawHit(c, f, now, zoom, img("mon-" + STAGE[map][2]));
+    for (const f of world.lb) if (f.map === map) drawLimit(c, f, now, this.follow ? 0.82 : 1.25, img, STAGE[map][2], f === own);
     if (world.wet > now) { const a = Math.min(1, (world.wet - now) / 600); c.globalAlpha = a; const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(255,214,90,.34)"); g.addColorStop(0.7, "rgba(255,226,120,.06)"); c.fillStyle = g; c.fillRect(0, -400, W, H + 400); for (let j = 0; j < 26; j++) { const u = now / 1150 + j * 0.3819, t = u % 1, n = Math.floor(u), x = (j * 397 + n * 631) % W, y = Y0 + 20 + ((j * 127 + n * 83) % (Y1 - Y0)), f = Math.min(1, t / 0.72); if (f < 1) { c.save(); c.globalAlpha = a; c.translate(x, y - (1 - f * f) * 760); piece(c, { k: "coin", r: 15 * zoom, a: now / 160 + j }); c.restore(); } else { const q = (t - 0.72) / 0.28; c.globalAlpha = a * (1 - q); c.strokeStyle = "#fff3b8"; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y, (14 + q * 40) * zoom, (5 + q * 13) * zoom, 0, 0, 7); c.stroke(); c.save(); c.translate(x + q * 26, y - Math.sin(q * 3.14) * 40); piece(c, { k: "coin", r: 12 * zoom, a: now / 90 + j }); c.restore(); } } c.globalAlpha = 1; }
     this.effects(world, map, now);
     if (me) { if (this.seen !== map) { if (this.seen) this.fade = now; this.seen = map; } const a = 1 - (now - (this.fade ?? -999)) / 420; if (a > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(255,255,255,${a})`; c.fillRect(0, 0, w, h); } }
@@ -102,6 +109,7 @@ export class View {
     if (e.f & 32768) c.globalAlpha = 0.5; c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill();
     c.globalAlpha = 1; if (mine) { c.strokeStyle = "#ffd45c"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, y, s * 0.4, s * 0.13, 0, 0, 7); c.stroke(); }
     if (e.f & 131072) { c.save(); c.translate(x, y - s * 0.46); const G = c.createRadialGradient(0, 0, s * 0.1, 0, 0, s * 0.8); G.addColorStop(0, "rgba(255,226,122,.75)"); G.addColorStop(1, "rgba(255,226,122,0)"); c.fillStyle = G; c.beginPath(); c.arc(0, 0, s * 0.8, 0, 7); c.fill(); c.rotate(now / 2600); c.fillStyle = "rgba(255,240,170,.55)"; for (let j = 0; j < 8; j++) { c.rotate(0.7854); c.beginPath(); c.moveTo(0, 0); c.lineTo(-s * 0.07, -s * 0.74); c.lineTo(s * 0.07, -s * 0.74); c.closePath(); c.fill(); } c.restore(); }
+    if (e.f & 262144 && e.h) aura(c, x, y, s, now, e.h);
     if (e.f & 512) for (let j = 0; j < 9; j++) { const t = (now / 620 + j * 0.27) % 1, q = j * 0.7, fx = x + Math.cos(q) * s * 0.42 * (1 - t * 0.6), fy = y - s * 0.02 - t * s * 0.95; c.globalAlpha = (1 - t) * 0.85; c.fillStyle = t < 0.35 ? "#ffe27a" : t < 0.65 ? "#ff9d3c" : "#ff5a4d"; c.beginPath(); c.arc(fx, fy, s * 0.13 * (1 - t) + 3, 0, 7); c.fill(); } c.globalAlpha = 1;
     const sr = (e.f >> 11) & 7; if (e.h && sr && !(e.f & 64)) for (let j = 0; j < sr; j++) { const q = now / 850 + (j * 6.283) / sr; c.save(); c.translate(x + Math.cos(q) * s * 0.5, y - s * 0.06 + Math.sin(q) * s * 0.17); piece(c, { k: "star", r: s * (0.055 + sr * 0.009), a: q * 2, c: j % 2 ? SPELL[e.h][3] : SPELL[e.h][2] }); c.restore(); }
     if (e.f & 32768) return this.ghost(e, x, y, s, im, now, mine);
