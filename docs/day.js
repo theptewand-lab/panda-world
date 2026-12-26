@@ -1,7 +1,7 @@
 // ตัวคุมมินิเกม 8 เกม ใช้ผ่าน camp.mjs เท่านั้น จำทีมและข้อที่แต่ละคนเจอแล้วไว้ข้ามเกม
 // สถานะทั้งหมดเป็นข้อมูลล้วนใน this.s เพื่อให้บันทึกและเปิดต่อได้ เฉลยส่งถึงนักเรียนหลังตอบเท่านั้น
-import { randomInt } from "./crypto.js?v=49680fa594";
-import { GAMES } from "./games.js?v=49680fa594";
+import { randomInt } from "./crypto.js?v=2dfa8e612a";
+import { GAMES } from "./games.js?v=2dfa8e612a";
 export const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const one = (a) => a[randomInt(a.length)];
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

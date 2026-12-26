@@ -1,6 +1,6 @@
 // NPC แมพละสองคน: คุย รับภารกิจ ทำครบแล้วได้ความสามารถถาวรตลอดเกม (รับได้ทีละภารกิจ)
 // [id, แมพ, ชื่อไทย, ชื่ออังกฤษ, ชนิดภารกิจ, จำนวน, คำขอ EN, คำขอ TH, ความสามารถ, ผลของความสามารถ, ไอคอน, ปลายทาง(จดหมาย)]
-import { BIG } from "./tale.js?v=49680fa594";
+import { BIG } from "./tale.js?v=2dfa8e612a";
 const L = [
   ["tao", "forest", "ลุงเต่าเต๋า", "Grandpa Tao", "letter", 1, "Could you take this letter to Digger in the Crystal Cave?", "ช่วยเอาจดหมายไปให้ดุ๊กดิ๊กที่ถ้ำคริสตัล", "เท้าไว", "เดินเร็วขึ้น 15%", "boots", "mole"],
   ["mimi", "forest", "มีมี่กระรอก", "Mimi", "here", 3, "Please answer three questions correctly in this forest.", "ตอบถูก 3 ข้อในป่าไผ่", "ลูกโอ๊กนำโชค", "ตอบถูกได้เหรียญเพิ่มข้อละ 8", "gold"],

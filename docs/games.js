@@ -1,6 +1,6 @@
 // กติกา 8 เกม แต่ละเกมมี start / tick (คืน true เมื่อจอต้องเปลี่ยน) / msg / view (นักเรียน) / host (จอครู) / score
-import { randomInt } from "./crypto.js?v=49680fa594";
-import { shuffle, one, clamp } from "./day.js?v=49680fa594";
+import { randomInt } from "./crypto.js?v=2dfa8e612a";
+import { shuffle, one, clamp } from "./day.js?v=2dfa8e612a";
 const pub = (r, pid) => { const p = r.s.players[pid]; return { id: p.id, name: p.name, hero: p.hero, team: p.team }; };
 // ให้ทุกคนที่อยู่ในห้องมีข้อมูลในเกม รวมคนที่เข้ามาทีหลัง
 const seat = (r, g, make) => { let n = 0; for (const [pid] of r.online()) if (!g.p[pid]) { g.p[pid] = make(pid); n++; } return n > 0; };

@@ -1,12 +1,12 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=49680fa594";
-import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=49680fa594";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=49680fa594";
-import { parseQuiz, toCSV } from "./parse.js?v=49680fa594";
-import { FX } from "./fx.js?v=49680fa594";
-import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=49680fa594";
-import { pow } from "./pow.js?v=49680fa594";
-import { campHost, campClose, pickGame } from "./camp-host.js?v=49680fa594";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=49680fa594";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=2dfa8e612a";
+import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=2dfa8e612a";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=2dfa8e612a";
+import { parseQuiz, toCSV } from "./parse.js?v=2dfa8e612a";
+import { FX } from "./fx.js?v=2dfa8e612a";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=2dfa8e612a";
+import { pow } from "./pow.js?v=2dfa8e612a";
+import { campHost, campClose, pickGame } from "./camp-host.js?v=2dfa8e612a";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=2dfa8e612a";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = pinOpen() ? "local" : null, live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -31,7 +31,7 @@ async function library() {
   campClose(); live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 49680</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 2dfa8</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
@@ -125,6 +125,7 @@ function roamMsg(m) {
   if (m.t === "camp") { campHost(m.m, (x) => live.send(x)); return true; } if (m.t === "campinfo") { pickGame(m, S.title, api, (x) => live.send(x)); return true; } if (m.t === "camperr") { toast(m.text); return true; }
   if (m.t === "hold" && m.k === "camp") { frozen = m.left; sound.music(false); return true; } if (m.t === "hold") { frozen = m.left; drawHold(m, (x) => live.send(x), [...W0.e.values()].filter((e) => e.n).map((e) => e.n), W0); return true; } if (m.t === "caps") { W0.caps(m); runSwitch(); return true; } if (m.t === "zn") { if (W0.run) W0.run.n = m.n; return true; } if (m.t === "resume") { campClose(); W0.chase(null); frozen = null; endAt = performance.now() + m.left; endHold(); return true; }
   if (m.t === "bossn") { bossCount(m); return true; } if (m.t === "claps") { const c = $("#sp-clap"); if (c) { $("span", c).textContent = m.n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } return true; }
+  if (m.t === "limit") { W0.limitFx(m); if (performance.now() > (W0.quiet || 0)) { W0.quiet = performance.now() + 2600; sound.limit(); } return true; }
   if (m.t === "hit") { W0.hitFx(m); if (m.ko && performance.now() > (W0.quiet || 0)) { W0.quiet = performance.now() + 700; sound.slash(3); } return true; }
   if (m.t === "cast") { W0.cast(m); return true; } if (m.t === "boom") { W0.boom(m); if (performance.now() > (W0.quiet || 0)) { W0.quiet = performance.now() + 900; sound.spell(m.h, m.k); } return true; } if (m.t === "fx") { W0.pop(m.id, m.k, m.v); return true; } if (m.t === "emo") { W0.pop(m.id, "emo", m.i); return true; } if (m.t === "shout") { shout(m); return true; } if (m.t === "tale") { shout({ npc: m.id, name: `เควสต์ที่ ${m.n} จาก 5`, text: m.title, k: "quest" }); return true; } if (m.t === "fever") { fever(m.on, true); return true; }
   if (m.t === "world") { W0.load(m); fever(!!m.fever); endAt = performance.now() + m.left; if (m.event) roamEvent(m.event.k, m.event.left); return true; }
