@@ -11,7 +11,7 @@ export function piece(c, p) {
   else { c.rotate(p.a); c.scale(1, Math.cos(p.a * 2)); c.fillStyle = p.c; c.fillRect(-p.r, -p.r * 0.6, p.r * 2, p.r * 1.2); }
 }
 function loop(t) {
-  const dt = Math.min(0.05, (t - last) / 1000 || 0.016), d = Math.min(2, devicePixelRatio || 1); last = t; const w = innerWidth, h = innerHeight; if (cv.width !== (w * d | 0)) { cv.width = w * d; cv.height = h * d; } cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
+  const dt = Math.max(0, Math.min(0.05, (t - last) / 1000 || 0.016)), d = Math.min(2, devicePixelRatio || 1); last = t; const w = innerWidth, h = innerHeight; if (cv.width !== (w * d | 0)) { cv.width = w * d; cv.height = h * d; } cx.setTransform(d, 0, 0, d, 0, 0); cx.clearRect(0, 0, w, h);
   parts = parts.filter((p) => (p.life -= dt) > 0 && p.y < h + 40); for (const p of parts) { if (p.wait > 0) { p.wait -= dt; p.life += dt; continue; } p.vy += p.g * dt; p.vx *= 1 - p.f * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.s * dt; cx.save(); cx.globalAlpha = Math.min(1, p.life * 3); cx.translate(p.x, p.y); piece(cx, p); cx.restore(); }
   if (parts.length) raf = requestAnimationFrame(loop); else { raf = 0; cx.clearRect(0, 0, w, h); }
 }
