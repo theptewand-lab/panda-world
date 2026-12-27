@@ -1,8 +1,8 @@
 // บ้านสี ล่าตัวอักษร วงล้อผู้โชคดี รางวัลพิเศษท้ายเกม และรายการข้อที่พลาด
-import { place } from "./land.js?v=6b35ba3ba1";
-import { randomInt } from "./crypto.js?v=6b35ba3ba1";
-import { NPCS, has } from "./npc.js?v=6b35ba3ba1";
-import { LIMIT, GOODIES } from "./limit.js?v=6b35ba3ba1";
+import { place } from "./land.js?v=83ff6e9e11";
+import { randomInt } from "./crypto.js?v=83ff6e9e11";
+import { NPCS, has } from "./npc.js?v=83ff6e9e11";
+import { LIMIT, GOODIES } from "./limit.js?v=83ff6e9e11";
 // ลำดับต้องตรงกับ HOUSE ใน public/clubfx.js
 const HOUSE = ["บ้านเพลิง", "บ้านคลื่น", "บ้านใบไผ่", "บ้านดารา"];
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"];

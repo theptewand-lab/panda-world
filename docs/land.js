@@ -44,5 +44,8 @@ export function place(map, up, rnd = Math.random) {
   const w = d.up.filter((b) => b[2] - b[0] > 250), b = w[Math.floor(rnd() * w.length)]; return [b[0] + 40 + rnd() * (b[2] - b[0] - 80), b[1] + 16 + rnd() * (b[3] - b[1] - 26)];
 }
 // มอนสเตอร์ 4 ระดับ: เลเวลต่ำสุด-สูงสุด, ตีกี่ที, รางวัลคูณ, พลังเพิ่ม, เร็ว ยิ่งแมพลึกเลเวลยิ่งสูง
-export const RANK = [{ th: "ตัวจิ๋ว", lv: [1, 5], hits: 2, mult: 1, xp: 0, sp: 72 }, { th: "ทั่วไป", lv: [6, 15], hits: 3, mult: 1, xp: 10, sp: 55 }, { th: "ตัวเก่ง", lv: [16, 30], hits: 4, mult: 2, xp: 30, sp: 50 }, { th: "จ่าฝูง", lv: [31, 45], hits: 6, mult: 3, xp: 70, sp: 38 }];
-export const MORE = { forest: 0, cave: 4, sea: 8, sky: 12, candy: 16, castle: 25 };
+export const RANK = [{ th: "ตัวจิ๋ว", lv: [1, 3], hits: 2, mult: 1, xp: 0, sp: 72 }, { th: "ทั่วไป", lv: [3, 5], hits: 3, mult: 1, xp: 15, sp: 55 }, { th: "ตัวเก่ง", lv: [5, 8], hits: 4, mult: 2, xp: 40, sp: 50 }, { th: "จ่าฝูง", lv: [8, 11], hits: 6, mult: 3, xp: 100, sp: 38 }];
+export const MORE = { forest: 0, cave: 0, sea: 1, sky: 1, candy: 2, castle: 2 };
+// สู้ไหวไหม: มอนสเตอร์สูงกว่าเราได้ไม่เกิน GAP เลเวล ท่าไม้ตายได้ถึง LEAP
+export const GAP = 2, LEAP = 5;
+export const canBeat = (mine, foe, gap = GAP) => (foe ?? 1) <= mine + gap;

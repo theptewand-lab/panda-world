@@ -1,8 +1,8 @@
 // บ้านแพนด้าของนักเรียน: สัตว์เลี้ยง ชุด เช็กอิน เหรียญตรา และการ์ด เก็บในเครื่องนักเรียน อยู่ข้ามคาบ
-import { $, $$, esc, icon, MARK, sound, toast, HERO, item } from "./common.js?v=6b35ba3ba1";
-import { FX, calm } from "./fx.js?v=6b35ba3ba1";
-import { say } from "./hold-ui.js?v=6b35ba3ba1";
-import { PETS, RARITY, rarity, HATS, WINGS, AURAS, TITLES, petImg, petPics, doll } from "./wear.js?v=6b35ba3ba1";
+import { $, $$, esc, icon, MARK, sound, toast, HERO, item } from "./common.js?v=83ff6e9e11";
+import { FX, calm } from "./fx.js?v=83ff6e9e11";
+import { say } from "./hold-ui.js?v=83ff6e9e11";
+import { PETS, RARITY, rarity, HATS, WINGS, AURAS, TITLES, petImg, petPics, doll } from "./wear.js?v=83ff6e9e11";
 const KEY = "vault", EGG = 8, SETS = [HATS, WINGS, AURAS], TOPS = 5;
 // เหรียญตรา: [ไอคอน, ชื่อ, เงื่อนไข]
 export const STICK = { first: ["🌱", "ก้าวแรก", "ตอบถูกข้อแรก"], r50: ["📗", "ขยันเรียน", "ตอบถูกสะสม 50 ข้อ"], r200: ["🏅", "English Hero", "ตอบถูกสะสม 200 ข้อ"], c5: ["🔥", "ไฟติดแล้ว", "ตอบถูกติดกัน 5 ข้อ"], c10: ["⚡", "คอมโบเทพ", "ตอบถูกติดกัน 10 ข้อ"], lv10: ["🚀", "เลเวล 10", "ไปถึงเลเวล 10 ในห้องเดียว"], duel: ["⚔️", "นักดวล", "ชนะดวลกับเพื่อน"], boss: ["🐲", "ผู้ปราบบอส", "ชนะบอสบุกโลกกับเพื่อน"], mini: ["🎮", "นักเล่นเกม", "เล่นมินิเกมจนจบ"], speak: ["🎤", "เสียงใส", "พูดผ่านในภารกิจพูด"], king: ["👑", "Panda Legend", "ครบ 5 เควสต์ใหญ่"], top3: ["🏆", "ขึ้นแท่น", "จบเกมติด 3 อันดับแรก"], p1: ["🥚", "พ่อแม่มือใหม่", "ฟักไข่ใบแรก"], p6: ["🐾", "นักสะสม", "มีสัตว์เลี้ยง 6 ชนิด"], leg: ["🌈", "ดวงมหาเฮง", "ได้สัตว์เลี้ยงระดับตำนาน"], d7: ["📅", "ขาประจำ", "เช็กอินครบ 7 ครั้ง"] };

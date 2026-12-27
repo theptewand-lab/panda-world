@@ -1,7 +1,8 @@
 // Limit Break ท่าไม้ตายประจำตัว: ตีมอนสเตอร์สะสมเกจ พอเต็มแล้วกวาดมอนสเตอร์ในแมพ แล้วต้องตอบถูกหนึ่งข้อถึงได้รางวัล (ภาพอยู่ใน public/limitfx.js)
-import { randomInt } from "./crypto.js?v=6b35ba3ba1";
-import { MANA } from "./magic.js?v=6b35ba3ba1";
-import { has } from "./npc.js?v=6b35ba3ba1";
+import { randomInt } from "./crypto.js?v=83ff6e9e11";
+import { MANA } from "./magic.js?v=83ff6e9e11";
+import { has } from "./npc.js?v=83ff6e9e11";
+import { LEAP } from "./land.js?v=83ff6e9e11";
 export const LIMIT = 12, LB_MS = 3300, LB_GOLD = 30, PREY = 6;
 // ชื่อท่าต้องตรงกับ LB ใน public/limitfx.js
 export const BREAK = { knight: "Excalibur Judgment", mage: "Galaxy Big Bang", archer: "Phoenix Arrow", healer: "Angel's Miracle", hunter: "Golden Beast Claw", alchemist: "Philosopher's Bomb", tamer: "Dragon King Roar", bard: "Grand Finale", ninja: "Thousand Shadows", pirate: "Kraken Tsunami", inventor: "Satellite Laser", fairy: "Rainbow Wonderland", samurai: "Moonlight Zero Slash", chrono: "Time Stop", chef: "Giant Cake Drop", frost: "Absolute Zero" };
@@ -10,7 +11,7 @@ export const Limit = {
   charge(pid, n = 1) { const p = this.s.players[pid], was = p.lb || 0; p.lb = Math.min(LIMIT, was + n); const e = this.ent(pid); if (e && was < LIMIT && p.lb >= LIMIT) this.rebase(e); return p.lb; },
   limit(pid) {
     const e = this.ent(pid), p = this.s.players[pid], now = Date.now(); if (!e || !p || (p.lb || 0) < LIMIT || this.busy(pid) || e.ice > now || e.nap > now || e.slip > now) return;
-    const [x, y] = this.at(e, now), l = [...this.ents.values()].filter((o) => o.mon && !o.hide && o.map === e.map).map((o) => { const [a, b] = this.at(o, now); return [Math.hypot(a - x, b - y), o, Math.round(a), Math.round(b)]; }).sort((a, b) => a[0] - b[0]).slice(0, PREY);
+    const [x, y] = this.at(e, now), l = [...this.ents.values()].filter((o) => o.mon && !o.hide && o.map === e.map && this.beats(pid, o, LEAP)).map((o) => { const [a, b] = this.at(o, now); return [Math.hypot(a - x, b - y), o, Math.round(a), Math.round(b)]; }).sort((a, b) => a[0] - b[0]).slice(0, PREY);
     if (!l.length) return this.tell(pid, { t: "say", k: "star", text: "รอมอนสเตอร์ออกมาก่อน แล้วค่อยใช้ท่าไม้ตาย" });
     p.lb = 0; for (const [, o] of l) { o.hits = null; o.hide = now + LB_MS + 1500 + randomInt(2500); this.gone.push([o.id, o.map]); }
     this.kos.set(pid, { at: now + LB_MS, mult: Math.max(...l.map(([, o]) => this.prize(o))), lb: l.length }); this.rebase(e, x, y); this.me(pid);

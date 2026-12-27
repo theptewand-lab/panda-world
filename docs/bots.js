@@ -1,9 +1,9 @@
 // บอท: ผู้เล่นจำลองที่ครูกดเพิ่มเอง คิดและตอบอยู่ในเครื่องครู ใช้ช่องทางเดียวกับนักเรียนทุกอย่าง (answer, msg, pick)
 // จบเกมแล้วบอทออกจากห้อง ถ้ามีนักเรียนจริงอยู่ อันดับ รางวัล และไฟล์คะแนนจึงเป็นของนักเรียนล้วน
-import { place } from "./land.js?v=6b35ba3ba1";
-import { randomInt } from "./crypto.js?v=6b35ba3ba1";
-import { HEROES } from "./game.js?v=6b35ba3ba1";
-import { canTake } from "./games.js?v=6b35ba3ba1";
+import { place } from "./land.js?v=83ff6e9e11";
+import { randomInt } from "./crypto.js?v=83ff6e9e11";
+import { HEROES } from "./game.js?v=83ff6e9e11";
+import { canTake } from "./games.js?v=83ff6e9e11";
 export const BOT_MAX = 40, SKILL = { easy: 0.45, mid: 0.65, hard: 0.85 };
 const NAMES = "มะลิ,ข้าวปั้น,โมจิ,ถั่วแดง,ปุยฝ้าย,ชาเขียว,ส้มโอ,กะทิ,ทองหยอด,วุ้นเส้น,ขนมปัง,น้ำผึ้ง,ฟักทอง,ลูกชุบ,เฉาก๊วย,บัวลอย,มะม่วง,แตงโม,โกโก้,คุกกี้,วาฟเฟิล,พุดดิ้ง,ซาลาเปา,เกี๊ยวซ่า,ราเมง,ซูชิ,ทาโร่,งาดำ,ลิ้นจี่,มังคุด,ลำไย,เงาะ,สับปะรด,มะพร้าว,เผือก,ข้าวโพด,ถั่วเขียว,ชมพู่,ฝรั่ง,มะยม".split(",");
 const TICK = 500, one = (a) => a[randomInt(a.length)], rnd = (a, b) => a + Math.random() * (b - a), hit = (p) => Math.random() < p;
@@ -58,7 +58,7 @@ export const Bots = {
   botWalk(pid, p, b) {
     const e = this.ent(pid); if (!e) return; const [x, y] = this.at(e, b.now), go = (a, c) => this.msg(pid, { t: "go", x: a, y: c }), far = (o) => { const [a, c] = this.at(o, b.now); return Math.hypot(a - x, c - y); };
     if (b.fight > b.now) { const m = this.ents.get(b.foe); if (m && !m.hide && m.map === e.map) { if (far(m) > 200) { const [a, c] = this.at(m, b.now); go(a + (a > x ? -150 : 150), c); } else this.strike(pid); return; } b.fight = 0; } // เริ่มสู้แล้วตีให้จบ
-    if (b.now < (b.step ?? 0)) return; b.step = b.now + rnd(1200, 3600); const all = [...this.ents.values()].filter((o) => o.map === e.map && !o.hide && o !== e), mons = all.filter((o) => o.mon).sort((a, c) => far(a) - far(c)), r = Math.random();
+    if (b.now < (b.step ?? 0)) return; b.step = b.now + rnd(1200, 3600); const all = [...this.ents.values()].filter((o) => o.map === e.map && !o.hide && o !== e), mons = all.filter((o) => o.mon && this.beats(pid, o)).sort((a, c) => far(a) - far(c)), r = Math.random();
     if (p.lb >= 12 && mons.length && hit(0.5)) return this.limit(pid); if (p.mana >= 3 && hit(0.3)) return this.cast(pid, hit(0.5) ? "atk" : "def"); if (p.bag?.length && hit(0.12)) return this.useBag(pid, randomInt(p.bag.length));
     const near = all.filter((o) => (o.let && hit(0.3)) || (o.box && b.now > o.land)).sort((a, c) => far(a) - far(c))[0]; if (near) return go(near.x, near.y);
     if (r < 0.06) return this.msg(pid, { t: "emo", i: randomInt(6) }); if (r < 0.16) { b.step = b.now + 8000; return go(hit(0.5) ? 0 : 1600, y); }

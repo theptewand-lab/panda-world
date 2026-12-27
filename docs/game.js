@@ -1,6 +1,6 @@
 // กติกาเกมทั้งหมดอยู่ฝั่งเซิร์ฟเวอร์ เฉลยจะถูกส่งถึงนักเรียนหลังหมดเวลาเท่านั้น
-import { randomBytes, randomInt } from "./crypto.js?v=6b35ba3ba1";
-import { Bots } from "./bots.js?v=6b35ba3ba1";
+import { randomBytes, randomInt } from "./crypto.js?v=83ff6e9e11";
+import { Bots } from "./bots.js?v=83ff6e9e11";
 export const HEROES = ["knight", "mage", "archer", "healer", "hunter", "alchemist", "tamer", "bard", "ninja", "pirate", "inventor", "fairy", "samurai", "chrono", "chef", "frost"];
 const STAGES = ["forest", "cave", "sky", "castle"];
 const LAST = STAGES.length - 1, MAXHP = 5, READ_MS = 3500, GRACE = 700, LOOT_MS = 12000;

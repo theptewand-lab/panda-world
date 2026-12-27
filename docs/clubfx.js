@@ -1,7 +1,7 @@
 // ภาพของบ้านสี ล่าตัวอักษร วงล้อผู้โชคดี และรางวัลพิเศษ ใช้ร่วมกันทั้งจอครูและมือถือ
-import { $, $$, esc, heroImg, panda, item, sound } from "./common.js?v=6b35ba3ba1";
-import { ITEM } from "./world.js?v=6b35ba3ba1";
-import { FX, calm } from "./fx.js?v=6b35ba3ba1";
+import { $, $$, esc, heroImg, panda, item, sound } from "./common.js?v=83ff6e9e11";
+import { ITEM } from "./world.js?v=83ff6e9e11";
+import { FX, calm } from "./fx.js?v=83ff6e9e11";
 // ลำดับต้องตรงกับ HOUSE ใน lib/club.mjs
 export const HOUSE = [["🔥", "บ้านเพลิง", "#ff7a66"], ["🌊", "บ้านคลื่น", "#5ab8f5"], ["🎋", "บ้านใบไผ่", "#62c987"], ["⭐", "บ้านดารา", "#b58cf0"]];
 export const AWARD = { sharp: ["🎯", "แม่นที่สุด", (v) => `ตอบถูก ${v}%`], back: ["💪", "สู้ไม่ถอย", (v) => `กลับมาตอบถูก ${v} ครั้ง`], busy: ["🐝", "ขยันที่สุด", (v) => `ตอบไป ${v} ข้อ`], combo: ["🔥", "คอมโบเดือด", (v) => `ถูกติดกัน ${v} ข้อ`], spell: ["🔤", "นักล่าตัวอักษร", (v) => `เก็บได้ ${v} ตัว`], voice: ["🎤", "เสียงใส", (v) => `พูดได้เฉลี่ย ${v}%`], fight: ["⚔️", "นักสู้ตัวจริง", (v) => `น็อกมอนสเตอร์ ${v} ตัว`], duel: ["🥊", "เจ้าแห่งการดวล", (v) => `ชนะดวล ${v} ครั้ง`] };

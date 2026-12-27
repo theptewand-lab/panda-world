@@ -1,6 +1,6 @@
 // ภาพการตีด้วยปุ่มโจมตี: คลื่นดาบ ประกายปะทะ คำแบบการ์ตูน ตัวเลขความแรง และท่าน็อก (กติกาอยู่ใน lib/strike.mjs)
-import { piece, calm } from "./fx.js?v=6b35ba3ba1";
-import { SPELL } from "./spell.js?v=6b35ba3ba1";
+import { piece, calm } from "./fx.js?v=83ff6e9e11";
+import { SPELL } from "./spell.js?v=83ff6e9e11";
 export const HIT_MS = 1500;
 const TAU = Math.PI * 2, INK = "#47285c", cl = (v) => Math.min(1, Math.max(0, v)), out = (t) => 1 - (1 - cl(t)) ** 3, rnd = (i) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
 const WORD = [["POW!", "WHAM!", "BONK!"], ["BAM!", "SLASH!", "BOOM!"], ["SMASH!", "K.O.!", "KABOOM!"]];
@@ -15,6 +15,7 @@ export function drawHit(c, f, now, big, im) {
   const a = (now - f.t) / 1000, [, , A, B] = SPELL[f.h] || SPELL.knight, d = f.dir, y = f.y - 62 * big, fin = !!f.ko, z = big * (fin ? 1.55 : 1 + f.n * 0.1); c.save();
   // คลื่นพลังพุ่งจากตัวเราไปหาเป้า
   if (a < 0.16) { const q = a / 0.16, px = f.sx + (f.x - f.sx) * q, py = f.sy - 58 * big + (y - f.sy + 58 * big) * q; c.save(); c.globalAlpha = 0.9 - q * 0.3; c.translate(px, py); c.rotate(Math.atan2(y - f.sy + 58 * big, f.x - f.sx)); moon(c, 58 * z, -1.1, 2.2, 0.62, 34 * z, A, B); c.fillStyle = B; for (let i = 0; i < 5; i++) c.fillRect(-150 * z * (0.5 + rnd(i) * 0.6), (i - 2) * 20 * z, 95 * z, 5 * z); c.restore(); }
+  if (f.block) { const t = a - 0.07; if (t > 0 && t < 0.9) { const p = t < 0.12 ? 1.8 - (t / 0.12) * 0.8 : 1; c.globalAlpha = cl((0.9 - t) * 4); c.strokeStyle = "#bfe4ff"; c.lineWidth = 10 * big; c.beginPath(); c.arc(f.x, y, (88 + out(t * 3) * 26) * big, 0, TAU); c.stroke(); c.translate(f.x, y - 84 * big - t * 20); c.scale(p, p); word(c, "BLOCK!", 38 * big, "#6fb7ff"); } c.restore(); return; }
   if (!f.n) { c.restore(); return; } const t = a - 0.07; if (t < 0) { c.restore(); return; }
   if (fin && t < 0.9) { // ทีปิดฉาก: เสาแสง พื้นแตก คลื่นกระแทกหลายชั้น
     const q = t / 0.9, w = 150 * big * (1 - q) ** 0.6, g = c.createLinearGradient(0, f.y - 620, 0, f.y); g.addColorStop(0, A + "00"); g.addColorStop(0.6, A + "bb"); g.addColorStop(1, "#ffffff"); c.globalAlpha = (1 - q) * 0.85; c.fillStyle = g; c.beginPath(); c.moveTo(f.x - w * 0.5, f.y - 620); c.lineTo(f.x + w * 0.5, f.y - 620); c.lineTo(f.x + w, f.y); c.lineTo(f.x - w, f.y); c.fill();

@@ -1,5 +1,5 @@
 // มินิเกม 8 เกมในโลกเปิด: หยุดโลกไว้ (hold k=camp) เล่นจบแล้วแจกเหรียญกับพลัง แล้วกลับไปผจญภัยต่อ
-import { Day } from "./day.js?v=6b35ba3ba1";
+import { Day } from "./day.js?v=83ff6e9e11";
 const score = (p) => p.xp + p.gold, ok = (q) => q && typeof q.text === "string" && Array.isArray(q.choices) && Array.isArray(q.correct) && q.correct.length > 0 && q.choices.length > q.correct.length;
 export const Camp = {
   campRoom() {

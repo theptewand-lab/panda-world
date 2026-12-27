@@ -1,6 +1,6 @@
 // วาดชั้นลอย บันได สะพาน ของกีดขวาง และประตูมิติ ทับบนภาพแมพเดิม (ผังอยู่ใน lib/land.mjs)
-import { LAND } from "./land.js?v=6b35ba3ba1";
-import { calm } from "./fx.js?v=6b35ba3ba1";
+import { LAND } from "./land.js?v=83ff6e9e11";
+import { calm } from "./fx.js?v=83ff6e9e11";
 const INK = "#47285c", TAU = Math.PI * 2, rnd = (i) => { const x = Math.sin(i * 127.1) * 43758.5; return x - Math.floor(x); };
 // [ผิวบน, ผิวสว่าง, หน้าผา, หน้าผาเข้ม, ขอบตกแต่ง, ราว]
 const SKIN = { forest: ["#b6de62", "#d6f08e", "#a9805a", "#82603f", "#7cc255", "#c79a5e"], cave: ["#c5aaf0", "#dfcdfa", "#8d6fca", "#6a4fa8", "#8feaf5", "#7d63bd"], sea: ["#f5e2b0", "#fff3cf", "#e78f98", "#b9647f", "#ff9fb0", "#b9825a"], sky: ["#a6dc58", "#caf07f", "#c39793", "#96706f", "#6fbf4c", "#f3d9a4"], candy: ["#ffd3e4", "#fff0f6", "#efb06a", "#cb8444", "#fff", "#c97a4a"], castle: ["#dac5f8", "#eee2ff", "#a98cd8", "#8367b6", "#ffd45c", "#b79adf"] };
