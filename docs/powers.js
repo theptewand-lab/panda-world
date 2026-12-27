@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=8286ce4af6";
-import { GOODS, order } from "./shop.js?v=8286ce4af6";
-import { has } from "./npc.js?v=8286ce4af6";
+import { randomInt } from "./crypto.js?v=054aac6c4f";
+import { GOODS, order } from "./shop.js?v=054aac6c4f";
+import { has } from "./npc.js?v=054aac6c4f";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -16,15 +16,15 @@ export const Powers = {
     this.chests.clear(); this.kos.clear(); this.castStop(); this.s.hold = { k, at: now, ...extra }; clearTimeout(this.timer); for (const e of this.ents.values()) this.rebase(e); this.flush(); return true;
   },
   resume() {
-    const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.nextTale) s.nextTale += dt; if (s.event) s.event.end += dt;
+    const h = this.s.hold; if (!h) return; const now = Date.now(), dt = now - h.at, s = this.s; clearTimeout(this.raidT); const home = h.k === "run"; s.hold = null; if (home) this.runHome(); s.end += dt; s.nextEvent += dt; if (s.nextTale) s.nextTale += dt; if (s.event) s.event.end += dt; if (this.word) this.word.until += dt;
     for (const e of this.ents.values()) { e.t0 = now; for (const k of ["ice", "snail", "boots", "slip", "wand", "nap", "peace", "ward", "hide", "until", "land", "think", "duelAt", "hexed", "robbed"]) if (e[k]) e[k] += dt; if (e.pid) e.calm = now + 3000; this.rebase(e); }
-    this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); for (const [pid, T] of this.tales) { T.until += dt; this.taleCard(pid); } this.ranking(); this.save?.(this);
+    this.arm(); this.all({ t: "resume", left: this.remain() }); for (const pid of this.socks.keys()) this.me(pid); for (const [pid, T] of this.tales) { T.until += dt; this.taleCard(pid); } if (this.word) this.all(this.wordMsg("got")); this.ranking(); this.save?.(this);
   },
   remain() { return this.s.end - (this.s.hold?.at ?? Date.now()); },
   holdFor(pid) { // ข้อความสำหรับแต่ละคน pid = null คือจอครู
     const h = this.s.hold; if (!h) return null; const left = this.remain(); if (h.k === "run") return this.chaseFor(pid, left);
     if (h.k === "pause") return { t: "hold", k: "pause", left, ...(pid ? {} : { list: this.hard() }) };
-    if (h.k === "speak") return this.speakFor(pid, left); if (h.k === "camp") return { t: "hold", k: "camp", left };
+    if (h.k === "speak") return this.speakFor(pid, left); if (h.k === "wheel") return this.wheelFor(pid, left); if (h.k === "camp") return { t: "hold", k: "camp", left };
     const x = h.x, a = pid && h.ans?.[pid], show = h.step === "show" || h.step === "end";
     return { t: "hold", k: "boss", left, step: h.step, hp: h.hp, max: h.max, round: h.round, rounds: ROUNDS, ms: Math.max(0, h.until - Date.now()), win: h.win, hue: !!h.hue, q: x && h.step !== "warn" && h.step !== "end" ? { text: x.text, choices: pid && h.hue && !show ? x.choices.map(() => "") : x.choices, image: x.image, time: h.span / 1000, ...(show ? { correct: x.correct, explain: x.explain } : {}) } : null, trick: h.trick, before: h.before, ...(h.step === "show" ? { fx: h.fx } : {}), ...(h.step === "end" ? { top: h.top } : {}), mine: a ? { c: a.c, ...(show ? { ok: a.ok, dmg: a.dmg, crit: a.crit, chain: a.chain, tap: a.tap || 0 } : {}) } : null, right: pid ? h.right?.[pid] || 0 : 0,
       ...(pid ? {} : { done: Object.keys(h.ans || {}).length, on: this.list().filter((p) => p.on).length, count: show && x ? x.choices.map((_, i) => Object.values(h.ans).filter((v) => v.c === i).length) : null, best: show ? Object.entries(h.ans || {}).filter(([, v]) => v.dmg).sort((p, q) => q[1].dmg - p[1].dmg).slice(0, 14).map(([i, v]) => ({ name: this.s.players[i]?.name, hero: this.s.players[i]?.hero, dmg: v.dmg, crit: v.crit })) : null }) };
@@ -61,7 +61,7 @@ export const Powers = {
     const h = this.s.hold; if (h?.k !== "boss") return; h.win = h.hp <= 0; h.step = "end"; h.ans = {}; h.until = Date.now() + 8000; h.top = Object.entries(h.sum).filter(([i]) => this.s.players[i]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, dmg]) => ({ name: this.s.players[i].name, hero: this.s.players[i].hero, dmg })); for (const [pid, p] of Object.entries(this.s.players)) { if (!p.on) continue; if (h.win) p.gold += 100; else if (!h.right[pid]) p.gold -= Math.min(30, Math.round(p.gold * 0.1)); }
     const win = h.win, fought = { ...h.right }; this.castHold(); this.raidT = setTimeout(() => { this.resume(); if (win) for (const pid of Object.keys(fought)) if (this.ent(pid) && !this.busy(pid)) { this.giveChest(pid, true, 1); this.tell(pid, { t: "chest", gold: true, boss: true }); this.rebase(this.ent(pid)); } }, 8000); this.feed(win ? "ทั้งห้องปราบบอสบุกโลกสำเร็จ" : "บอสหนีไปได้ คราวหน้าเอาใหม่", "sword");
   },
-  tally(p, qi, ok, answered) { const s = this.s, x = s.qs[qi], m = ((s.miss ??= {})[qi] ??= [0, 0]); m[0]++; if (!ok) m[1]++; p.tries++; s.asked++; if (ok) { s.correct++; p.right++; p.streak++; this.gain(p); this.cure(p); p.best = Math.max(p.best, p.streak); } else p.streak = 0; if (!(x.n in p.log)) p.log[x.n] = ok ? 1 : answered ? 0 : -1; },
+  tally(p, qi, ok, answered) { const s = this.s, x = s.qs[qi], m = ((s.miss ??= {})[qi] ??= [0, 0]); m[0]++; if (!ok) m[1]++; p.tries++; s.asked++; this.mark(p, qi, ok); if (ok) { s.correct++; p.right++; p.streak++; this.gain(p); this.cure(p); p.best = Math.max(p.best, p.streak); } else p.streak = 0; if (!(x.n in p.log)) p.log[x.n] = ok ? 1 : answered ? 0 : -1; },
 
   // ---------- ร้านค้า ----------
   shopOpen(pid) { const p = this.s.players[pid], now = Date.now(), e = this.ent(pid); if (!p || !e || this.busy(pid)) return; if (now < (p.shopAt || 0)) return this.tell(pid, { t: "say", k: "stall", text: `ร้านกำลังจัดของ อีก ${Math.ceil((p.shopAt - now) / 1000)} วินาทีค่อยมาใหม่` }); this.shops.set(pid, { until: now + 60e3 }); this.rebase(e); this.tell(pid, { t: "shop", gold: p.gold, full: p.bag.length >= 3, shield: p.shield, goods: Object.entries(GOODS).filter(([k]) => this.s.prank !== false || !["dark", "slide", "blur", "flip", "snow", "ink"].includes(k)).map(([k, v]) => ({ k, price: v[0], en: v[1] })) }); },
@@ -73,6 +73,7 @@ export const Powers = {
   power(m) {
     if (!this.playing) return; const s = this.s, h = s.hold, now = Date.now(); this.touched = now;
     if (m.k === "pause" && this.hold("pause")) this.castHold(); if (m.k === "resume" && h && !["boss", "run", "camp"].includes(h.k)) this.resume(); if (m.k === "runstop" && h?.k === "run") this.resume(); if (m.k === "run") this.chase(); if (m.k === "bossstop" && h?.k === "boss") this.resume();
+    if (m.k === "wheel") this.wheel(); if (m.k === "wheelok") this.wheelPay(); if (m.k === "word") this.wordStart();
     if (m.k === "taleinfo") this.taleInfo(); if (m.k === "tale") this.taleAll(m.id);
     if (m.k === "campinfo") this.campInfo(); if (m.k === "camp") this.campStart(m); if (m.k === "campcmd") this.campCmd(m.m); if (m.k === "boss") this.boss(m.hue); if (m.k === "speak") this.speak(); if (m.k === "who") this.speakWho(false); if (m.k === "all") this.speakWho(true); if (m.k === "line") this.nextLine(m.text); if (m.k === "pass" && typeof m.id === "string") this.speakPass(m.id);
     if (h || !["rain", "drop", "help"].includes(m.k) || now < (this.powAt || 0)) return; this.powAt = now + 600; let k = 0; // กันกดเบิ้ล

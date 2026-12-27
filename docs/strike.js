@@ -1,5 +1,5 @@
 // ปุ่มโจมตี: ตีมอนสเตอร์ใกล้ตัว 3 ทีให้น็อก แล้วต้องตอบคำถามถึงจะได้รางวัล (น็อกแล้วตอบถูกได้โบนัส) ตีเพื่อนได้แค่เอฟเฟกต์ ไม่เสียอะไร
-import { randomInt } from "./crypto.js?v=8286ce4af6";
+import { randomInt } from "./crypto.js?v=054aac6c4f";
 export const HITS = 3, REACH = 270, COOL = 380, KO_MS = 1150, BONUS = 10;
 export const Strike = {
   strike(pid) {
@@ -12,7 +12,7 @@ export const Strike = {
     if (m) {
       // นับแยกรายคน เพื่อนมาแย่งตีทีสุดท้ายไม่ได้
       const h = ((m.hits ??= {})[pid] ??= { n: 0, at: 0 }); if (now - h.at > 9000) h.n = 0; h.at = now; h.n++; out.n = h.n; out.lb = this.charge(pid); out.crit = randomInt(5) === 0 || h.n >= HITS; out.v = (out.crit ? 80 : 30) + randomInt(20) + h.n * 10;
-      if (h.n >= HITS) { out.ko = true; m.hits = null; m.hide = now + 3500 + randomInt(1500); this.gone.push([m.id, m.map]); this.kos.set(pid, { at: now + KO_MS, mult: m.map === "castle" ? 2 : 1 }); this.rebase(e, x, y); }
+      if (h.n >= HITS) { out.ko = true; p.kn = (p.kn ?? 0) + 1; m.hits = null; m.hide = now + 3500 + randomInt(1500); this.gone.push([m.id, m.map]); this.kos.set(pid, { at: now + KO_MS, mult: m.map === "castle" ? 2 : 1 }); this.rebase(e, x, y); }
       else { const d = a >= x ? 1 : -1; m.think = now + 1800; this.rebase(m, a + d * 34, b); } // ถอยนิดหนึ่งแล้วมึนอยู่กับที่
     }
     this.near2(e.map, out);

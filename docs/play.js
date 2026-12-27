@@ -1,8 +1,9 @@
-import { LOGO, CREDIT, $, $$, esc, icon, MARK, HUE, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=8286ce4af6";
-import { FX } from "./fx.js?v=8286ce4af6";
-import { SPELL, DESC } from "./spell.js?v=8286ce4af6";
-import { V } from "./vault.js?v=8286ce4af6";
-import { RoamUI } from "./roam-play.js?v=8286ce4af6";
+import { LOGO, CREDIT, $, $$, esc, icon, MARK, HUE, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=054aac6c4f";
+import { FX } from "./fx.js?v=054aac6c4f";
+import { SPELL, DESC } from "./spell.js?v=054aac6c4f";
+import { V } from "./vault.js?v=054aac6c4f";
+import { HOUSE, AWARD, topHouse } from "./clubfx.js?v=054aac6c4f";
+import { RoamUI } from "./roam-play.js?v=054aac6c4f";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -86,7 +87,7 @@ function render(s) {
   if (s.phase === "final" && !s.shown) { // รอจอหน้าห้องประกาศก่อน แล้วค่อยเห็นอันดับตัวเอง
     if (key !== "") app.innerHTML = `<div class="scene bg-world">${mid(`${panda("think", "bob")}<div class="card"><h2>หมดเวลา!</h2><p>มองจอหน้าห้อง กำลังประกาศผล</p></div>`)}</div>`; $(".p-wrap>img").style.height = "210px"; clearTimeout(render.t); render.t = setTimeout(() => { if (S === s || S?.phase === "final") { key = "x"; render({ ...S, shown: true }); } }, 7500); return;
   }
-  if (s.phase === "final") { if (m.rank <= 3) { sound.win(); FX.confetti(); } else sound.good(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p></div><button class="btn big" id="mycard">ดูการ์ดฮีโร่ของฉัน</button><button class="btn plain" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#mycard").onclick = () => V.open(m.hero, m.name, "card"); cheer(); $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "./"); joinScreen(); }; }
+  if (s.phase === "final") { if (m.rank <= 3) { sound.win(); FX.confetti(); } else sound.good(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p>${AWARD[m.award?.k] ? `<p class="cb-mine"><b>${AWARD[m.award.k][0]} รางวัล${AWARD[m.award.k][1]}</b><br>${AWARD[m.award.k][2](m.award.v)}</p>` : ""}${topHouse(s.houses) != null ? `<p class="cb-mine h" style="--c:${HOUSE[topHouse(s.houses)][2]}"><b>${HOUSE[topHouse(s.houses)][0]} ${HOUSE[topHouse(s.houses)][1]}ชนะ${topHouse(s.houses) === m.house ? " บ้านเราเอง!" : ""}</b></p>` : ""}</div>${m.redo?.length ? `<button class="btn" id="redo">แก้มือข้อที่พลาด (${m.redo.length} ข้อ)</button>` : ""}<button class="btn big" id="mycard">ดูการ์ดฮีโร่ของฉัน</button><button class="btn plain" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#mycard").onclick = () => V.open(m.hero, m.name, "card"); if ($("#redo")) $("#redo").onclick = () => V.open(m.hero, m.name, "redo"); cheer(); $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "./"); joinScreen(); }; }
 }
 const notes = (r) => (r.notes?.length ? `<p>${r.notes.map(esc).join(", ")}</p>` : "");
 document.addEventListener("pointerdown", () => sound.unlock(), { once: true });

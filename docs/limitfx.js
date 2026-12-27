@@ -1,6 +1,6 @@
 // ภาพท่าไม้ตาย Limit Break ของแต่ละตัวละคร (กติกาอยู่ใน lib/limit.mjs) ลำดับ: รวมพลังดูดมอนสเตอร์มากอง, ปล่อยท่าประจำตัว, ระเบิด, มอนสเตอร์ปลิว
-import { piece, calm } from "./fx.js?v=8286ce4af6";
-import { SPELL } from "./spell.js?v=8286ce4af6";
+import { piece, calm } from "./fx.js?v=054aac6c4f";
+import { SPELL } from "./spell.js?v=054aac6c4f";
 export const LB_NEED = 12, LIMIT_MS = 3500, CUT = 1050, BANG = 1900;
 export const LB = { // ชื่อท่า (ตรงกับ BREAK ใน lib/limit.mjs), ของแถมเมื่อตอบถูก
   knight: ["Excalibur Judgment", "ดาบยักษ์จากฟ้า แจกโล่ทั้งแมพ"], mage: ["Galaxy Big Bang", "ระเบิดกาแล็กซี มานาเต็มทันที"], archer: ["Phoenix Arrow", "ธนูนกไฟ ตัดตัวเลือกผิดข้อถัดไป"], healer: ["Angel's Miracle", "ปีกเทวดา แจกเหรียญทั้งแมพ"],

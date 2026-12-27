@@ -1,11 +1,12 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=8286ce4af6";
-import { wings, hat, shine, pet, petPics, TITLES } from "./wear.js?v=8286ce4af6";
-import { piece, calm } from "./fx.js?v=8286ce4af6";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=8286ce4af6";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=8286ce4af6";
-import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=8286ce4af6";
-import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=8286ce4af6";
+import { STAGE } from "./common.js?v=054aac6c4f";
+import { wings, hat, shine, pet, petPics, TITLES } from "./wear.js?v=054aac6c4f";
+import { piece, calm } from "./fx.js?v=054aac6c4f";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=054aac6c4f";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=054aac6c4f";
+import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=054aac6c4f";
+import { letter, HOUSE } from "./clubfx.js?v=054aac6c4f";
+import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=054aac6c4f";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };
@@ -108,7 +109,7 @@ export class View {
   sign(x, text, dir) { const { c } = this; c.font = `700 ${this.follow ? 30 : 38}px Mali, sans-serif`; const w = c.measureText(text).width + 74, X = dir > 0 ? x - w : x, y = 396; c.fillStyle = "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 6; c.beginPath(); const p = dir > 0 ? [[X, y], [X + w - 26, y], [X + w, y + 30], [X + w - 26, y + 60], [X, y + 60]] : [[X + 26, y], [X + w, y], [X + w, y + 60], [X + 26, y + 60], [X, y + 30]]; p.forEach((q, i) => (i ? c.lineTo(...q) : c.moveTo(...q))); c.closePath(); c.fill(); c.stroke(); c.fillStyle = "#47285c"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, X + w / 2 + (dir > 0 ? -8 : 8), y + 32); }
   body(e, x, y, now, map) {
     if (e.b) { const im = img("item-banana"); if (ok(im)) this.c.drawImage(im, x - 32, y - 52, 64, 64); return; }
-    if (e.c) return this.skyChest(e, x, y, now); if (e.q) return this.npc(e, x, y, now);
+    if (e.w) return letter(this.c, e, x, y, now, this.follow ? 1 : 1.35); if (e.c) return this.skyChest(e, x, y, now); if (e.q) return this.npc(e, x, y, now);
     const { c } = this, mine = e.id === this.world.you, s = (e.m ? (map === "castle" ? 165 : 128) : this.follow ? 112 : 128) * (map === "run" ? 1 : 0.86 + ((y - Y0) / (Y1 - Y0)) * 0.24), im = img(e.m ? "mon-" + STAGE[map][2] : e.f & 64 ? "mon-slime" : "hero-" + e.h), grow = e.born ? Math.min(1, (now - e.born) / 250) : 1;
     if (e.f & 32768) c.globalAlpha = 0.5; c.fillStyle = "rgba(60,30,80,.22)"; c.beginPath(); c.ellipse(x, y, s * 0.34, s * 0.1, 0, 0, 7); c.fill();
     c.globalAlpha = 1; if (mine) { c.strokeStyle = "#ffd45c"; c.lineWidth = 7; c.beginPath(); c.ellipse(x, y, s * 0.4, s * 0.13, 0, 0, 7); c.stroke(); }
@@ -172,7 +173,7 @@ export class View {
   // ฉายาใต้ชื่อ
   nick(e, x, y) { const { c } = this, z = this.follow ? 17 : 24, T = TITLES[e.l[4] - 1][0]; c.save(); c.font = `700 ${z}px Mali, sans-serif`; const w = c.measureText(T).width + 18, h = z * 1.45; c.fillStyle = "#7a4fd0"; c.strokeStyle = "#47285c"; c.lineWidth = 3; c.beginPath(); c.roundRect(x - w / 2, y, w, h, 9); c.fill(); c.stroke(); c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(T, x, y + h / 2 + 1); c.restore(); }
   low(e, y) { return this.follow ? y : Math.min(y, H - 60 - (e.l?.[4] ? 34 : 0)); }
-  label(e, x, y) { const { c } = this, z = this.follow ? 23 : 32, mine = e.id === this.world.you; c.font = `700 ${z}px Mali, sans-serif`; const w = c.measureText(e.n).width + 20, h = z * 1.5; c.fillStyle = mine ? "#ffd45c" : "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 4; c.beginPath(); c.roundRect(x - w / 2, y + 8, w, h, 12); c.fill(); c.stroke(); c.fillStyle = "#47285c"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(e.n, x, y + 8 + h / 2 + 1); }
+  label(e, x, y) { const { c } = this, z = this.follow ? 23 : 32, mine = e.id === this.world.you; c.font = `700 ${z}px Mali, sans-serif`; const w = c.measureText(e.n).width + 20, h = z * 1.5; c.fillStyle = mine ? "#ffd45c" : "#fff"; c.strokeStyle = "#47285c"; c.lineWidth = 4; c.beginPath(); c.roundRect(x - w / 2, y + 8, w, h, 12); c.fill(); c.stroke(); c.fillStyle = "#47285c"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(e.n, x, y + 8 + h / 2 + 1); const o = HOUSE[e.o]; if (o) { const r = h * 0.44, a = x - w / 2 - r * 0.7; c.fillStyle = o[2]; c.lineWidth = 3; c.beginPath(); c.arc(a, y + 8 + h / 2, r, 0, 7); c.fill(); c.stroke(); c.font = `${z * 0.68}px sans-serif`; c.fillStyle = "#000"; c.fillText(o[0], a, y + 9 + h / 2); } }
 }
 export const clock = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, "0")}`; };
 export const EVENT = { steal: ["นาทีจอมโจร", "ตอบถูกแล้วได้ขโมยเหรียญจากเพื่อนแบบสุ่ม", "thief"], rain: ["ฝนเหรียญ", "ตอบถูกและเปิดหีบ ได้เหรียญสองเท่า", "gold"], drop: ["หีบตกจากฟ้า", "รีบเดินไปเก็บ ใครถึงก่อนได้เปิด", "chest"] };
