@@ -1,6 +1,7 @@
 import { LOGO, CREDIT, $, $$, esc, icon, MARK, HUE, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js";
 import { FX } from "./fx.js";
 import { SPELL, DESC } from "./spell.js";
+import { V } from "./vault.js";
 import { RoamUI } from "./roam-play.js";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
@@ -15,8 +16,8 @@ function splash() {
   sound.music(false); const crew = (a, k) => a.map((h, i) => `<i style="--n:${k ? i : a.length - 1 - i}">${heroImg(h, "bob")}</i>`).join("");
   app.innerHTML = `<div class="scene bg-world splash"><h1 class="logo">${LOGO}</h1>
     <div class="crew"><div>${crew(TEAM.slice(0, 4), 0)}</div>${panda("wave", "bob")}<div>${crew(TEAM.slice(4), 1)}</div></div>
-    <div class="gate"><a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teacher" href="/host">ครู: Host live</a></div>${CREDIT}</div>`;
-  $(".go").onclick = () => { sound.unlock(); sound.coin(); };
+    <div class="gate"><a class="btn go" href="#play">เข้าเล่น</a><a class="btn plain teacher" href="/host">ครู: Host live</a></div><button class="btn plain small vt-home" id="home">🐾 บ้านแพนด้า</button>${CREDIT}</div>`;
+  $(".go").onclick = () => { sound.unlock(); sound.coin(); }; $("#home").onclick = () => V.open(me.hero, me.name);
 }
 const front = () => (fromQR || location.hash === "#play" ? joinScreen() : splash());
 window.addEventListener("hashchange", () => { if (!live) front(); });
@@ -38,9 +39,13 @@ function joinScreen(err = "") {
     if (code !== me.code) me.pid = null; me.code = code; LS.set("name", me.name); LS.set("hero", me.hero); sound.unlock(); $("form .btn").disabled = true; $("form .btn").textContent = "กำลังเข้าห้อง"; connect();
   };
 }
+// ฉลองของที่ได้ เฉพาะตอนไม่ได้ตอบคำถามอยู่ (ในแมพ RoamUI เป็นคนเรียก)
+function cheer() { if (!world && ["lobby", "stageEnd"].includes(S?.phase) || S?.phase === "final" && S.shown) V.flush(); }
 function connect() {
+  V.send = (m) => live?.send(m);
   live?.stop();
-  live = new Live(() => ({ t: "join", code: me.code, name: me.name, hero: me.hero, pid: me.pid }), (m) => {
+  live = new Live(() => ({ t: "join", code: me.code, name: me.name, hero: me.hero, pid: me.pid, ...V.hello() }), (m) => {
+    V.see(m); if (!world || m.phase === "lobby" || m.phase === "final") setTimeout(cheer, 900);
     if (world?.on(m)) return;
     if (m.t === "joined") { me.pid = m.pid; LS.set("room", JSON.stringify({ code: m.code, pid: m.pid, at: Date.now() })); history.replaceState(0, "", "/?code=" + m.code); }
     if (m.t === "state") render(m);
@@ -58,7 +63,7 @@ function render(s) {
   world?.stop(); world = null;
   S = s; const m = s.me, k = [s.phase, s.qi, s.si, m.ans, m.loot?.pick, !!m.loot, s.lootShown].join(); if (k === key) return; const fresh = !key || key.split(",")[0] !== s.phase; key = k;
   const st = s.stages[s.si]?.id;
-  if (s.phase === "lobby") app.innerHTML = page(s, mid(`${heroImg(m.hero, "bob")}<div class="card"><h2>${esc(m.name)} เข้าห้องแล้ว</h2><p>${HERO[m.hero][0]}: ${HERO[m.hero][1]}</p><p>${s.mode === "roam" ? "แตะพื้นเพื่อเดิน แตะมอนสเตอร์เพื่อตอบคำถาม แตะตัวเพื่อนเพื่อท้าดวล" : "มองจอหน้าห้อง รอครูเริ่มเควส"}</p></div>`)), $(".p-wrap>img").style.height = "210px";
+  if (s.phase === "lobby") app.innerHTML = page(s, mid(`${heroImg(m.hero, "bob")}<div class="card"><h2>${esc(m.name)} เข้าห้องแล้ว</h2><p>${HERO[m.hero][0]}: ${HERO[m.hero][1]}</p><p>${s.mode === "roam" ? "แตะพื้นเพื่อเดิน แตะมอนสเตอร์เพื่อตอบคำถาม แตะตัวเพื่อนเพื่อท้าดวล" : "มองจอหน้าห้อง รอครูเริ่มเควส"}</p></div><button class="btn" id="home">🐾 แต่งตัวระหว่างรอ</button>`)), $(".p-wrap>img").style.height = "min(210px,26vh)", $("#home").onclick = () => V.open(S.me.hero, S.me.name, "wear");
   if (s.phase === "stage") app.innerHTML = page(s, mid(`${monster(st, "bob")}<div class="card"><h2>${STAGE[st][0]}</h2><p>${STAGE[st][1]}ขวางทางอยู่ ช่วยกันตอบให้ถูกเพื่อโจมตี</p></div>`)), $(".p-wrap>img").style.height = "220px";
   if (s.phase === "question") {
     const done = m.ans != null;
@@ -81,7 +86,7 @@ function render(s) {
   if (s.phase === "final" && !s.shown) { // รอจอหน้าห้องประกาศก่อน แล้วค่อยเห็นอันดับตัวเอง
     if (key !== "") app.innerHTML = `<div class="scene bg-world">${mid(`${panda("think", "bob")}<div class="card"><h2>หมดเวลา!</h2><p>มองจอหน้าห้อง กำลังประกาศผล</p></div>`)}</div>`; $(".p-wrap>img").style.height = "210px"; clearTimeout(render.t); render.t = setTimeout(() => { if (S === s || S?.phase === "final") { key = "x"; render({ ...S, shown: true }); } }, 7500); return;
   }
-  if (s.phase === "final") { if (m.rank <= 3) { sound.win(); FX.confetti(); } else sound.good(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p></div><button class="btn" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "/"); joinScreen(); }; }
+  if (s.phase === "final") { if (m.rank <= 3) { sound.win(); FX.confetti(); } else sound.good(); app.innerHTML = page(s, mid(`${m.rank <= 3 ? panda("trophy", "pop") : heroImg(m.hero, "pop")}<div class="card"><h2>จบการผจญภัย</h2><p class="num">อันดับ ${m.rank}</p><p>ตอบถูก ${m.right} จาก ${s.mode === "roam" ? m.tries ?? 0 : s.total} ข้อ ได้ ${m.score.toLocaleString()} คะแนน เลเวล ${m.lv}</p></div><button class="btn big" id="mycard">ดูการ์ดฮีโร่ของฉัน</button><button class="btn plain" id="again">เล่นห้องอื่น</button>`)); $(".p-wrap>img").style.height = "220px"; $("#mycard").onclick = () => V.open(m.hero, m.name, "card"); cheer(); $("#again").onclick = () => { LS.set("room", null); me.pid = null; me.code = ""; history.replaceState(0, "", "/"); joinScreen(); }; }
 }
 const notes = (r) => (r.notes?.length ? `<p>${r.notes.map(esc).join(", ")}</p>` : "");
 document.addEventListener("pointerdown", () => sound.unlock(), { once: true });
