@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=054aac6c4f";
-import { GOODS, order } from "./shop.js?v=054aac6c4f";
-import { has } from "./npc.js?v=054aac6c4f";
+import { randomInt } from "./crypto.js?v=8fc4655198";
+import { GOODS, order } from "./shop.js?v=8fc4655198";
+import { has } from "./npc.js?v=8fc4655198";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -61,7 +61,7 @@ export const Powers = {
     const h = this.s.hold; if (h?.k !== "boss") return; h.win = h.hp <= 0; h.step = "end"; h.ans = {}; h.until = Date.now() + 8000; h.top = Object.entries(h.sum).filter(([i]) => this.s.players[i]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i, dmg]) => ({ name: this.s.players[i].name, hero: this.s.players[i].hero, dmg })); for (const [pid, p] of Object.entries(this.s.players)) { if (!p.on) continue; if (h.win) p.gold += 100; else if (!h.right[pid]) p.gold -= Math.min(30, Math.round(p.gold * 0.1)); }
     const win = h.win, fought = { ...h.right }; this.castHold(); this.raidT = setTimeout(() => { this.resume(); if (win) for (const pid of Object.keys(fought)) if (this.ent(pid) && !this.busy(pid)) { this.giveChest(pid, true, 1); this.tell(pid, { t: "chest", gold: true, boss: true }); this.rebase(this.ent(pid)); } }, 8000); this.feed(win ? "ทั้งห้องปราบบอสบุกโลกสำเร็จ" : "บอสหนีไปได้ คราวหน้าเอาใหม่", "sword");
   },
-  tally(p, qi, ok, answered) { const s = this.s, x = s.qs[qi], m = ((s.miss ??= {})[qi] ??= [0, 0]); m[0]++; if (!ok) m[1]++; p.tries++; s.asked++; this.mark(p, qi, ok); if (ok) { s.correct++; p.right++; p.streak++; this.gain(p); this.cure(p); p.best = Math.max(p.best, p.streak); } else p.streak = 0; if (!(x.n in p.log)) p.log[x.n] = ok ? 1 : answered ? 0 : -1; },
+  tally(p, qi, ok, answered) { const s = this.s, x = s.qs[qi], real = this.counts(p); if (real) { const m = ((s.miss ??= {})[qi] ??= [0, 0]); m[0]++; if (!ok) m[1]++; s.asked++; } p.tries++; this.mark(p, qi, ok); if (ok) { if (real) s.correct++; p.right++; p.streak++; this.gain(p); this.cure(p); p.best = Math.max(p.best, p.streak); } else p.streak = 0; if (!(x.n in p.log)) p.log[x.n] = ok ? 1 : answered ? 0 : -1; },
 
   // ---------- ร้านค้า ----------
   shopOpen(pid) { const p = this.s.players[pid], now = Date.now(), e = this.ent(pid); if (!p || !e || this.busy(pid)) return; if (now < (p.shopAt || 0)) return this.tell(pid, { t: "say", k: "stall", text: `ร้านกำลังจัดของ อีก ${Math.ceil((p.shopAt - now) / 1000)} วินาทีค่อยมาใหม่` }); this.shops.set(pid, { until: now + 60e3 }); this.rebase(e); this.tell(pid, { t: "shop", gold: p.gold, full: p.bag.length >= 3, shield: p.shield, goods: Object.entries(GOODS).filter(([k]) => this.s.prank !== false || !["dark", "slide", "blur", "flip", "snow", "ink"].includes(k)).map(([k, v]) => ({ k, price: v[0], en: v[1] })) }); },
@@ -79,7 +79,7 @@ export const Powers = {
     if (h || !["rain", "drop", "help"].includes(m.k) || now < (this.powAt || 0)) return; this.powAt = now + 600; let k = 0; // กันกดเบิ้ล
     // กดซ้ำได้เรื่อย ๆ: ต่อเวลาเหตุการณ์เดิม หีบชุดใหม่ตกเพิ่มแม้มีเหตุการณ์อื่นอยู่
     if (m.k === "drop") this.dropChests(); if (m.k === "rain" || (m.k === "drop" && (!s.event || s.event.k === "drop"))) { s.event = { k: m.k, end: now + 25e3 }; s.lastEvent = m.k; s.nextEvent = Math.max(s.nextEvent, now + 80e3); this.all({ t: "event", k: m.k, left: 25e3 }); }
-    if (m.k === "help") { const r = this.ranks().filter((p) => p.on), n = clamp(Math.ceil(r.length / 5), 1, 8); for (const p of r.slice(-n)) { const pid = this.pidOf(p); this.fx(pid, "gift", 0); if (this.busy(pid)) { p.key = true; this.me(pid); this.tell(pid, { t: "say", k: "key", text: "ครูส่งกุญแจทองให้ หีบใบถัดไปเป็นหีบทอง" }); } else { this.giveChest(pid, true, 1); this.tell(pid, { t: "chest", gold: true, help: true }); this.rebase(this.ent(pid)); } k++; } this.feed(`ครูส่งหีบทองให้กำลังใจ ${k} คน`, "chest"); }
+    if (m.k === "help") { const r = this.ranks().filter((p) => p.on && this.counts(p)), n = clamp(Math.ceil(r.length / 5), 1, 8); for (const p of r.slice(-n)) { const pid = this.pidOf(p); this.fx(pid, "gift", 0); if (this.busy(pid)) { p.key = true; this.me(pid); this.tell(pid, { t: "say", k: "key", text: "ครูส่งกุญแจทองให้ หีบใบถัดไปเป็นหีบทอง" }); } else { this.giveChest(pid, true, 1); this.tell(pid, { t: "chest", gold: true, help: true }); this.rebase(this.ent(pid)); } k++; } this.feed(`ครูส่งหีบทองให้กำลังใจ ${k} คน`, "chest"); }
     this.all({ t: "pow", k: m.k, n: k });
   },
 };

@@ -1,5 +1,6 @@
 // กติกาเกมทั้งหมดอยู่ฝั่งเซิร์ฟเวอร์ เฉลยจะถูกส่งถึงนักเรียนหลังหมดเวลาเท่านั้น
-import { randomBytes, randomInt } from "./crypto.js?v=054aac6c4f";
+import { randomBytes, randomInt } from "./crypto.js?v=8fc4655198";
+import { Bots } from "./bots.js?v=8fc4655198";
 export const HEROES = ["knight", "mage", "archer", "healer", "hunter", "alchemist", "tamer", "bard", "ninja", "pirate", "inventor", "fairy", "samurai", "chrono", "chef", "frost"];
 const STAGES = ["forest", "cave", "sky", "castle"];
 const LAST = STAGES.length - 1, MAXHP = 5, READ_MS = 3500, GRACE = 700, LOOT_MS = 12000;
@@ -54,7 +55,7 @@ export class Room {
   get q() { return this.s.qs[this.s.qi]; }
   get st() { return this.s.stages[this.s.si]; }
   list() { return Object.values(this.s.players); }
-  set(phase, ms) { clearTimeout(this.timer); this.s.phase = phase; this.s.start = Date.now(); this.s.end = ms ? Date.now() + ms : 0; this.arm(); this.push(); this.save?.(this); }
+  set(phase, ms) { if (phase === "final") this.botsOut(); clearTimeout(this.timer); this.s.phase = phase; this.s.start = Date.now(); this.s.end = ms ? Date.now() + ms : 0; this.arm(); this.push(); this.save?.(this); }
   arm() {
     clearTimeout(this.timer); const { phase, end, opts } = this.s; if (!end) return;
     const wait = Math.max(0, end - Date.now()) + (phase === "question" ? GRACE : 0);
@@ -161,11 +162,12 @@ export class Room {
   }
   pushHosts(base = this.base(), ranks = this.ranks()) {
     if (!this.hosts.size) return; const f = this.s.phase === "final";
-    const msg = JSON.stringify({ ...base, role: "host", locked: this.s.locked, players: ranks.map((p) => ({ id: p.id, name: p.name, hero: p.hero, look: p.look, house: p.house, on: p.on, hp: p.hp, lv: level(p.xp), xp: p.xp, gold: p.gold, score: score(p), streak: p.streak, right: p.right, tries: p.tries, won: p.won, best: p.best, ...(p.said ? { said: Object.values(p.said) } : {}), done: !!p.ans, picked: p.loot ? p.loot.pick != null : null, res: this.s.phase === "reveal" ? p.res : null, got: p.loot?.pick != null ? p.loot.box[p.loot.pick] : null, ...(f ? { log: p.log } : {}) })), ...(f ? { report: [...this.s.qs].sort((a, b) => a.n - b.n).map((q) => ({ n: q.n, text: q.text })) } : {}) });
+    const msg = JSON.stringify({ ...base, role: "host", locked: this.s.locked, players: ranks.map((p) => ({ id: p.id, name: p.name, hero: p.hero, look: p.look, house: p.house, bot: !!p.bot, on: p.on, hp: p.hp, lv: level(p.xp), xp: p.xp, gold: p.gold, score: score(p), streak: p.streak, right: p.right, tries: p.tries, won: p.won, best: p.best, ...(p.said ? { said: Object.values(p.said) } : {}), done: !!p.ans, picked: p.loot ? p.loot.pick != null : null, res: this.s.phase === "reveal" ? p.res : null, got: p.loot?.pick != null ? p.loot.box[p.loot.pick] : null, ...(f ? { log: p.log } : {}) })), ...(f ? { report: [...this.s.qs].sort((a, b) => a.n - b.n).map((q) => ({ n: q.n, text: q.text })) } : {}) });
     for (const h of this.hosts) if (h.readyState === 1) h.send(msg);
   }
   // รวมการแจ้งจอครูเป็นรอบ ห้องใหญ่จะได้ไม่ส่งซ้ำทุกคลิก
   soon() { this.later ??= setTimeout(() => { this.later = null; this.pushHosts(); }, 200); }
   push() { const b = this.base(), r = this.ranks(); this.pushHosts(b, r); for (const pid of this.socks.keys()) this.toPlayer(pid, b, r); }
-  close() { clearTimeout(this.timer); clearTimeout(this.later); for (const ws of [...this.socks.values(), ...this.hosts]) try { ws.close(4003, "ended"); } catch {} }
+  close() { this.botStop(); clearTimeout(this.timer); clearTimeout(this.later); for (const ws of [...this.socks.values(), ...this.hosts]) try { ws.close(4003, "ended"); } catch {} }
 }
+Object.assign(Room.prototype, Bots);

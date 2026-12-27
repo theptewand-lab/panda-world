@@ -1,11 +1,11 @@
 // มินิเกม 8 เกมในโลกเปิด: หยุดโลกไว้ (hold k=camp) เล่นจบแล้วแจกเหรียญกับพลัง แล้วกลับไปผจญภัยต่อ
-import { Day } from "./day.js?v=054aac6c4f";
+import { Day } from "./day.js?v=8fc4655198";
 const score = (p) => p.xp + p.gold, ok = (q) => q && typeof q.text === "string" && Array.isArray(q.choices) && Array.isArray(q.correct) && q.correct.length > 0 && q.choices.length > q.correct.length;
 export const Camp = {
   campRoom() {
     if (this.camp) return this.camp; const c = (this.camp = new Day(this.code, this.s.camp, () => this.save?.(this))); this.s.camp = c.s; c.onDone = () => this.campEnd();
     // ข้อจากชุดของห้องนับรวมในสถิติรายข้อของห้องด้วย
-    c.onMark = (pid, k, good) => { const p = this.s.players[pid]; if (!p) return; if (k.startsWith("r:")) return this.tally(p, +k.slice(2), good, true); p.tries++; this.s.asked++; if (good) { p.right++; this.s.correct++; } };
+    c.onMark = (pid, k, good) => { const p = this.s.players[pid]; if (!p) return; if (k.startsWith("r:")) return this.tally(p, +k.slice(2), good, true); const real = this.counts(p); p.tries++; if (real) this.s.asked++; if (good) { p.right++; if (real) this.s.correct++; } };
     c.onPay = (pid, n) => { const p = this.s.players[pid]; if (p) { p.gold += n; p.xp += n; } }; c.onRank = () => { for (const [pid, x] of c.list()) { const p = this.s.players[pid]; if (p) x.total = score(p); } }; return c;
   },
   campSeat(pid) {

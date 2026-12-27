@@ -469,3 +469,5 @@ dialog.wide{width:min(1180px,96vw);max-width:none}.gr-top{display:flex;flex-wrap
 @media(max-width:350px){.vt nav{gap:3px;padding:0 5px 8px}.vt nav button,.vt nav button:first-child{font-size:9.5px}}
 .stagearea:has(.cb-final) .podium{min-height:0}.stagearea:has(.cb-final) .podium img{height:17vh}.stagearea:has(.cb-final) .step{font-size:18px;padding:4px;line-height:1.45}.stagearea:has(.cb-final) .s1{height:14vh}.stagearea:has(.cb-final) .s2{height:11.5vh}.stagearea:has(.cb-final) .s3{height:9.5vh}
 @media(max-width:900px){.stagearea:has(.cb-final){overflow:auto}}
+.bt-row{display:flex;flex-wrap:wrap;gap:10px}.bt-row .btn{flex:1;white-space:nowrap}.bt-row [data-sk]{padding-inline:10px}.bt-row [aria-pressed=true]{background:var(--gold,#f8d56b)}.bt-now b{font-size:1.5em}
+.h-side{overflow:hidden}.h-side>*{flex:none}.h-side>#top{flex:0 1 auto;min-height:0;overflow:hidden}.h-side>.h-feed{flex:1 1 0;min-height:0}

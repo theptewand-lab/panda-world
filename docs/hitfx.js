@@ -1,6 +1,6 @@
 // ภาพการตีด้วยปุ่มโจมตี: คลื่นดาบ ประกายปะทะ คำแบบการ์ตูน ตัวเลขความแรง และท่าน็อก (กติกาอยู่ใน lib/strike.mjs)
-import { piece, calm } from "./fx.js?v=054aac6c4f";
-import { SPELL } from "./spell.js?v=054aac6c4f";
+import { piece, calm } from "./fx.js?v=8fc4655198";
+import { SPELL } from "./spell.js?v=8fc4655198";
 export const HIT_MS = 1500, NEED = 3;
 const TAU = Math.PI * 2, INK = "#47285c", cl = (v) => Math.min(1, Math.max(0, v)), out = (t) => 1 - (1 - cl(t)) ** 3, rnd = (i) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
 const WORD = [["POW!", "WHAM!", "BONK!"], ["BAM!", "SLASH!", "BOOM!"], ["SMASH!", "K.O.!", "KABOOM!"]];

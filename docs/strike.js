@@ -1,5 +1,5 @@
 // ปุ่มโจมตี: ตีมอนสเตอร์ใกล้ตัว 3 ทีให้น็อก แล้วต้องตอบคำถามถึงจะได้รางวัล (น็อกแล้วตอบถูกได้โบนัส) ตีเพื่อนได้แค่เอฟเฟกต์ ไม่เสียอะไร
-import { randomInt } from "./crypto.js?v=054aac6c4f";
+import { randomInt } from "./crypto.js?v=8fc4655198";
 export const HITS = 3, REACH = 270, COOL = 380, KO_MS = 1150, BONUS = 10;
 export const Strike = {
   strike(pid) {

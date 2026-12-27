@@ -1,12 +1,12 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=054aac6c4f";
-import { wings, hat, shine, pet, petPics, TITLES } from "./wear.js?v=054aac6c4f";
-import { piece, calm } from "./fx.js?v=054aac6c4f";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=054aac6c4f";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=054aac6c4f";
-import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=054aac6c4f";
-import { letter, HOUSE } from "./clubfx.js?v=054aac6c4f";
-import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=054aac6c4f";
+import { STAGE } from "./common.js?v=8fc4655198";
+import { wings, hat, shine, pet, petPics, TITLES } from "./wear.js?v=8fc4655198";
+import { piece, calm } from "./fx.js?v=8fc4655198";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=8fc4655198";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=8fc4655198";
+import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=8fc4655198";
+import { letter, HOUSE } from "./clubfx.js?v=8fc4655198";
+import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=8fc4655198";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };

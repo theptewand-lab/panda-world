@@ -1,5 +1,5 @@
 // ของแต่งตัวและสัตว์เลี้ยง: รายการ ราคา และภาพวาดบนแมพ ใช้ทั้งจอครู มือถือ และการ์ดฮีโร่
-import { piece, calm } from "./fx.js?v=054aac6c4f";
+import { piece, calm } from "./fx.js?v=8fc4655198";
 // ลำดับต้องตรงกับ lib/pets.mjs: 0-5 ธรรมดา 6-9 หายาก 10-11 ตำนาน
 export const PETS = [["chick", "ลูกเจี๊ยบ", "Chick", "Good morning! Let's play!"], ["kitty", "ลูกแมวส้ม", "Kitten", "Can you give me a hug?"], ["pup", "ลูกหมา", "Puppy", "You are my best friend!"], ["bunny", "กระต่ายน้อย", "Bunny", "I love eating carrots."], ["jelly", "เยลลี่จิ๋ว", "Jelly", "I can jump very high!"], ["piggy", "หมูอวบ", "Piglet", "Is it lunchtime yet?"], ["fox", "จิ้งจอกไฟ", "Fire Fox", "I will keep you warm."], ["penguin", "เพนกวินหิมะ", "Snow Penguin", "Would you like some ice cream?"], ["axo", "แอกโซลอเติล", "Axolotl", "Smile! You are doing great."], ["starry", "ดาวน้อย", "Little Star", "Make a wish tonight!"], ["unicorn", "ยูนิคอร์น", "Unicorn", "Believe in yourself!"], ["dragon", "มังกรทอง", "Golden Dragon", "Together, we are legends!"]];
 export const rarity = (i) => (i > 9 ? 2 : i > 5 ? 1 : 0), RARITY = [["ธรรมดา", "#7ddc9a"], ["หายาก", "#5fc9f3"], ["ตำนาน", "#ffb52c"]];

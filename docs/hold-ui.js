@@ -1,10 +1,10 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { FX } from "./fx.js?v=054aac6c4f";
-import { View } from "./world.js?v=054aac6c4f";
-import { drawWheel } from "./clubfx.js?v=054aac6c4f";
-import { robotImg } from "./robot.js?v=054aac6c4f";
-import { strike, orb, trick, finale, thunder } from "./bossfx.js?v=054aac6c4f";
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast, npcImg } from "./common.js?v=054aac6c4f";
+import { FX } from "./fx.js?v=8fc4655198";
+import { View } from "./world.js?v=8fc4655198";
+import { drawWheel } from "./clubfx.js?v=8fc4655198";
+import { robotImg } from "./robot.js?v=8fc4655198";
+import { strike, orb, trick, finale, thunder } from "./bossfx.js?v=8fc4655198";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast, npcImg } from "./common.js?v=8fc4655198";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
 const PIC = { wheel: '<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#47285c" stroke-width="3"><circle cx="24" cy="26" r="19" fill="#ffd45c"/><path d="M24 26V7a19 19 0 0 1 16.500 9.500zM24 26l16.500 9.500A19 19 0 0 1 24 45zM24 26L7.500 35.500a19 19 0 0 1 0-19z" fill="#ff86ad"/><path d="M18 2h12l-6 10z" fill="#5fc9f3"/></g></svg>', word: '<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#47285c" stroke-width="3"><rect x="4" y="12" width="24" height="26" rx="6" fill="#7fd0ff"/><rect x="22" y="8" width="22" height="24" rx="6" fill="#ffd45c" transform="rotate(10 33 20)"/></g><g font-family="Mali,sans-serif" font-weight="700" fill="#47285c" text-anchor="middle"><text x="15" y="32" font-size="19">A</text><text x="33" y="27" font-size="17">b</text></g></svg>' };
 export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["camp", "crown", "มินิเกม"], ["taleinfo", "quest", "เควสต์ทั้งห้อง"], ["speak", "mic", "ภารกิจพูด"], ["word", "", "ล่าตัวอักษร"], ["wheel", "", "วงล้อผู้โชคดี"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${PIC[k] ? PIC[k] : k === "boss" ? boss() : k === "run" ? robotImg() : k === "taleinfo" ? npcImg("bear") : item(i)}<span>${t}</span></button>`).join("")}</nav>`;

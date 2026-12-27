@@ -1,5 +1,5 @@
 // บ้านสี ล่าตัวอักษร วงล้อผู้โชคดี รางวัลพิเศษท้ายเกม และรายการข้อที่พลาด
-import { randomInt } from "./crypto.js?v=054aac6c4f";
+import { randomInt } from "./crypto.js?v=8fc4655198";
 // ลำดับต้องตรงกับ HOUSE ใน public/clubfx.js
 const HOUSE = ["บ้านเพลิง", "บ้านคลื่น", "บ้านใบไผ่", "บ้านดารา"];
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"];
@@ -23,7 +23,7 @@ export const Club = {
   homes() { const s = this.s, P = this.list(); s.homes ??= this.homeN(); const l = P.filter((p) => p.house == null); for (let i = l.length - 1; i > 0; i--) { const j = randomInt(i + 1); [l[i], l[j]] = [l[j], l[i]]; } for (const p of l) this.homeFor(p); },
   homeFor(p) { const s = this.s; if (p.house != null) return; s.homes = Math.max(s.homes ?? 0, this.homeN()); /* คนเข้ามาเพิ่มทีหลัง เปิดบ้านใหม่ให้ */ const n = Array(s.homes).fill(0); for (const o of this.list()) if (o.house != null && o.house < s.homes) n[o.house]++; p.house = least(n); },
   // แต้มบ้านเป็นค่าเฉลี่ยต่อคน บ้านคนน้อยไม่เสียเปรียบ คนที่ไม่ได้เล่นไม่ถ่วงบ้าน
-  houses() { const s = this.s; if (!s.homes) return []; return Array.from({ length: s.homes }, (_, i) => { const m = this.list().filter((p) => p.house === i && (p.on || p.tries > 0)); return { i, n: m.length, pts: m.length ? Math.round(m.reduce((a, p) => a + p.right * 10 + (p.lets ?? 0) * 5, 0) / m.length) : 0 }; }); },
+  houses() { const s = this.s; if (!s.homes) return []; return Array.from({ length: s.homes }, (_, i) => { const m = this.list().filter((p) => p.house === i && this.counts(p) && (p.on || p.tries > 0)); return { i, n: m.length, pts: m.length ? Math.round(m.reduce((a, p) => a + p.right * 10 + (p.lets ?? 0) * 5, 0) / m.length) : 0 }; }); },
   houseLead() { const h = this.houses().sort((a, b) => b.pts - a.pts); if (!h.length || !h[0].pts || h[0].pts === h[1]?.pts || h[0].i === this.lead) return; const old = this.lead; this.lead = h[0].i; if (old != null) this.feed(`${HOUSE[h[0].i]}ขึ้นนำแล้ว`, "crown"); },
 
   // จดผลทุกครั้งที่ตอบ ใช้ทำรายการแก้มือและรางวัลสู้ไม่ถอย
@@ -58,7 +58,7 @@ export const Club = {
   // ---------- วงล้อผู้โชคดี ----------
   // วนครบทุกคนก่อนถึงซ้ำ
   wheel() {
-    const h = this.s.hold; if (h && !(h.k === "wheel" && h.step !== "spin")) return; const on = Object.entries(this.s.players).filter(([, p]) => p.on); if (!on.length) return this.hostsSend({ t: "camperr", text: "ยังไม่มีนักเรียนในห้อง" }); if (!h && !this.hold("wheel")) return;
+    const h = this.s.hold; if (h && !(h.k === "wheel" && h.step !== "spin")) return; const on = Object.entries(this.s.players).filter(([, p]) => p.on && this.counts(p)); if (!on.length) return this.hostsSend({ t: "camperr", text: "ยังไม่มีนักเรียนในห้อง" }); if (!h && !this.hold("wheel")) return;
     const s = this.s, S = (s.spun ??= []); let l = on.filter(([, p]) => !S.includes(p.id)); if (!l.length) { s.spun = [s.spun.at(-1)]; l = on.length > 1 ? on.filter(([, p]) => !s.spun.includes(p.id)) : on; }
     const [pid, p] = l[randomInt(l.length)]; if (!s.spun.includes(p.id)) s.spun.push(p.id); const rest = on.filter(([i]) => i !== pid).map(([, o]) => o); for (let i = rest.length - 1; i > 0; i--) { const j = randomInt(i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
     const names = rest.slice(0, WHEEL - 1), win = randomInt(names.length + 1); names.splice(win, 0, p); Object.assign(s.hold, { step: "spin", pid, win, paid: false, names: names.map((o) => ({ name: o.name, hero: o.hero })), on: on.length, x: this.deal(randomInt(s.qs.length)), until: Date.now() + SPIN }); this.castHold(); clearTimeout(this.raidT); this.raidT = setTimeout(() => this.wheelStop(), SPIN);

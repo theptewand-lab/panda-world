@@ -1,19 +1,19 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { jamArt } from "./jam.js?v=054aac6c4f";
-import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=054aac6c4f";
-import { $, $$, esc, icon, MARK, HUE, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=054aac6c4f";
-import { FX } from "./fx.js?v=054aac6c4f";
-import { robotImg } from "./robot.js?v=054aac6c4f";
-import { askMic, listen, WHY } from "./mic.js?v=054aac6c4f";
-import { pow, powOff } from "./pow.js?v=054aac6c4f";
-import { say } from "./hold-ui.js?v=054aac6c4f";
-import { campPlay, campOff } from "./camp-play.js?v=054aac6c4f";
-import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=054aac6c4f";
-import { LB, LB_NEED, BANG } from "./limitfx.js?v=054aac6c4f";
-import { V } from "./vault.js?v=054aac6c4f";
-import { tale, badges } from "./tale-play.js?v=054aac6c4f";
-import { wordStrip, wordEnd, wheelMe, houseBars, HOUSE } from "./clubfx.js?v=054aac6c4f";
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=054aac6c4f";
+import { jamArt } from "./jam.js?v=8fc4655198";
+import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=8fc4655198";
+import { $, $$, esc, icon, MARK, HUE, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=8fc4655198";
+import { FX } from "./fx.js?v=8fc4655198";
+import { robotImg } from "./robot.js?v=8fc4655198";
+import { askMic, listen, WHY } from "./mic.js?v=8fc4655198";
+import { pow, powOff } from "./pow.js?v=8fc4655198";
+import { say } from "./hold-ui.js?v=8fc4655198";
+import { campPlay, campOff } from "./camp-play.js?v=8fc4655198";
+import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=8fc4655198";
+import { LB, LB_NEED, BANG } from "./limitfx.js?v=8fc4655198";
+import { V } from "./vault.js?v=8fc4655198";
+import { tale, badges } from "./tale-play.js?v=8fc4655198";
+import { wordStrip, wordEnd, wheelMe, houseBars, HOUSE } from "./clubfx.js?v=8fc4655198";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=8fc4655198";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;

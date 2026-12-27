@@ -1,6 +1,6 @@
 // ภารกิจพูด: นักเรียนพูดประโยคใส่ไมค์มือถือ เบราว์เซอร์แปลงเสียงเป็นข้อความ แล้วเครื่องครูเทียบกับโจทย์ทีละคำเป็นเปอร์เซ็นต์
-import { randomInt } from "./crypto.js?v=054aac6c4f";
-import { sayLine } from "./shop.js?v=054aac6c4f";
+import { randomInt } from "./crypto.js?v=8fc4655198";
+import { sayLine } from "./shop.js?v=8fc4655198";
 export const PASS = 70, GREAT = 90, TRIES = 3;
 const SHORT = { "won't": "will not", "can't": "can not", cannot: "can not", "shan't": "shall not", "let's": "let us", gonna: "going to", wanna: "want to", gotta: "got to", ok: "okay" };
 const SAME = {}; for (const l of ["their there", "to too two 2", "hear here", "write right", "buy by bye", "wear where", "weak week", "see sea", "son sun", "meet meat", "no know", "new knew", "hour our", "eight ate", "four for", "one won", "piece peace", "read red", "blue blew", "flower flour", "wait weight", "break brake", "past passed", "whole hole", "mail male", "through threw", "center centre", "theater theatre", "favorite favourite", "color colour", "neighbor neighbour", "gray grey", "program programme", "practice practise", "mom mum", "traveling travelling", "traveled travelled", "realize realise"]) { const [a, ...r] = l.split(" "); for (const w of r) SAME[w] = a; }
@@ -26,7 +26,7 @@ export const Speak = {
   speak() { if (!this.hold("speak", { solo: null, res: {}, mic: {}, claps: 0 })) return; this.nextLine(); },
   nextLine(text) { const h = this.s.hold, s = this.s; if (h?.k !== "speak") return; const t = typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, 160) : ""; h.text = t && words(t).length ? t : t ? h.text : sayLine(s.qs, (s.said ??= [])); h.n = s.lineN = (s.lineN || 0) + 1; h.res = {}; h.claps = 0; if (h.solo) this.someone(); this.castHold(); },
   // สุ่มคนที่ยังพูดน้อยที่สุดออกมาพูดทีละคน
-  someone() { const h = this.s.hold, on = Object.entries(this.s.players).filter(([, p]) => p.on), min = Math.min(...on.map(([, p]) => p.spoke || 0)); let from = on.filter(([pid, p]) => (p.spoke || 0) === min && pid !== h.solo); if (!from.length) from = on.filter(([pid]) => pid !== h.solo); if (!from.length) from = on; h.solo = from.length ? from[randomInt(from.length)][0] : null; if (h.solo) delete h.res[h.solo]; h.claps = 0; },
+  someone() { const h = this.s.hold, on = Object.entries(this.s.players).filter(([, p]) => p.on && this.counts(p)), min = Math.min(...on.map(([, p]) => p.spoke || 0)); let from = on.filter(([pid, p]) => (p.spoke || 0) === min && pid !== h.solo); if (!from.length) from = on.filter(([pid]) => pid !== h.solo); if (!from.length) from = on; h.solo = from.length ? from[randomInt(from.length)][0] : null; if (h.solo) delete h.res[h.solo]; h.claps = 0; },
   speakWho(all) { const h = this.s.hold; if (h?.k !== "speak") return; if (all) h.solo = null; else this.someone(); this.castHold(); },
   micState(pid, v) { const h = this.s.hold; if (h?.k !== "speak" || !["on", "rec", "no"].includes(v)) return; h.mic[pid] = v; this.spkSoon(); },
   spoke(pid, alts) {

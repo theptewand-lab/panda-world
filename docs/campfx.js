@@ -1,6 +1,6 @@
 // เอฟเฟกต์ใหญ่ของมินิเกม ใช้ทั้งจอครูและมือถือ: ระเบิด กระจกแตก ลำแสง น้ำกระเซ็น พลุ สายฟ้า และป้ายประกาศ
-import { esc, heroImg } from "./common.js?v=054aac6c4f";
-import { calm } from "./fx.js?v=054aac6c4f";
+import { esc, heroImg } from "./common.js?v=8fc4655198";
+import { calm } from "./fx.js?v=8fc4655198";
 let cv, cx, P = [], raf = 0, last = 0, amb = null, drip = 0, bans = [], ban = false, timers = [], lit = 0;
 const R = (a, b) => a + Math.random() * (b - a), one = (a) => a[(Math.random() * a.length) | 0], INK = "#47285c", MAX = 520;
 const mid = (el) => { const b = el?.getBoundingClientRect?.(); return b && b.width ? [b.left + b.width / 2, b.top + b.height / 2, b.width, b.height] : [innerWidth / 2, innerHeight / 2, 120, 120]; };
