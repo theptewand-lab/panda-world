@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=8fc4655198";
-import { GOODS, order } from "./shop.js?v=8fc4655198";
-import { has } from "./npc.js?v=8fc4655198";
+import { randomInt } from "./crypto.js?v=6b35ba3ba1";
+import { GOODS, order } from "./shop.js?v=6b35ba3ba1";
+import { has } from "./npc.js?v=6b35ba3ba1";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -73,7 +73,7 @@ export const Powers = {
   power(m) {
     if (!this.playing) return; const s = this.s, h = s.hold, now = Date.now(); this.touched = now;
     if (m.k === "pause" && this.hold("pause")) this.castHold(); if (m.k === "resume" && h && !["boss", "run", "camp"].includes(h.k)) this.resume(); if (m.k === "runstop" && h?.k === "run") this.resume(); if (m.k === "run") this.chase(); if (m.k === "bossstop" && h?.k === "boss") this.resume();
-    if (m.k === "wheel") this.wheel(); if (m.k === "wheelok") this.wheelPay(); if (m.k === "word") this.wordStart();
+    if (m.k === "wheel") this.wheel(); if (m.k === "word") this.wordStart();
     if (m.k === "taleinfo") this.taleInfo(); if (m.k === "tale") this.taleAll(m.id);
     if (m.k === "campinfo") this.campInfo(); if (m.k === "camp") this.campStart(m); if (m.k === "campcmd") this.campCmd(m.m); if (m.k === "boss") this.boss(m.hue); if (m.k === "speak") this.speak(); if (m.k === "who") this.speakWho(false); if (m.k === "all") this.speakWho(true); if (m.k === "line") this.nextLine(m.text); if (m.k === "pass" && typeof m.id === "string") this.speakPass(m.id);
     if (h || !["rain", "drop", "help"].includes(m.k) || now < (this.powAt || 0)) return; this.powAt = now + 600; let k = 0; // กันกดเบิ้ล

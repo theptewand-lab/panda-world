@@ -1,9 +1,12 @@
 // บ้านสี ล่าตัวอักษร วงล้อผู้โชคดี รางวัลพิเศษท้ายเกม และรายการข้อที่พลาด
-import { randomInt } from "./crypto.js?v=8fc4655198";
+import { place } from "./land.js?v=6b35ba3ba1";
+import { randomInt } from "./crypto.js?v=6b35ba3ba1";
+import { NPCS, has } from "./npc.js?v=6b35ba3ba1";
+import { LIMIT, GOODIES } from "./limit.js?v=6b35ba3ba1";
 // ลำดับต้องตรงกับ HOUSE ใน public/clubfx.js
 const HOUSE = ["บ้านเพลิง", "บ้านคลื่น", "บ้านใบไผ่", "บ้านดารา"];
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"];
-export const HUNT = 100e3, SPIN = 6200, WHEEL = 24, WIN_GOLD = 100, WORD_GOLD = 30, FIND_GOLD = 5;
+export const HUNT = 100e3, SPIN = 6200, WHEEL = 24, GIFT_GOLD = [100, 100, 150, 150, 200, 300], GIFT_XP = 50, WORD_GOLD = 30, FIND_GOLD = 5;
 const SPARE = [["friend", "เพื่อน"], ["school", "โรงเรียน"], ["brave", "กล้าหาญ"], ["dream", "ความฝัน"], ["planet", "ดาวเคราะห์"], ["bamboo", "ไผ่"], ["dragon", "มังกร"], ["garden", "สวน"], ["island", "เกาะ"], ["market", "ตลาด"], ["bridge", "สะพาน"], ["winter", "ฤดูหนาว"], ["castle", "ปราสาท"], ["reader", "นักอ่าน"], ["travel", "เดินทาง"], ["future", "อนาคต"]];
 const ONE = /^[a-z]{4,9}$/i, cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + "…" : t);
 // คำจากชุดคำถาม: คำตอบเป็นคำอังกฤษคำเดียว (คำใบ้คือโจทย์) หรือโจทย์มีคำอังกฤษคำเดียว (คำใบ้คือคำตอบ)
@@ -43,7 +46,7 @@ export const Club = {
     if (this.s.hold) return; if (this.word) return this.hostsSend({ t: "camperr", text: "กำลังล่าตัวอักษรอยู่ รอให้จบก่อน" }); const s = this.s, now = Date.now(), all = wordsOf(s.qs), old = (s.words ??= []), pool = all.length ? all : SPARE; let l = pool.filter((x) => !old.includes(x[0])); if (!l.length) { s.words = []; l = pool; }
     const [w, clue] = l[randomInt(l.length)]; s.words.push(w); const on = this.list().filter((p) => p.on).length, need = Math.min(5, Math.max(1, Math.ceil(on / w.length))), order = [...MAPS]; let at = randomInt(6);
     this.word = { w, clue, need, n: Array(w.length).fill(0), who: {}, until: now + HUNT };
-    for (let k = 0; k < need; k++) for (let i = 0; i < w.length; i++) { const id = "w" + (this.letN = (this.letN || 0) + 1), e = { id, let: w[i].toUpperCase(), at: i, map: order[at++ % 6], x: 150 + randomInt(1300), y: 540 + randomInt(290), t0: now, sp: 0, until: now + HUNT + 2000 }; e.tx = e.x; e.ty = e.y; this.ents.set(id, e); (this.fresh ??= new Set()).add(e); this.dirty.add(e); }
+    for (let k = 0; k < need; k++) for (let i = 0; i < w.length; i++) { const id = "w" + (this.letN = (this.letN || 0) + 1), e = { id, let: w[i].toUpperCase(), at: i, map: order[at++ % 6], ...(([x, y]) => ({ x, y }))(place(order[(at - 1) % 6], randomInt(3) === 0)), t0: now, sp: 0, until: now + HUNT + 2000 }; e.tx = e.x; e.ty = e.y; this.ents.set(id, e); (this.fresh ??= new Set()).add(e); this.dirty.add(e); }
     this.all(this.wordMsg("start")); this.feed("เริ่มล่าตัวอักษร ช่วยกันสะกดคำ", "star");
   },
   wordMsg(k) { const W = this.word; return { t: "word", k, got: W.n.map((n, i) => (n ? W.w[i].toUpperCase() : "")), fill: W.n.map((n) => n / W.need), clue: W.clue, left: Math.max(0, W.until - Date.now()) }; },
@@ -61,9 +64,16 @@ export const Club = {
     const h = this.s.hold; if (h && !(h.k === "wheel" && h.step !== "spin")) return; const on = Object.entries(this.s.players).filter(([, p]) => p.on && this.counts(p)); if (!on.length) return this.hostsSend({ t: "camperr", text: "ยังไม่มีนักเรียนในห้อง" }); if (!h && !this.hold("wheel")) return;
     const s = this.s, S = (s.spun ??= []); let l = on.filter(([, p]) => !S.includes(p.id)); if (!l.length) { s.spun = [s.spun.at(-1)]; l = on.length > 1 ? on.filter(([, p]) => !s.spun.includes(p.id)) : on; }
     const [pid, p] = l[randomInt(l.length)]; if (!s.spun.includes(p.id)) s.spun.push(p.id); const rest = on.filter(([i]) => i !== pid).map(([, o]) => o); for (let i = rest.length - 1; i > 0; i--) { const j = randomInt(i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-    const names = rest.slice(0, WHEEL - 1), win = randomInt(names.length + 1); names.splice(win, 0, p); Object.assign(s.hold, { step: "spin", pid, win, paid: false, names: names.map((o) => ({ name: o.name, hero: o.hero })), on: on.length, x: this.deal(randomInt(s.qs.length)), until: Date.now() + SPIN }); this.castHold(); clearTimeout(this.raidT); this.raidT = setTimeout(() => this.wheelStop(), SPIN);
+    const names = rest.slice(0, WHEEL - 1), win = randomInt(names.length + 1); names.splice(win, 0, p); Object.assign(s.hold, { step: "spin", pid, win, gift: null, names: names.map((o) => ({ name: o.name, hero: o.hero })), on: on.length, until: Date.now() + SPIN }); this.castHold(); clearTimeout(this.raidT); this.raidT = setTimeout(() => this.wheelStop(), SPIN);
   },
-  wheelStop() { const h = this.s.hold; if (h?.k !== "wheel" || h.step !== "spin") return; h.step = "done"; this.castHold(); },
-  wheelPay() { const h = this.s.hold, p = h?.k === "wheel" && this.s.players[h.pid]; if (!p || h.step !== "done" || h.paid) return; h.paid = true; p.gold += WIN_GOLD; p.xp += 50; this.me(h.pid); this.castHold(); this.feed(`${p.name} ตอบหน้าห้องได้ รับ ${WIN_GOLD} เหรียญ`, "gold"); },
-  wheelFor(pid, left) { const h = this.s.hold, p = this.s.players[h.pid], done = h.step === "done", b = { t: "hold", k: "wheel", left, step: h.step, paid: h.paid, ms: Math.max(0, h.until - Date.now()), gold: WIN_GOLD }; if (pid) return { ...b, you: done && pid === h.pid, ...(done && p ? { who: { name: p.name, hero: p.hero } } : {}) }; return { ...b, names: h.names, win: h.win, on: h.on, q: { text: h.x.text, choices: h.x.choices, correct: h.x.correct, explain: h.x.explain, image: h.x.image } }; },
+  wheelStop() { const h = this.s.hold, p = h?.k === "wheel" && h.step === "spin" && this.s.players[h.pid]; if (h?.k !== "wheel" || h.step !== "spin") return; h.step = "done"; if (p) { h.gift = this.wheelGift(p); this.me(h.pid); this.feed(`${p.name} โชคดี ได้${h.gift.say}`, "gift"); } this.castHold(); },
+  // รางวัลเข้าตัวทันที: แต้ม สกิลที่ยังไม่มี หรือไอเทม ไม่ซ้ำแบบกับคนก่อนหน้า ถ้าแบบไหนให้ไม่ได้แล้ว (สกิลครบ กระเป๋าเต็ม) ไม่อยู่ในการสุ่ม
+  wheelGift(p) {
+    const s = this.s, bag = (p.bag ??= []), can = ["gold", "skill", ...(bag.length < 3 ? ["item"] : [])].filter((k) => k !== s.gifted), k = (s.gifted = can[randomInt(can.length)]);
+    if (k === "gold") { const n = GIFT_GOLD[randomInt(GIFT_GOLD.length)]; p.gold += n; p.xp += GIFT_XP; return { k, n, xp: GIFT_XP, say: ` ${n} เหรียญ` }; }
+    if (k === "item") { const items = []; while (items.length < 2 && bag.length < 3) { const l = GOODIES.filter((x) => !items.includes(x)), x = l[randomInt(l.length)]; items.push(x); bag.push(x); } return { k, items, say: `ไอเทม ${items.length} ชิ้น` }; }
+    const l = Object.values(NPCS).filter((c) => !has(p, c.id) && p.job?.id !== c.id), c = l[randomInt(l.length + 1)]; if (c) { (p.perks ??= []).push(c.id); return { k, name: c.perk, text: c.gives, icon: c.icon, say: `สกิล ${c.perk}` }; }
+    p.lb = LIMIT; p.mana = 3; return { k, name: "พลังเต็มเกจ", text: "ใช้ท่าไม้ตายและร่ายเวทได้ทันที", icon: "star", say: "พลังเต็มเกจ" };
+  },
+  wheelFor(pid, left) { const h = this.s.hold, p = this.s.players[h.pid], done = h.step === "done", b = { t: "hold", k: "wheel", left, step: h.step, ms: Math.max(0, h.until - Date.now()), gift: (done && h.gift) || null }; if (pid) return { ...b, you: done && pid === h.pid, ...(done && p ? { who: { name: p.name, hero: p.hero } } : {}) }; return { ...b, names: h.names, win: h.win, on: h.on }; },
 };

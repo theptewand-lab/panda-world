@@ -1,7 +1,7 @@
 // ภาพการตีด้วยปุ่มโจมตี: คลื่นดาบ ประกายปะทะ คำแบบการ์ตูน ตัวเลขความแรง และท่าน็อก (กติกาอยู่ใน lib/strike.mjs)
-import { piece, calm } from "./fx.js?v=8fc4655198";
-import { SPELL } from "./spell.js?v=8fc4655198";
-export const HIT_MS = 1500, NEED = 3;
+import { piece, calm } from "./fx.js?v=6b35ba3ba1";
+import { SPELL } from "./spell.js?v=6b35ba3ba1";
+export const HIT_MS = 1500;
 const TAU = Math.PI * 2, INK = "#47285c", cl = (v) => Math.min(1, Math.max(0, v)), out = (t) => 1 - (1 - cl(t)) ** 3, rnd = (i) => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
 const WORD = [["POW!", "WHAM!", "BONK!"], ["BAM!", "SLASH!", "BOOM!"], ["SMASH!", "K.O.!", "KABOOM!"]];
 // รอยฟันรูปพระจันทร์เสี้ยว กวาดตามเวลา q
@@ -12,7 +12,7 @@ function moon(c, r, from, span, q, w, A, B) {
 function spike(c, r, n, seed, col, line) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (i * Math.PI) / n + seed, d = i % 2 ? r * 0.46 : r * (0.78 + rnd(i + seed) * 0.42); c.lineTo(Math.cos(a) * d, Math.sin(a) * d); } c.closePath(); c.fillStyle = col; c.fill(); if (line) { c.strokeStyle = INK; c.lineWidth = line; c.lineJoin = "round"; c.stroke(); } }
 const word = (c, t, z, col) => { c.font = `700 ${z}px Mali, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = z * 0.42; c.strokeStyle = INK; c.strokeText(t, 0, 0); c.lineWidth = z * 0.18; c.strokeStyle = "#fff"; c.strokeText(t, 0, 0); c.fillStyle = col; c.fillText(t, 0, 0); };
 export function drawHit(c, f, now, big, im) {
-  const a = (now - f.t) / 1000, [, , A, B] = SPELL[f.h] || SPELL.knight, d = f.dir, y = f.y - 62 * big, fin = f.n >= NEED, z = big * (fin ? 1.55 : 1 + f.n * 0.1); c.save();
+  const a = (now - f.t) / 1000, [, , A, B] = SPELL[f.h] || SPELL.knight, d = f.dir, y = f.y - 62 * big, fin = !!f.ko, z = big * (fin ? 1.55 : 1 + f.n * 0.1); c.save();
   // คลื่นพลังพุ่งจากตัวเราไปหาเป้า
   if (a < 0.16) { const q = a / 0.16, px = f.sx + (f.x - f.sx) * q, py = f.sy - 58 * big + (y - f.sy + 58 * big) * q; c.save(); c.globalAlpha = 0.9 - q * 0.3; c.translate(px, py); c.rotate(Math.atan2(y - f.sy + 58 * big, f.x - f.sx)); moon(c, 58 * z, -1.1, 2.2, 0.62, 34 * z, A, B); c.fillStyle = B; for (let i = 0; i < 5; i++) c.fillRect(-150 * z * (0.5 + rnd(i) * 0.6), (i - 2) * 20 * z, 95 * z, 5 * z); c.restore(); }
   if (!f.n) { c.restore(); return; } const t = a - 0.07; if (t < 0) { c.restore(); return; }
@@ -36,6 +36,6 @@ export function drawHit(c, f, now, big, im) {
   c.restore();
 }
 // จุดพลังของมอนสเตอร์ที่เพิ่งโดนตี เหลืออีกกี่ทีจะน็อก
-export function pips(c, x, y, left, a) { c.save(); c.globalAlpha = a; for (let i = 0; i < NEED; i++) { c.fillStyle = i < left ? "#ff4f6d" : "#fff"; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.roundRect(x - 48 + i * 33, y, 30, 15, 7); c.fill(); c.stroke(); } c.restore(); }
+export function pips(c, x, y, left, need, a) { c.save(); c.globalAlpha = a; for (let i = 0; i < need; i++) { c.fillStyle = i < left ? "#ff4f6d" : "#fff"; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.roundRect(x - need * 14 + i * 28, y, 25, 15, 7); c.fill(); c.stroke(); } c.restore(); }
 // กล้องกระแทก: [ขยาย, เลื่อน x, เลื่อน y]
 export function punch(k, now) { if (!k || calm()) return [1, 0, 0]; const q = (now - k.t - 70) / (k.big ? 420 : 200); if (q < 0 || q > 1) return [1, 0, 0]; const e = (1 - q) ** 2, s = (k.big ? 24 : 9) * e; return [1 + (k.big ? 0.13 : 0.035) * e, Math.sin(now / 13) * s, Math.cos(now / 17) * s]; }

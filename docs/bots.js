@@ -1,8 +1,9 @@
 // บอท: ผู้เล่นจำลองที่ครูกดเพิ่มเอง คิดและตอบอยู่ในเครื่องครู ใช้ช่องทางเดียวกับนักเรียนทุกอย่าง (answer, msg, pick)
 // จบเกมแล้วบอทออกจากห้อง ถ้ามีนักเรียนจริงอยู่ อันดับ รางวัล และไฟล์คะแนนจึงเป็นของนักเรียนล้วน
-import { randomInt } from "./crypto.js?v=8fc4655198";
-import { HEROES } from "./game.js?v=8fc4655198";
-import { canTake } from "./games.js?v=8fc4655198";
+import { place } from "./land.js?v=6b35ba3ba1";
+import { randomInt } from "./crypto.js?v=6b35ba3ba1";
+import { HEROES } from "./game.js?v=6b35ba3ba1";
+import { canTake } from "./games.js?v=6b35ba3ba1";
 export const BOT_MAX = 40, SKILL = { easy: 0.45, mid: 0.65, hard: 0.85 };
 const NAMES = "มะลิ,ข้าวปั้น,โมจิ,ถั่วแดง,ปุยฝ้าย,ชาเขียว,ส้มโอ,กะทิ,ทองหยอด,วุ้นเส้น,ขนมปัง,น้ำผึ้ง,ฟักทอง,ลูกชุบ,เฉาก๊วย,บัวลอย,มะม่วง,แตงโม,โกโก้,คุกกี้,วาฟเฟิล,พุดดิ้ง,ซาลาเปา,เกี๊ยวซ่า,ราเมง,ซูชิ,ทาโร่,งาดำ,ลิ้นจี่,มังคุด,ลำไย,เงาะ,สับปะรด,มะพร้าว,เผือก,ข้าวโพด,ถั่วเขียว,ชมพู่,ฝรั่ง,มะยม".split(",");
 const TICK = 500, one = (a) => a[randomInt(a.length)], rnd = (a, b) => a + Math.random() * (b - a), hit = (p) => Math.random() < p;
@@ -62,7 +63,7 @@ export const Bots = {
     const near = all.filter((o) => (o.let && hit(0.3)) || (o.box && b.now > o.land)).sort((a, c) => far(a) - far(c))[0]; if (near) return go(near.x, near.y);
     if (r < 0.06) return this.msg(pid, { t: "emo", i: randomInt(6) }); if (r < 0.16) { b.step = b.now + 8000; return go(hit(0.5) ? 0 : 1600, y); }
     if (r < 0.22) { const f = all.filter((o) => o.pid && this.s.players[o.pid]?.bot && far(o) < 240)[0]; if (f) return this.duel(pid, f.id); } // บอทท้าดวลเฉพาะบอท นักเรียนท้าบอทได้
-    if (r < 0.62 && mons.length) { const m = mons[randomInt(Math.min(3, mons.length))]; if (hit(0.6)) { b.foe = m.id; b.fight = b.now + 9000; } const [a, c] = this.at(m, b.now); return go(a, c); } go(rnd(150, 1450), rnd(530, 840));
+    if (r < 0.62 && mons.length) { const m = mons[randomInt(Math.min(3, mons.length))]; if (hit(0.6)) { b.foe = m.id; b.fight = b.now + 9000; } const [a, c] = this.at(m, b.now); return go(a, c); } go(...place(e.map, hit(0.35)));
   },
 
   // ---------- ตอนครูสั่งเกม ----------
