@@ -1,4 +1,4 @@
-export { Live } from "./p2p.js?v=d60c67d0ff";
+export { Live } from "./p2p.js?v=293825afef";
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const P = {
@@ -11,6 +11,7 @@ const P = {
 };
 export const icon = (n) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 export const MARK = ["star", "drop", "paw", "leaf"];
+export const HUE = ["สีแดง รูปดาว", "สีน้ำเงิน รูปหยดน้ำ", "สีเหลือง รูปอุ้งเท้า", "สีเขียว รูปใบไม้"];
 export const HERO = {
   knight: ["อัศวินชิบะ", "เริ่มเกมพร้อมโล่หนึ่งอัน"], mage: ["จอมเวทเหมียว", "ตอบเร็ว ได้พลังมากขึ้น"],
   archer: ["นักธนูจิ้งจอก", "ตอบถูกติดกัน ได้พลังมากขึ้น"], healer: ["นักบวชกระต่าย", "ตอบถูกแล้วได้ช่วยเพื่อน"],

@@ -1,13 +1,13 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=d60c67d0ff";
-import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=d60c67d0ff";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=d60c67d0ff";
-import { parseQuiz, toCSV } from "./parse.js?v=d60c67d0ff";
-import { FX } from "./fx.js?v=d60c67d0ff";
-import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=d60c67d0ff";
-import { pow } from "./pow.js?v=d60c67d0ff";
-import { jamHost, jamClear } from "./jam.js?v=d60c67d0ff";
-import { campHost, campClose, pickGame } from "./camp-host.js?v=d60c67d0ff";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=d60c67d0ff";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=293825afef";
+import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=293825afef";
+import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=293825afef";
+import { parseQuiz, toCSV } from "./parse.js?v=293825afef";
+import { FX } from "./fx.js?v=293825afef";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=293825afef";
+import { pow } from "./pow.js?v=293825afef";
+import { jamHost, jamClear } from "./jam.js?v=293825afef";
+import { campHost, campClose, pickGame } from "./camp-host.js?v=293825afef";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=293825afef";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = pinOpen() ? "local" : null, live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -32,7 +32,7 @@ async function library() {
   campClose(); live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน d60c6</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 29382</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
@@ -91,9 +91,9 @@ async function shrink(file) { const b = await createImageBitmap(file), k = Math.
 
 // ---------- เปิดห้อง ----------
 function launch(id, title) {
-  const o = { mode: "roam", mins: "8", steal: true, prank: true, loot: true, shuffleQ: false, shuffleC: true, auto: false, ...JSON.parse(localStorage.getItem("opts") || "{}") };
+  const o = { mode: "roam", mins: "8", steal: true, prank: true, loot: true, shuffleQ: false, shuffleC: true, auto: false, hue: false, ...JSON.parse(localStorage.getItem("opts") || "{}") };
   const c = (k, t, s) => `<label class="check"><input type="checkbox" name="${k}" ${o[k] ? "checked" : ""}><span><b>${t}</b><small>${s}</small></span></label>`;
-  const d = dialog(`<form class="stack"><h2>เปิดห้อง: ${esc(title)}</h2><div class="modes"><label><input type="radio" name="mode" value="roam" ${o.mode === "roam" ? "checked" : ""}>${item("quest")}<b>โลกเปิด</b><small>เดินสำรวจ เลือกหีบ ท้าดวล แต่ละคนตอบตามจังหวะตัวเอง</small></label><label><input type="radio" name="mode" value="quest" ${o.mode === "roam" ? "" : "checked"}>${monster("castle")}<b>ปาร์ตี้ปราบบอส</b><small>ทั้งห้องตอบข้อเดียวกัน ครูคุมจังหวะ</small></label></div><div class="stack" data-m="roam"><label class="row">เวลาเล่น <select class="field" style="width:auto" name="mins">${[5, 8, 10, 15, 30, 35, 40, 60, 90].map((n) => `<option value="${n}" ${+o.mins === n ? "selected" : ""}>${n} นาที</option>`).join("")}</select></label>${c("steal", "ขโมยเหรียญกันได้", "มีหีบขโมย หีบสลับเหรียญ และนาทีจอมโจร ขโมยได้เฉพาะเหรียญ พลังจากการตอบถูกไม่หาย")}${c("prank", "แกล้งหน้าจอกันได้", "จอดับ จอเลื่อน จอเบลอ จอกลับหัว หิมะถล่ม หมึกเลอะ ครั้งละ 8–9 วินาที ไม่บังตอนตอบคำถาม")}</div><div class="stack" data-m="quest">${c("loot", "เปิดหีบสมบัติ", "ตอบถูกแล้วได้เลือกหีบ เกมยาวขึ้นข้อละราว 10 วินาที")}${c("shuffleQ", "สลับลำดับข้อ", "เล่นซ้ำได้ไม่จำเจ")}${c("auto", "เดินเกมอัตโนมัติ", "ไม่ต้องกดไปต่อเอง")}</div>${c("shuffleC", "สลับตัวเลือกทุกครั้งที่ถาม", "ข้อเดิมกลับมาอีกครั้ง ลำดับตัวเลือกก็เปลี่ยน จำตำแหน่งไม่ได้")}<div class="row"><button class="btn">เปิดห้อง</button><button type="button" class="btn plain" data-x>ยกเลิก</button></div></form>`);
+  const d = dialog(`<form class="stack"><h2>เปิดห้อง: ${esc(title)}</h2><div class="modes"><label><input type="radio" name="mode" value="roam" ${o.mode === "roam" ? "checked" : ""}>${item("quest")}<b>โลกเปิด</b><small>เดินสำรวจ เลือกหีบ ท้าดวล แต่ละคนตอบตามจังหวะตัวเอง</small></label><label><input type="radio" name="mode" value="quest" ${o.mode === "roam" ? "" : "checked"}>${monster("castle")}<b>ปาร์ตี้ปราบบอส</b><small>ทั้งห้องตอบข้อเดียวกัน ครูคุมจังหวะ</small></label></div><div class="stack" data-m="roam"><label class="row">เวลาเล่น <select class="field" style="width:auto" name="mins">${[5, 8, 10, 15, 30, 35, 40, 60, 90].map((n) => `<option value="${n}" ${+o.mins === n ? "selected" : ""}>${n} นาที</option>`).join("")}</select></label>${c("steal", "ขโมยเหรียญกันได้", "มีหีบขโมย หีบสลับเหรียญ และนาทีจอมโจร ขโมยได้เฉพาะเหรียญ พลังจากการตอบถูกไม่หาย")}${c("prank", "แกล้งหน้าจอกันได้", "จอดับ จอเลื่อน จอเบลอ จอกลับหัว หิมะถล่ม หมึกเลอะ ครั้งละ 8–9 วินาที ไม่บังตอนตอบคำถาม")}</div><div class="stack" data-m="quest">${c("hue", "ช็อยส์บนมือถือมีแค่สี", "คำตอบอยู่บนจอหน้าห้องเท่านั้น ถ้าไม่ติ๊ก มือถือจะมีคำด้วย")}${c("loot", "เปิดหีบสมบัติ", "ตอบถูกแล้วได้เลือกหีบ เกมยาวขึ้นข้อละราว 10 วินาที")}${c("shuffleQ", "สลับลำดับข้อ", "เล่นซ้ำได้ไม่จำเจ")}${c("auto", "เดินเกมอัตโนมัติ", "ไม่ต้องกดไปต่อเอง")}</div>${c("shuffleC", "สลับตัวเลือกทุกครั้งที่ถาม", "ข้อเดิมกลับมาอีกครั้ง ลำดับตัวเลือกก็เปลี่ยน จำตำแหน่งไม่ได้")}<div class="row"><button class="btn">เปิดห้อง</button><button type="button" class="btn plain" data-x>ยกเลิก</button></div></form>`);
   const sw = () => $$("[data-m]", d).forEach((x) => (x.hidden = x.dataset.m !== $("[name=mode]:checked", d).value)); $$("[name=mode]", d).forEach((r) => (r.onchange = sw)); sw();
   $("form", d).onsubmit = (e) => { e.preventDefault(); const f = new FormData(e.target); for (const k in o) o[k] = k === "mode" || k === "mins" ? f.get(k) : f.has(k); localStorage.setItem("opts", JSON.stringify(o)); d.close(); sound.unlock(); host(id, { ...o, mins: +o.mins }); };
 }
@@ -141,6 +141,12 @@ function pickTale(m) {
   if ($("#pt")) return; const d = dialog(`<div class="stack" id="pt"><h2>เลือกเควสต์ให้ทำทั้งห้อง</h2><p>เด้งขึ้นมือถือทุกคนพร้อมกัน คนละ 4 ข้อ ใครกำลังตอบคำถามอยู่จะได้ต่อทันทีเมื่อตอบเสร็จ</p><div class="pt-list">${m.list.map((q) => `<button data-q="${q.id}" ${m.on ? "" : "disabled"}>${npcImg(q.id)}<span><b>${esc(q.title)}</b><small>${esc(q.task)}</small></span><em>${m.on ? `ได้ตราแล้ว ${q.got}/${m.on}` : ""}</em></button>`).join("")}</div>${m.on ? "" : "<p><b>ยังไม่มีนักเรียนในห้อง</b></p>"}<button class="btn plain" data-x>ปิด</button></div>`);
   $$("[data-q]", d).forEach((b) => (b.onclick = () => { d.close(); sound.good(); live.send({ t: "power", k: "tale", id: b.dataset.q }); }));
 }
+// บอสบุกโลก: เลือกก่อนว่าปุ่มคำตอบบนมือถือมีแค่สี หรือมีคำด้วย
+function pickBoss() {
+  if ($("#pb")) return; const last = localStorage.getItem("bossHue"), mini = (w) => `<i class="pb-ph ${w ? "" : "hue"}" aria-hidden="true">${["is", "are", "was", "were"].map((t, i) => `<u class="a${i}">${icon(MARK[i])}${w ? t : ""}</u>`).join("")}</i>`;
+  const d = dialog(`<div class="stack" id="pb"><h2>บอสบุกโลก</h2><p>ปุ่มคำตอบบนมือถือนักเรียนเป็นแบบไหน กดแล้วเริ่มทันที</p><div class="pb-two">${[["", "มีคำด้วย", "อ่านคำตอบบนมือถือได้เลย"], ["1", "มีแค่สี", "ต้องดูคำตอบที่จอหน้าห้อง"]].map(([v, t, x]) => `<button data-hue="${v}" class="${last === v ? "last" : ""}">${mini(!v)}<b>${t}</b><small>${x}</small>${last === v ? "<em>ใช้ล่าสุด</em>" : ""}</button>`).join("")}</div><button class="btn plain" data-x>ยกเลิก</button></div>`);
+  $$("[data-hue]", d).forEach((b) => (b.onclick = () => { try { localStorage.setItem("bossHue", b.dataset.hue); } catch {} d.close(); live.send({ t: "power", k: "boss", hue: !!b.dataset.hue }); }));
+}
 function crew(m) {
   const b = $("#crew"); if (!b) return; clearTimeout(b.t); b.hidden = false; b.innerHTML = `<b>${esc(m.title)}</b><span>${m.over ? "ทำครบแล้ว" : "ทำเสร็จ"} ${m.done}/${m.n} คน ผ่าน ${m.pass}</span><i><u style="width:${m.n ? (m.done / m.n) * 100 : 0}%"></u></i>`;
   if (m.over) { if (m.done) { shout({ npc: m.id, name: "ทำเควสต์ครบทั้งห้อง!", text: `ผ่าน ${m.pass} จาก ${m.n} คน`, k: "star" }); } b.t = setTimeout(() => (b.hidden = true), 9000); }
@@ -160,7 +166,7 @@ function drawRoam(s) {
   sound.hot = false; shouts = []; showing = false; jamClear();
   preload(); W0 = new World(); W0.onland = () => { const n = performance.now(); if (n > (W0.thud || 0)) { W0.thud = n + 350; sound.land(); } }; endAt = performance.now() + s.left; sound.music(true, true);
   app.innerHTML = `<div class="scene live bg-world"><header class="h-top"><span class="grow">${esc(s.title)}</span><span>เข้าเพิ่มได้ รหัส ${s.code}</span><button class="btn plain small" id="mute">${sound.muted ? "เปิดเสียง" : "ปิดเสียง"}</button><button class="btn plain small" id="full">เต็มจอ</button><button class="btn plain small" id="more">เพิ่ม 1 นาที</button><button class="btn plain small" id="end">จบเกม</button></header><div class="h-event" id="hev" hidden></div><div id="shout" aria-live="polite"></div><div class="hot-in" id="hot" hidden></div><div class="h-roam"><div class="h-maps">${MAPS.map((m) => `<figure><canvas data-map="${m}"></canvas><figcaption>${PLACE[m]}</figcaption></figure>`).join("")}<div class="r-prank" id="h-jam" aria-hidden="true"></div></div><aside class="h-side"><div class="big" id="clk"></div><small id="stat" style="text-align:center"></small><div class="h-crew" id="crew" role="status" hidden></div><ol id="top"></ol><div class="h-feed" id="feed"></div></aside></div>${powerBar()}<div class="hold" id="hold" hidden></div></div>`; frozen = null;
-  $$("[data-map]").forEach((c) => (c.view = new View(c, W0, c.dataset.map, false))); wire(s); $("#more").onclick = () => live.send({ t: "more" }); $$("[data-p]").forEach((b) => (b.onclick = () => { sound.unlock(); sound.good(); FX.burst(b, "mix", 30); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); live.send({ t: "power", k: b.dataset.p === "camp" ? "campinfo" : b.dataset.p }); }));
+  $$("[data-map]").forEach((c) => (c.view = new View(c, W0, c.dataset.map, false))); wire(s); $("#more").onclick = () => live.send({ t: "more" }); $$("[data-p]").forEach((b) => (b.onclick = () => { sound.unlock(); sound.good(); FX.burst(b, "mix", 30); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); if (b.dataset.p === "boss") return pickBoss(); live.send({ t: "power", k: b.dataset.p === "camp" ? "campinfo" : b.dataset.p }); }));
   clearInterval(hiv); let last; hiv = setInterval(() => { const e = $("#clk"); if (!e) return clearInterval(hiv); const l = frozen ?? endAt - performance.now(), t = clock(l); if (t === last) return; last = t; e.textContent = t; e.classList.toggle("low", l < 30000); if (frozen == null && l < 10500 && l > 0) sound.tick(); }, 200);
 }
 function render(s) {

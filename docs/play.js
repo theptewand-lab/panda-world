@@ -1,7 +1,7 @@
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=d60c67d0ff";
-import { FX } from "./fx.js?v=d60c67d0ff";
-import { SPELL, DESC } from "./spell.js?v=d60c67d0ff";
-import { RoamUI } from "./roam-play.js?v=d60c67d0ff";
+import { $, $$, esc, icon, MARK, HUE, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, hearts, Live, runTimer, sound, toast } from "./common.js?v=293825afef";
+import { FX } from "./fx.js?v=293825afef";
+import { SPELL, DESC } from "./spell.js?v=293825afef";
+import { RoamUI } from "./roam-play.js?v=293825afef";
 let world;
 const app = $("#app"), LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const fromQR = new URLSearchParams(location.search).has("code");
@@ -62,8 +62,8 @@ function render(s) {
   if (s.phase === "stage") app.innerHTML = page(s, mid(`${monster(st, "bob")}<div class="card"><h2>${STAGE[st][0]}</h2><p>${STAGE[st][1]}ขวางทางอยู่ ช่วยกันตอบให้ถูกเพื่อโจมตี</p></div>`)), $(".p-wrap>img").style.height = "220px";
   if (s.phase === "question") {
     const done = m.ans != null;
-    app.innerHTML = page(s, `<div class="p-play"><div class="timer"><i></i></div><div class="p-q ${s.q.image ? "has-img" : ""}">${s.q.image ? `<img src="${esc(s.q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(s.q.text)}</div><div class="p-ans">${s.q.choices.map((c, i) => `<button class="ans a${i} ${done ? (m.ans === i ? "mine" : "dim") : ""}" data-c="${i}" disabled>${icon(MARK[i])}<span>${esc(c)}</span></button>`).join("")}</div><p class="card" style="padding:8px;text-align:center;font-weight:700" id="hint">${done ? "ส่งคำตอบแล้ว รอเพื่อนสักครู่" : "อ่านคำถามก่อนนะ"}</p></div>`);
-    if (!done) { const qi = s.qi; setTimeout(() => { if (S.qi !== qi || S.phase !== "question" || S.me.ans != null) return; $$("[data-c]").forEach((b) => (b.disabled = false)); if ($("#hint")) $("#hint").textContent = "เลือกคำตอบได้เลย"; }, s.read); }
+    app.innerHTML = page(s, `<div class="p-play"><div class="timer"><i></i></div><div class="p-q ${s.q.image ? "has-img" : ""}">${s.q.image ? `<img src="${esc(s.q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(s.q.text)}</div><div class="p-ans ${s.hue ? "hue" : ""}">${s.q.choices.map((c, i) => `<button class="ans a${i} ${done ? (m.ans === i ? "mine" : "dim") : ""}" data-c="${i}" ${s.hue ? `aria-label="${HUE[i]}"` : ""} disabled>${icon(MARK[i])}${s.hue ? "" : `<span>${esc(c)}</span>`}</button>`).join("")}</div><p class="card" style="padding:8px;text-align:center;font-weight:700" id="hint">${done ? "ส่งคำตอบแล้ว รอเพื่อนสักครู่" : "อ่านคำถามก่อนนะ"}</p></div>`);
+    if (!done) { const qi = s.qi; setTimeout(() => { if (S.qi !== qi || S.phase !== "question" || S.me.ans != null) return; $$("[data-c]").forEach((b) => (b.disabled = false)); if ($("#hint")) $("#hint").textContent = S.hue ? "ดูคำตอบที่จอหน้าห้อง แล้วกดสีให้ตรง" : "เลือกคำตอบได้เลย"; }, s.read); }
     $$("[data-c]").forEach((b) => (b.onclick = () => { live.send({ t: "answer", c: +b.dataset.c }); $$("[data-c]").forEach((x) => { x.disabled = true; x.classList.toggle("dim", x !== b); }); }));
     runTimer($(".timer i"), s.left, s.q.time * 1000);
   }

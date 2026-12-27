@@ -1,9 +1,9 @@
 // จอครู: แถบพลังครู บอสบุก ภารกิจพูด และหยุดเวลา
-import { FX } from "./fx.js?v=d60c67d0ff";
-import { View } from "./world.js?v=d60c67d0ff";
-import { robotImg } from "./robot.js?v=d60c67d0ff";
-import { strike, orb, trick, finale, thunder } from "./bossfx.js?v=d60c67d0ff";
-import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast, npcImg } from "./common.js?v=d60c67d0ff";
+import { FX } from "./fx.js?v=293825afef";
+import { View } from "./world.js?v=293825afef";
+import { robotImg } from "./robot.js?v=293825afef";
+import { strike, orb, trick, finale, thunder } from "./bossfx.js?v=293825afef";
+import { $, $$, esc, icon, MARK, heroImg, panda, item, runTimer, sound, toast, npcImg } from "./common.js?v=293825afef";
 const boss = (ko, c = "") => `<img class="sprite ${c}" src="./img/mon-${ko ? "bossko" : "boss"}.webp" alt="ราชามังกรพายุ">`;
 export const powerBar = () => `<nav class="powers" aria-label="พลังครู"><b>พลังครู</b>${[["boss", "quest", "บอสบุกโลก"], ["run", "quest", "หนีหุ่นยนต์"], ["camp", "crown", "มินิเกม"], ["taleinfo", "quest", "เควสต์ทั้งห้อง"], ["speak", "mic", "ภารกิจพูด"], ["pause", "bell", "หยุดเวลาอธิบาย"], ["rain", "gold", "ฝนเหรียญ"], ["drop", "chest", "หีบตกจากฟ้า"], ["help", "gift", "ช่วยคนตามหลัง"]].map(([k, i, t]) => `<button data-p="${k}">${k === "boss" ? boss() : k === "run" ? robotImg() : k === "taleinfo" ? npcImg("bear") : item(i)}<span>${t}</span></button>`).join("")}</nav>`;
 let timers = [];

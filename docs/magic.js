@@ -1,6 +1,6 @@
 // เวทประจำตัวฮีโร่: ตอบถูก 3 ข้อมานาเต็ม แล้วร่ายได้หนึ่งครั้ง กติกาตัดสินที่นี่ ภาพอยู่ใน public/spell.js
-import { level } from "./game.js?v=d60c67d0ff";
-import { has } from "./npc.js?v=d60c67d0ff";
+import { level } from "./game.js?v=293825afef";
+import { has } from "./npc.js?v=293825afef";
 export const MANA = 3, CAST_MS = 1400, STEPS = [1, 3, 5, 7, 10];
 // ขั้นของเวท 1-5 ดาว ตามเลเวล
 // คำสาปลดเลเวล: เลเวลที่ใช้จริงต่ำลงชั่วคราว พลังสะสมและคะแนนไม่หาย

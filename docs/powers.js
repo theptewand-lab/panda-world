@@ -1,7 +1,7 @@
 // พลังครู: หยุดเวลา บอสบุก ภารกิจพูด ร้านค้า ทุกแบบหยุดนาฬิกาโลกไว้ก่อน (ยกเว้นร้านค้า)
-import { randomInt } from "./crypto.js?v=d60c67d0ff";
-import { GOODS, order } from "./shop.js?v=d60c67d0ff";
-import { has } from "./npc.js?v=d60c67d0ff";
+import { randomInt } from "./crypto.js?v=293825afef";
+import { GOODS, order } from "./shop.js?v=293825afef";
+import { has } from "./npc.js?v=293825afef";
 // บอสห้าข้อ: [สัดส่วนเวลา, ตัวคูณพลังโจมตี] ข้อหลังเวลาน้อยลงแต่ตีแรงขึ้น
 const HARD = [[1, 1], [0.9, 1.15], [0.8, 1.3], [0.7, 1.45], [0.6, 1.6]];
 // ลูกเล่นประจำข้อ: weak = จุดอ่อน คริติคอลได้หลายคน, guard = โล่ ตอบถูกครึ่งห้องโล่แตก, rage = ชาร์จท่าไม้ตาย ตอบถูกครึ่งห้องขัดจังหวะได้, last = ท่ารวมพลัง
@@ -26,15 +26,15 @@ export const Powers = {
     if (h.k === "pause") return { t: "hold", k: "pause", left, ...(pid ? {} : { list: this.hard() }) };
     if (h.k === "speak") return this.speakFor(pid, left); if (h.k === "camp") return { t: "hold", k: "camp", left };
     const x = h.x, a = pid && h.ans?.[pid], show = h.step === "show" || h.step === "end";
-    return { t: "hold", k: "boss", left, step: h.step, hp: h.hp, max: h.max, round: h.round, rounds: ROUNDS, ms: Math.max(0, h.until - Date.now()), win: h.win, q: x && h.step !== "warn" && h.step !== "end" ? { text: x.text, choices: x.choices, image: x.image, time: h.span / 1000, ...(show ? { correct: x.correct, explain: x.explain } : {}) } : null, trick: h.trick, before: h.before, ...(h.step === "show" ? { fx: h.fx } : {}), ...(h.step === "end" ? { top: h.top } : {}), mine: a ? { c: a.c, ...(show ? { ok: a.ok, dmg: a.dmg, crit: a.crit, chain: a.chain, tap: a.tap || 0 } : {}) } : null, right: pid ? h.right?.[pid] || 0 : 0,
+    return { t: "hold", k: "boss", left, step: h.step, hp: h.hp, max: h.max, round: h.round, rounds: ROUNDS, ms: Math.max(0, h.until - Date.now()), win: h.win, hue: !!h.hue, q: x && h.step !== "warn" && h.step !== "end" ? { text: x.text, choices: pid && h.hue && !show ? x.choices.map(() => "") : x.choices, image: x.image, time: h.span / 1000, ...(show ? { correct: x.correct, explain: x.explain } : {}) } : null, trick: h.trick, before: h.before, ...(h.step === "show" ? { fx: h.fx } : {}), ...(h.step === "end" ? { top: h.top } : {}), mine: a ? { c: a.c, ...(show ? { ok: a.ok, dmg: a.dmg, crit: a.crit, chain: a.chain, tap: a.tap || 0 } : {}) } : null, right: pid ? h.right?.[pid] || 0 : 0,
       ...(pid ? {} : { done: Object.keys(h.ans || {}).length, on: this.list().filter((p) => p.on).length, count: show && x ? x.choices.map((_, i) => Object.values(h.ans).filter((v) => v.c === i).length) : null, best: show ? Object.entries(h.ans || {}).filter(([, v]) => v.dmg).sort((p, q) => q[1].dmg - p[1].dmg).slice(0, 14).map(([i, v]) => ({ name: this.s.players[i]?.name, hero: this.s.players[i]?.hero, dmg: v.dmg, crit: v.crit })) : null }) };
   },
   castHold() { for (const pid of this.socks.keys()) this.tell(pid, this.holdFor(pid)); this.hostsSend(this.holdFor(null)); },
   hard() { return this.s.qs.map((q, i) => ({ q, i, n: this.s.miss?.[i]?.[0] || 0, bad: this.s.miss?.[i]?.[1] || 0 })).filter((x) => x.n && x.bad).sort((a, b) => b.bad / b.n - a.bad / a.n || b.bad - a.bad).slice(0, 5).map((x) => ({ text: x.q.text, choices: x.q.choices, correct: x.q.correct, explain: x.q.explain, image: x.q.image, n: x.n, bad: x.bad })); },
 
   // ---------- บอสบุกโลก ----------
-  boss() {
-    if (!this.hold("boss", { step: "warn", round: 0, right: {}, sum: {}, chain: {}, ans: {}, until: Date.now() + WARN })) return; const h = this.s.hold, n = Math.max(1, this.list().filter((p) => p.on).length); h.hp = h.max = n * HP; h.deck = this.bossDeck(); this.castHold(); this.raidT = setTimeout(() => this.bossAsk(), WARN);
+  boss(hue) {
+    if (!this.hold("boss", { hue: hue === true, step: "warn", round: 0, right: {}, sum: {}, chain: {}, ans: {}, until: Date.now() + WARN })) return; const h = this.s.hold, n = Math.max(1, this.list().filter((p) => p.on).length); h.hp = h.max = n * HP; h.deck = this.bossDeck(); this.castHold(); this.raidT = setTimeout(() => this.bossAsk(), WARN);
   },
   // ห้าข้อเรียงง่ายไปยาก: ดูจากสัดส่วนที่ห้องนี้ตอบผิด ถ้ายังไม่มีข้อมูลดูจากความยาวโจทย์และเวลาที่ครูตั้ง
   bossDeck() { const M = this.s.miss ?? {}, L = this.s.qs.map((q, i) => { const [n, bad] = M[i] ?? [0, 0]; return { i, v: (bad + 0.8) / (n + 2) + Math.min(0.12, (q.text.length + q.choices.join("").length) / 2500) + Math.min(60, q.time) / 1000 }; }).sort((a, b) => a.v - b.v), N = L.length, old = this.s.bossed ?? []; const deck = N < ROUNDS ? Array.from({ length: ROUNDS }, (_, k) => L[Math.min(N - 1, Math.floor((k * N) / ROUNDS))].i) : Array.from({ length: ROUNDS }, (_, k) => { const g = L.slice(Math.floor((k * N) / ROUNDS), Math.floor(((k + 1) * N) / ROUNDS)), f = g.filter((x) => !old.includes(x.i)), p = f.length ? f : g; return p[randomInt(p.length)].i; }); this.s.bossed = deck; return deck; },
@@ -74,7 +74,7 @@ export const Powers = {
     if (!this.playing) return; const s = this.s, h = s.hold, now = Date.now(); this.touched = now;
     if (m.k === "pause" && this.hold("pause")) this.castHold(); if (m.k === "resume" && h && !["boss", "run", "camp"].includes(h.k)) this.resume(); if (m.k === "runstop" && h?.k === "run") this.resume(); if (m.k === "run") this.chase(); if (m.k === "bossstop" && h?.k === "boss") this.resume();
     if (m.k === "taleinfo") this.taleInfo(); if (m.k === "tale") this.taleAll(m.id);
-    if (m.k === "campinfo") this.campInfo(); if (m.k === "camp") this.campStart(m); if (m.k === "campcmd") this.campCmd(m.m); if (m.k === "boss") this.boss(); if (m.k === "speak") this.speak(); if (m.k === "who") this.speakWho(false); if (m.k === "all") this.speakWho(true); if (m.k === "line") this.nextLine(m.text); if (m.k === "pass" && typeof m.id === "string") this.speakPass(m.id);
+    if (m.k === "campinfo") this.campInfo(); if (m.k === "camp") this.campStart(m); if (m.k === "campcmd") this.campCmd(m.m); if (m.k === "boss") this.boss(m.hue); if (m.k === "speak") this.speak(); if (m.k === "who") this.speakWho(false); if (m.k === "all") this.speakWho(true); if (m.k === "line") this.nextLine(m.text); if (m.k === "pass" && typeof m.id === "string") this.speakPass(m.id);
     if (h || !["rain", "drop", "help"].includes(m.k) || now < (this.powAt || 0)) return; this.powAt = now + 600; let k = 0; // กันกดเบิ้ล
     // กดซ้ำได้เรื่อย ๆ: ต่อเวลาเหตุการณ์เดิม หีบชุดใหม่ตกเพิ่มแม้มีเหตุการณ์อื่นอยู่
     if (m.k === "drop") this.dropChests(); if (m.k === "rain" || (m.k === "drop" && (!s.event || s.event.k === "drop"))) { s.event = { k: m.k, end: now + 25e3 }; s.lastEvent = m.k; s.nextEvent = Math.max(s.nextEvent, now + 80e3); this.all({ t: "event", k: m.k, left: 25e3 }); }
