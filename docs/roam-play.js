@@ -1,17 +1,17 @@
 // หน้าจอนักเรียนในโหมดโลกเปิด
-import { jamArt } from "./jam.js?v=293825afef";
-import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=293825afef";
-import { $, $$, esc, icon, MARK, HUE, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=293825afef";
-import { FX } from "./fx.js?v=293825afef";
-import { robotImg } from "./robot.js?v=293825afef";
-import { askMic, listen, WHY } from "./mic.js?v=293825afef";
-import { pow, powOff } from "./pow.js?v=293825afef";
-import { say } from "./hold-ui.js?v=293825afef";
-import { campPlay, campOff } from "./camp-play.js?v=293825afef";
-import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=293825afef";
-import { LB, LB_NEED, BANG } from "./limitfx.js?v=293825afef";
-import { tale, badges } from "./tale-play.js?v=293825afef";
-import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=293825afef";
+import { jamArt } from "./jam.js?v=ef4a91e8ab";
+import { trick, charger, charge, duel, hitMe, perks, room, finale } from "./bossfx.js?v=ef4a91e8ab";
+import { $, $$, esc, icon, MARK, HUE, STAGE, heroImg, panda, monster, item, runTimer, sound, npcImg } from "./common.js?v=ef4a91e8ab";
+import { FX } from "./fx.js?v=ef4a91e8ab";
+import { robotImg } from "./robot.js?v=ef4a91e8ab";
+import { askMic, listen, WHY } from "./mic.js?v=ef4a91e8ab";
+import { pow, powOff } from "./pow.js?v=ef4a91e8ab";
+import { say } from "./hold-ui.js?v=ef4a91e8ab";
+import { campPlay, campOff } from "./camp-play.js?v=ef4a91e8ab";
+import { SPELL, up as gain, DOWN, STEPS, stars } from "./spell.js?v=ef4a91e8ab";
+import { LB, LB_NEED, BANG } from "./limitfx.js?v=ef4a91e8ab";
+import { tale, badges } from "./tale-play.js?v=ef4a91e8ab";
+import { EMO, World, View, W, MAPS, clock, EVENT, ITEM, preload, PLACE } from "./world.js?v=ef4a91e8ab";
 export class RoamUI {
   constructor(app, send, s) {
     preload(); this.app = app; this.send = send; this.w = new World(); this.me = { bag: [], ...s.me }; this.sync(s); this.hero = s.me.hero; this.name = s.me.name;

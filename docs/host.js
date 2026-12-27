@@ -1,13 +1,13 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=293825afef";
-import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=293825afef";
-import { $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=293825afef";
-import { parseQuiz, toCSV } from "./parse.js?v=293825afef";
-import { FX } from "./fx.js?v=293825afef";
-import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=293825afef";
-import { pow } from "./pow.js?v=293825afef";
-import { jamHost, jamClear } from "./jam.js?v=293825afef";
-import { campHost, campClose, pickGame } from "./camp-host.js?v=293825afef";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=293825afef";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=ef4a91e8ab";
+import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=ef4a91e8ab";
+import { LOGO, CREDIT, $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=ef4a91e8ab";
+import { parseQuiz, toCSV } from "./parse.js?v=ef4a91e8ab";
+import { FX } from "./fx.js?v=ef4a91e8ab";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=ef4a91e8ab";
+import { pow } from "./pow.js?v=ef4a91e8ab";
+import { jamHost, jamClear } from "./jam.js?v=ef4a91e8ab";
+import { campHost, campClose, pickGame } from "./camp-host.js?v=ef4a91e8ab";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=ef4a91e8ab";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = pinOpen() ? "local" : null, live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -32,9 +32,9 @@ async function library() {
   campClose(); live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 29382</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน ef4a9</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
-  ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}</div></div>`;
+  ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}${CREDIT}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
   $("#imp").onclick = () => importer(async (qs) => edit(await api("/quizzes", "POST", { title: "ชุดคำถามที่นำเข้า", questions: qs })));
   if ($("#lock")) $("#lock").onclick = signOut; $("#out").onclick = () => { const d = dialog(`<div class="stack"><h2>สำรองชุดคำถาม</h2><p>ชุดคำถามเก็บอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น บันทึกไฟล์ไว้เผื่อเปลี่ยนเครื่องหรือล้างเบราว์เซอร์</p><button class="btn" id="bk">บันทึกเป็นไฟล์</button><label class="btn plain">เปิดจากไฟล์<input type="file" accept=".json" hidden id="rs"></label><button class="btn plain" data-x>ปิด</button></div>`); $("#bk", d).onclick = saveBackup; $("#rs", d).onchange = async (e) => { try { const n = await loadBackup(e.target.files[0]); d.close(); toast(`เพิ่มแล้ว ${n} ชุด`); library(); } catch { toast("ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม"); } }; };
@@ -182,7 +182,7 @@ function draw(s, st, id, fresh) {
   const wrap = (bg, h) => (app.innerHTML = `<div class="scene live bg-${bg}">${top(s)}<div class="stagearea">${h}</div></div>`);
   sound.music(["lobby", "question"].includes(s.phase), s.phase === "question");
   if (s.phase === "lobby") { const url = new URL("./?code=" + s.code, location.href).href + "&openExternalBrowser=1", qr = qrcode(0, "M"); qr.addData(url); qr.make();
-    wrap("world", `<div class="lobby"><section class="join"><b>สแกนเพื่อเข้าห้อง</b>${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}<span>หรือเปิด <b>${new URL("./", location.href).href.replace(/^https?:\/\/|\/$/g, "")}</b><br>แล้วใส่รหัส</span><div class="code">${s.code}</div></section><section class="party"><div class="say" style="justify-content:flex-start">${panda("wave", "bob")}<div class="bubble"><h1 style="font-size:clamp(26px,3vw,46px)">Teacher Athens the Panda World</h1><span id="n"></span></div></div><div class="crowd"></div><div class="row" style="justify-content:center"><button class="btn big" id="start">ออกผจญภัย</button><button class="btn plain" id="lock"></button></div></section></div>`); }
+    wrap("world", `<div class="lobby"><section class="join"><b>สแกนเพื่อเข้าห้อง</b>${qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}<span>หรือเปิด <b>${new URL("./", location.href).href.replace(/^https?:\/\/|\/$/g, "")}</b><br>แล้วใส่รหัส</span><div class="code">${s.code}</div></section><section class="party"><div class="say" style="justify-content:flex-start">${panda("wave", "bob")}<div class="bubble"><h1 class="logo">${LOGO}</h1><span id="n"></span></div></div><div class="crowd"></div><div class="row" style="justify-content:center"><button class="btn big" id="start">ออกผจญภัย</button><button class="btn plain" id="lock"></button></div>${CREDIT}</section></div>`); }
   if (s.phase === "stage") wrap(id, `<div class="map">${s.stages.map((x) => `<div class="${x.state}">${monster(x.id, x.state === "now" ? "bob" : "")}<span>${x.state === "todo" ? "?" : STAGE[x.id][0]}</span></div>`).join("")}</div><div class="say">${panda("point")}<div class="bubble">${STAGE[id][1]}อยู่ที่${STAGE[id][0]} ตอบให้ถูกและไวเพื่อโจมตี!</div></div>`);
   if (s.phase === "question" || s.phase === "reveal") { const r = s.phase === "reveal", q = s.q, hits = s.players.filter((p) => p.res?.dmg).sort((a, b) => b.res.dmg - a.res.dmg).slice(0, 4);
     wrap(id, `<div class="battle">${panda(r ? (hits.length ? "cheer" : "comfort") : "think", "panda")}<div class="bubwrap"><div class="bubble"><div class="scroll">${q.image ? `<img class="pic" src="${esc(q.image)}" alt="ภาพประกอบคำถาม">` : ""}${esc(q.text)}${r && q.explain ? `<div class="why">${esc(q.explain)}</div>` : ""}</div></div></div><div class="mon"><span class="nm">${STAGE[id][1]}${q.points === 2 ? " (ข้อพลังสองเท่า)" : ""}</span>${monster(id, r && hits.length ? "hit" : "bob")}${hp(st, r ? s.hit.before : st.hp)}</div></div>

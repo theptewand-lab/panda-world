@@ -1,10 +1,10 @@
 // วาดแมพและตัวละคร ใช้ร่วมกันทั้งจอครูและมือถือ
-import { STAGE } from "./common.js?v=293825afef";
-import { piece, calm } from "./fx.js?v=293825afef";
-import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=293825afef";
-import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=293825afef";
-import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=293825afef";
-import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=293825afef";
+import { STAGE } from "./common.js?v=ef4a91e8ab";
+import { piece, calm } from "./fx.js?v=ef4a91e8ab";
+import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L, Q } from "./robot.js?v=ef4a91e8ab";
+import { circle, spell, BOOM_MS, SPELL } from "./spell.js?v=ef4a91e8ab";
+import { drawHit, pips, punch, HIT_MS, NEED } from "./hitfx.js?v=ef4a91e8ab";
+import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js?v=ef4a91e8ab";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
 export const PLACE = { forest: "ป่าไผ่", cave: "ถ้ำคริสตัล", sea: "ใต้ทะเล", candy: "เมืองขนม", sky: "เกาะลอยฟ้า", castle: "ปราสาทมังกร", run: "แล็บหุ่นยนต์" };
 const BG = { sky: "world", sea: "reef" };

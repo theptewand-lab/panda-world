@@ -1,6 +1,6 @@
 // เอฟเฟกต์แกล้งหน้าจอ: ชิ้นส่วนภาพใช้ร่วมกันทั้งมือถือและจอครู
-import { $, $$, esc, heroImg, item, sound } from "./common.js?v=293825afef";
-import { FX } from "./fx.js?v=293825afef";
+import { $, $$, esc, heroImg, item, sound } from "./common.js?v=ef4a91e8ab";
+import { FX } from "./fx.js?v=ef4a91e8ab";
 const R = (a, z) => a + Math.random() * (z - a);
 export function jamArt(k, big = 1) {
   if (k === "snow") return `<i class="drift"></i>${Array.from({ length: 46 }, () => `<b style="left:${R(-5, 100)}%;--z:${R(16, 58) * big}px;--d:${R(1.6, 4)}s;animation-delay:${R(-4, 0)}s;--w:${R(-60, 60)}px"></b>`).join("")}`;

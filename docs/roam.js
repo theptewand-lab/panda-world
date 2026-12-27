@@ -1,15 +1,15 @@
 // โหมดโลกเปิด: เดินในแมพ เจอมอนสเตอร์ ท้าดวล ไอเทม และการขโมย ทุกอย่างตัดสินที่เซิร์ฟเวอร์
-import { randomInt } from "./crypto.js?v=293825afef";
-import { Room } from "./game.js?v=293825afef";
-import { Powers } from "./powers.js?v=293825afef";
-import { Speak } from "./speak.js?v=293825afef";
-import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=293825afef";
-import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=293825afef";
-import { Npc, NPCS, has } from "./npc.js?v=293825afef";
-import { Camp } from "./camp.js?v=293825afef";
-import { Tale, BIG } from "./tale.js?v=293825afef";
-import { Strike, BONUS } from "./strike.js?v=293825afef";
-import { Limit, LB_GOLD, LIMIT } from "./limit.js?v=293825afef";
+import { randomInt } from "./crypto.js?v=ef4a91e8ab";
+import { Room } from "./game.js?v=ef4a91e8ab";
+import { Powers } from "./powers.js?v=ef4a91e8ab";
+import { Speak } from "./speak.js?v=ef4a91e8ab";
+import { Chase, FX0, FX1, FY0, FY1 } from "./chase.js?v=ef4a91e8ab";
+import { Magic, rankOf, lvOf, CURE } from "./magic.js?v=ef4a91e8ab";
+import { Npc, NPCS, has } from "./npc.js?v=ef4a91e8ab";
+import { Camp } from "./camp.js?v=ef4a91e8ab";
+import { Tale, BIG } from "./tale.js?v=ef4a91e8ab";
+import { Strike, BONUS } from "./strike.js?v=ef4a91e8ab";
+import { Limit, LB_GOLD, LIMIT } from "./limit.js?v=ef4a91e8ab";
 const MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], W = 1600, X0 = 24, X1 = W - 24, Y0 = 520, Y1 = 850, TICK = 200;
 const rnd = (a, b) => a + randomInt(Math.max(1, Math.round(b - a))), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), pickOne = (a) => a[randomInt(a.length)];
 const score = (p) => p.xp + p.gold;
