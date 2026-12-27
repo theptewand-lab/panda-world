@@ -24,6 +24,9 @@ export const STAGE = {
   sky: ["หมู่เกาะลอยฟ้า", "เมฆจอมซน", "cloud"], castle: ["ปราสาทมังกร", "มังกรตุ้ยนุ้ย", "dragon"],
   sea: ["อาณาจักรใต้ทะเล", "หมึกกะลาสี", "octopus"], candy: ["เมืองขนมหวาน", "หมีเยลลี่", "gummy"],
 };
+// ชื่อเกมและเครดิตผู้สร้าง ใช้ร่วมกันทุกหน้า
+export const LOGO = "<small>Teacher Athens</small> the Panda World <em>Adventure</em>";
+export const CREDIT = '<p class="credit"><span>สร้างโดย <b>คุณครูเทพเทวัญ ดวงดี (ครูเอเธนส์)</b></span> <span>ครูชำนาญการพิเศษ โรงเรียนผดุงนารี</span></p>';
 export const heroImg = (h, c = "") => `<img class="sprite ${c}" src="/img/hero-${h}.webp" alt="${HERO[h]?.[0] ?? ""}">`;
 export const panda = (p, c = "") => `<img class="sprite ${c}" src="/img/panda-${p}.webp" alt="Teacher Athens">`;
 export const monster = (s, c = "") => `<img class="sprite ${c}" src="/img/mon-${STAGE[s][2]}.webp" alt="${STAGE[s][1]}">`;
