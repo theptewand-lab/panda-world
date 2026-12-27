@@ -1,13 +1,13 @@
-import { localApi, saveBackup, loadBackup } from "./p2p.js?v=ef4a91e8ab";
-import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=ef4a91e8ab";
-import { LOGO, CREDIT, $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=ef4a91e8ab";
-import { parseQuiz, toCSV } from "./parse.js?v=ef4a91e8ab";
-import { FX } from "./fx.js?v=ef4a91e8ab";
-import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=ef4a91e8ab";
-import { pow } from "./pow.js?v=ef4a91e8ab";
-import { jamHost, jamClear } from "./jam.js?v=ef4a91e8ab";
-import { campHost, campClose, pickGame } from "./camp-host.js?v=ef4a91e8ab";
-import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=ef4a91e8ab";
+import { localApi, saveBackup, loadBackup } from "./p2p.js?v=8286ce4af6";
+import { pinOpen, pinLock, pinCheck, LOCK } from "./pin.js?v=8286ce4af6";
+import { LOGO, CREDIT, $, $$, esc, icon, MARK, HERO, STAGE, heroImg, panda, monster, item, LOOT, lootImg, Live, runTimer, sound, toast, npcImg } from "./common.js?v=8286ce4af6";
+import { parseQuiz, toCSV } from "./parse.js?v=8286ce4af6";
+import { FX } from "./fx.js?v=8286ce4af6";
+import { powerBar, drawHold, endHold, bossCount, drawSpk, runSwitch } from "./hold-ui.js?v=8286ce4af6";
+import { pow } from "./pow.js?v=8286ce4af6";
+import { jamHost, jamClear } from "./jam.js?v=8286ce4af6";
+import { campHost, campClose, pickGame } from "./camp-host.js?v=8286ce4af6";
+import { World, View, MAPS, PLACE, EVENT, clock, preload } from "./world.js?v=8286ce4af6";
 let W0, endAt = 0, hiv, frozen = null;
 const app = $("#app"); let token = pinOpen() ? "local" : null, live, S, key = "", seen = 0;
 async function api(path, method = "GET", data) {
@@ -32,7 +32,7 @@ async function library() {
   campClose(); live?.stop(); live = null; key = ""; sound.music(false); history.replaceState(0, "", "./host.html");
   let list; try { list = await api("/quizzes"); } catch (e) { if (token) app.innerHTML = `<div class="lib"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`; return; }
   app.innerHTML = `<div class="scene bg-world"><div class="lib"><div class="hello">${panda("wave")}<div class="bubble"><h1>วันนี้จะพาไปผจญภัยเรื่องอะไรดี</h1><p>เลือกชุดคำถามแล้วเปิดห้อง หรือสร้างชุดใหม่</p></div></div>
-  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน ef4a9</small></div>
+  <div class="row"><button class="btn" id="new">สร้างชุดคำถาม</button><button class="btn plain" id="imp">วางจาก Excel หรือ Word</button><span class="grow"></span>${LOCK ? '<button class="btn plain small" id="lock">ล็อกหน้าครู</button>' : ""}<button class="btn plain small" id="out">สำรองข้อมูล</button><small style="background:#fff;border-radius:10px;padding:2px 10px">เวอร์ชัน 8286c</small></div>
   ${list.length ? "" : '<div class="set">ยังไม่มีชุดคำถาม กด “สร้างชุดคำถาม” เพื่อเริ่ม</div>'}
   ${list.map((q) => `<div class="set row" data-id="${q.id}"><div class="grow"><h3>${esc(q.title)}</h3><small>${q.n} ข้อ${q.problem ? ` · <b style="color:#b3154a">${esc(q.problem)}</b>` : ""}</small></div><button class="btn small" data-a="play" ${q.problem ? "disabled" : ""}>เปิดห้องเล่น</button><button class="btn small plain" data-a="edit">แก้คำถาม</button><button class="btn small plain" data-a="copy">ทำสำเนา</button><button class="btn small plain" data-a="del">ลบ</button></div>`).join("")}${CREDIT}</div></div>`;
   $("#new").onclick = async () => edit(await api("/quizzes", "POST", { title: "ชุดคำถามใหม่", questions: [blank()] }));
@@ -132,7 +132,7 @@ function roamMsg(m) {
   if (m.t === "hit") { W0.hitFx(m); if (m.ko && performance.now() > (W0.quiet || 0)) { W0.quiet = performance.now() + 700; sound.slash(3); } return true; }
   if (m.t === "cast") { W0.cast(m); return true; } if (m.t === "boom") { W0.boom(m); if (performance.now() > (W0.quiet || 0)) { W0.quiet = performance.now() + 900; sound.spell(m.h, m.k); } return true; } if (m.t === "fx") { W0.pop(m.id, m.k, m.v); return true; } if (m.t === "emo") { W0.pop(m.id, "emo", m.i); return true; } if (m.t === "shout") { shout(m); return true; } if (m.t === "tale") { shout({ npc: m.id, name: m.all ? "เควสต์ทั้งห้อง!" : `เควสต์ที่ ${m.n} จาก 5`, text: m.title, k: "quest" }); return true; } if (m.t === "fever") { fever(m.on, true); return true; }
   if (m.t === "world") { W0.load(m); fever(!!m.fever); endAt = performance.now() + m.left; if (m.event) roamEvent(m.event.k, m.event.left); return true; }
-  if (m.t === "crown") { W0.crown = m.id; return true; } if (m.t === "mv") { W0.patch(m); return true; } if (m.t === "event") { W0.rainFor(m.k === "rain" ? m.left : 0); roamEvent(m.k, m.left); return true; } if (m.t === "pow") { pow(m.k, { n: m.n, big: true, root: $(".h-roam") }); return true; } if (m.t === "spk") { drawSpk(m.list); return true; }
+  if (m.t === "look") { W0.dress(m); return true; } if (m.t === "crown") { W0.crown = m.id; return true; } if (m.t === "mv") { W0.patch(m); return true; } if (m.t === "event") { W0.rainFor(m.k === "rain" ? m.left : 0); roamEvent(m.k, m.left); return true; } if (m.t === "pow") { pow(m.k, { n: m.n, big: true, root: $(".h-roam") }); return true; } if (m.t === "spk") { drawSpk(m.list); return true; }
   if (m.t === "rank") { endAt = performance.now() + m.left; $("#top").innerHTML = m.hide ? `<li class="secret">${item("bell")}<span>ซ่อนอันดับไว้<br>รอลุ้นตอนประกาศผล</span></li>` : m.top.map((p, i) => `<li><b>${i + 1}</b>${heroImg(p.hero)}<span>${esc(p.name)}</span><b>${p.score.toLocaleString()}</b></li>`).join(""); $("#stat").textContent = `${m.n} คน ตอบไป ${m.stats.asked} ครั้ง ถูก ${m.stats.correct}`; return true; }
   if (m.t === "feed") { const d = document.createElement("div"); d.innerHTML = `${item(m.k)}<span>${esc(m.text)}</span>`; const f = $("#feed"); f.prepend(d); while (f.children.length > 12) f.lastChild.remove(); return true; }
 }
