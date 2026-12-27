@@ -6,7 +6,7 @@ import { drawLab, drawZones, drawSigns, drawThreat, drawMini, deep, flat, FW, L,
 import { circle, spell, BOOM_MS, SPELL } from "./spell.js";
 import { drawHit, pips, punch, HIT_MS } from "./hitfx.js";
 import { letter, HOUSE } from "./clubfx.js";
-import { route, RANK } from "./land.js";
+import { route, RANK, canBeat } from "./land.js";
 import { terrace, gates, prop, rocks, warp } from "./ground.js";
 import { drawLimit, aura, LIMIT_MS, BANG } from "./limitfx.js";
 export const W = 1600, H = 900, MAPS = ["forest", "cave", "sea", "sky", "candy", "castle"], Y0 = 520, Y1 = 850;
@@ -38,7 +38,7 @@ export class World {
   spells(map, now) { this.sp = this.sp.filter((f) => (f.boom ? now - f.boom < BOOM_MS : now - f.t < f.ms + 2500)); return this.sp.filter((f) => f.map === map).map((f) => { const e = this.e.get(f.id); return [f, ...(f.at ?? (e ? this.pos(e, now) : [-900, 700]))]; }); }
   warpFx(m) { const e = this.e.get(m.id); if (!e) return; const now = performance.now(); for (const [x, y] of [m.a, m.b]) this.fx.push({ id: m.id, k: "warp", x, y, t: now, map: e.map }); }
   // ปุ่มโจมตี: ท่าเหวี่ยงของคนตี ตัวที่โดนสั่น และภาพปะทะ ตัวที่น็อกหายจากแมพทันที (ภาพปลิวอยู่ใน hitfx.js)
-  hitFx(m) { const e = this.e.get(m.id); if (!e || e.t == null) return; const now = performance.now(), [sx, sy] = this.pos(e, now), o = m.to && this.e.get(m.to), at = o && o.t != null ? this.pos(o, now) : m.to ? [m.x, m.y] : [sx + (e.face || 1) * 120, sy], dir = at[0] < sx ? -1 : 1; if (m.to) e.face = dir; const left = (m.max ?? 3) - m.n; m = { ...m, n: m.ko ? 3 : m.n ? ((m.n - 1) % 2) + 1 : 0 }; e.swing = { t: now, dir, n: m.n }; if (o) { o.hurt = { t: now, dir, big: m.ko }; m.r = o.r; if (o.m) o.left = left; } this.st = this.st.filter((f) => now - f.t < HIT_MS); if (this.st.length > 13) this.st.shift(); this.st.push({ ...m, t: now, sx, sy, x: at[0], y: at[1], dir, map: e.map, seed: Math.random() * 6 }); if (m.id === this.you && m.to) this.kick = { t: now, big: m.ko }; if (m.ko) this.e.delete(m.to); }
+  hitFx(m) { const e = this.e.get(m.id); if (!e || e.t == null) return; const now = performance.now(), [sx, sy] = this.pos(e, now), o = m.to && this.e.get(m.to), at = o && o.t != null ? this.pos(o, now) : m.to ? [m.x, m.y] : [sx + (e.face || 1) * 120, sy], dir = at[0] < sx ? -1 : 1; if (m.to) e.face = dir; const left = (m.max ?? 3) - m.n; m = { ...m, n: m.ko ? 3 : m.n ? ((m.n - 1) % 2) + 1 : 0 }; e.swing = { t: now, dir, n: m.n }; if (o) { o.hurt = { t: now, dir, big: m.ko }; m.r = o.r; if (o.m && !m.block) o.left = left; } this.st = this.st.filter((f) => now - f.t < HIT_MS); if (this.st.length > 13) this.st.shift(); this.st.push({ ...m, t: now, sx, sy, x: at[0], y: at[1], dir, map: e.map, seed: Math.random() * 6 }); if (m.id === this.you && m.to) this.kick = { t: now, big: m.ko }; if (m.ko) this.e.delete(m.to); }
   // ท่าไม้ตาย: มอนสเตอร์ที่โดนย้ายไปอยู่ในภาพ (limitfx.js) จุดกองอยู่ข้างหน้าคนใช้
   limitFx(m) {
     const e = this.e.get(m.id); if (!e || e.t == null) return; const now = performance.now(); let d = m.to[0][1] < m.x ? -1 : 1; if (m.x + d * 330 < 0 || m.x + d * 330 > W) d = -d; e.face = d; for (const [id] of m.to) this.e.delete(id);
@@ -148,7 +148,7 @@ export class View {
   }
   // ป้ายเลเวลบนหัวมอนสเตอร์ สีตามระดับ จ่าฝูงมีมงกุฎ
   level(e, x, y) {
-    const { c } = this, r = e.r ?? 1, z = (this.follow ? 25 : 27) * (r === 3 ? 1.2 : 1), t = `Lv.${e.lv ?? 1}`, q = img(r === 3 ? "item-crown" : "item-quest"); c.font = `700 ${z}px Mali, sans-serif`; const w = c.measureText(t).width + z * 1.9, h = z * 1.35; c.fillStyle = TINT[r][1]; c.strokeStyle = "#47285c"; c.lineWidth = 5; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.stroke(); c.fill(); if (ok(q)) c.drawImage(q, x - w / 2 - z * 0.25, y - z * 0.85, z * 1.6, z * 1.6); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = r === 0 ? "#2f5a2a" : "#fff"; if (r) { c.lineWidth = 5; c.strokeText(t, x + z * 0.6, y + 2); } c.fillText(t, x + z * 0.6, y + 2);
+    const { c } = this, r = e.r ?? 1, z = (this.follow ? 25 : 27) * (r === 3 ? 1.2 : 1), lock = this.follow && this.world.lv && !canBeat(this.world.lv, e.lv), t = `${lock ? "🔒" : ""}Lv.${e.lv ?? 1}`, q = img(r === 3 ? "item-crown" : "item-quest"); c.font = `700 ${z}px Mali, sans-serif`; const w = c.measureText(t).width + z * 1.9, h = z * 1.35; c.fillStyle = lock ? "#8d839b" : TINT[r][1]; c.strokeStyle = "#47285c"; c.lineWidth = 5; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.stroke(); c.fill(); if (ok(q)) c.drawImage(q, x - w / 2 - z * 0.25, y - z * 0.85, z * 1.6, z * 1.6); c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = r === 0 && !lock ? "#2f5a2a" : "#fff"; if (r || lock) { c.lineWidth = 5; c.strokeText(t, x + z * 0.6, y + 2); } c.fillText(t, x + z * 0.6, y + 2);
   }
   // หีบตกจากฟ้า: ลำแสงกับวงเป้าบอกจุดตก พุ่งลงมาพร้อมหางดาว กระแทกพื้น เด้ง แล้วส่องแสงรอคนเก็บ
   skyChest(e, x, y, now) {
